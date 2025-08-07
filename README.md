@@ -29,7 +29,7 @@
 📁 team6_react       # React 기반 프론트엔드
   ├─ public/
   ├─ src/
-  │   ├─ member/, inquiry/, notice/, staff/, ...
+  │   ├─ member/, inquiry/, notice/, staff/, backofice/, findGym/
   └─ team6_build/   # React 빌드 결과
 
 📁 team6_v2sbm3c     # Spring Boot 백엔드
@@ -38,7 +38,7 @@
   └─ 설정 파일 다수 (.settings, .idea 등)
 
 📁 fastAPI           # FastAPI 기반 AI 분석 서버
-  ├─ weekly_report.py, PSO_SA_Optimizer.py, apitool.py
+  ├─ weekly_report.py, PSO_SA_Optimizer.py, apitool.py, main.py
   ├─ foodAI/, contentAI/, ChatAI/
   └─ LLM 연동 및 AI 알고리즘 포함
 ```
@@ -59,7 +59,7 @@
 ## 👥 팀원 소개
 
 | 이름 | 역할 | 개발 요소 |
-|------|------|-----------|
+|---------|------|-----------|
 | **강탄우** | Team Leader / LLM | LangChain 기반 식단 자동 생성 시스템 설계 및 구현 (Nutritionix, PSO-SA 최적화),<br>식사 기록 / 운동 루틴 관리용 캘린더 기능 기획 및 백엔드 개발,<br>주간 리포트 자동 생성 및 시각화 기능 구현 |
 | **김두교** | Data Architecture | 회원, 로그인, 로그아웃, 아이디 / 비밀번호 찾기(생성), 비밀번호 변경, 음식 이미지 분석<br>LangChain 기반 코칭형 채팅, LLAMA INDEX 기반 FAQ 채팅, 관리자 로그인, 아이디 / 비밀번호 찾기<br>회원 / 접속 IP / IP 접속 이력 / 회원 인증 / 회원 로그인 로그 관리<br>LLM 기반 서비스 홍보 MMS/EMAIL 전송, 단일 IP 다중 접속 차단 |
 | **유은재** | Backend | 회원 기본정보, 식단과 루틴 생성에 필요한 회원 신체정보와 마이페이지,<br>React 기반의 공지사항 게시판, React 서버와 Spring Boot 서버 통신 |
