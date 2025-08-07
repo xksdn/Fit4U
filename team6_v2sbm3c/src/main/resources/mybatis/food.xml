@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.mvc.food.FoodDAOInter">
+
+    <!--  식단 생성 저장  -->
+    <insert id="create" parameterType="dev.mvc.food.FoodVO">
+        <selectKey keyProperty="food_id" resultType="int" order="BEFORE">
+            SELECT food_seq.nextval FROM dual
+        </selectKey>
+        INSERT INTO food(food_id, member_uuid, food_name, food_goal, daily_calorie_goal, food_date)
+        VALUES (#{food_id}, #{member_uuid}, #{food_name}, #{food_goal}, #{daily_calorie_goal}, sysdate)
+    </insert>
+
+
+    <select id="list_all" resultType="dev.mvc.food.FoodVO">
+        SELECT food_id, member_uuid, food_name, food_goal, daily_calorie_goal, food_date
+        FROM food
+        ORDER BY food_id DESC
+    </select>
+
+    <select id="search" parameterType="map" resultType="dev.mvc.food.FoodVO">
+        SELECT food_id, member_uuid, food_name, food_goal, daily_calorie_goal, food_date
+        FROM food
+        WHERE member_uuid = #{member_uuid}
+        <if test="keyword != null and keyword != ''">
+            AND food_name LIKE '%' || #{keyword} || '%'
+        </if>
+        ORDER BY food_id DESC
+    </select>
+
+    <select id="searchPaging" parameterType="map" resultType="dev.mvc.food.FoodVO">
+        SELECT * FROM (
+            SELECT ROWNUM AS rnum, A.*
+            FROM (
+                SELECT food_id, member_uuid, food_name, food_goal, daily_calorie_goal, food_date
+                FROM food
+                WHERE member_uuid = #{member_uuid}
+                    <if test="keyword != null and keyword != ''">
+                        AND food_name LIKE '%' || #{keyword} || '%'
+                    </if>
+                ORDER BY food_id DESC
+            ) A
+            WHERE ROWNUM &lt;= #{endRow}
+            )
+        WHERE rnum &gt;= #{startRow}
+    </select>
+
+    <select id="count" parameterType="map" resultType="int">
+        SELECT COUNT(*)
+        FROM food
+        WHERE member_uuid = #{member_uuid}
+        <if test="keyword != null and keyword != ''">
+            AND food_name LIKE '%' || #{keyword} || '%'
+        </if>
+    </select>
+
+    <select id="read" resultType="dev.mvc.food.FoodVO" parameterType="int">
+        SELECT food_id, member_uuid, food_name, food_goal, daily_calorie_goal, food_date
+        FROM food
+        WHERE food_id = #{food_id}
+    </select>
+
+
+    <update id="update" parameterType="dev.mvc.food.FoodVO">
+        UPDATE food
+        SET food_name=#{food_name}
+        WHERE food_id=#{food_id}
+    </update>
+
+
+    <delete id="delete" parameterType="int">
+        DELETE FROM food
+        WHERE food_id=#{food_id}
+    </delete>
+
+
+    <select id="list_with_member" parameterType="map" resultType="map">
+        SELECT
+        f.food_id,
+        f.member_uuid,
+        f.food_name,
+        f.food_goal,
+        f.daily_calorie_goal,
+        f.food_date,
+        m.name AS member_name,
+        m.age AS member_age
+        FROM food f
+        INNER JOIN member_info m ON f.member_uuid = m.member_uuid
+        <where>
+            <if test="member_uuid != null">
+                f.member_uuid = #{member_uuid}
+            </if>
+            <if test="food_id != null">
+                AND f.food_id = #{food_id}
+            </if>
+        </where>
+        ORDER BY f.food_id DESC
+    </select>
+
+    <select id="recent_food_summary" resultType="map">
+        SELECT daily_calorie_goal AS "daily_calorie_goal", 
+                  food_date AS "food_date"
+        FROM food
+        WHERE member_uuid = #{member_uuid}
+            AND food_date = (
+            SELECT MAX(food_date)
+            FROM food
+            WHERE member_uuid = #{member_uuid}
+        )
+    </select>
+    
+    <select id="isExistFoodSummary" resultType="int" parameterType="int">
+        SELECT count(food_id)
+        FROM  FOOD
+        WHERE member_uuid = #{member_uuid}
+     </select>
+
+</mapper>

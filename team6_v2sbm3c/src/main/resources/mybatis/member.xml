@@ -1,0 +1,555 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.mvc.member.MemberDAOInter">
+  <!-- 중복 아이디 검사 -->
+  <select id="checkID" resultType="int" parameterType="String">
+    SELECT COUNT(member_id) as cnt
+    FROM member
+    WHERE member_id=#{member_id}
+  </select>
+  
+  <!-- 회원 가입 -->
+  <insert id="create" parameterType="dev.mvc.member.MemberVO">
+    <selectKey keyProperty="member_uuid" resultType="int" order="BEFORE">
+      SELECT member_seq.nextval FROM DUAL
+    </selectKey>
+    INSERT INTO member(member_uuid, member_id, nickname, member_pwd,
+                  email, phone_num, member_rdate)
+    VALUES (#{member_uuid}, #{member_id}, #{nickname}, #{member_pwd}, 
+            #{email}, #{phone_num}, sysdate)
+  </insert>
+  
+  <!-- 목록-->
+  <select id="list" resultType="dev.mvc.member.MemberVO">
+    SELECT member_uuid, member_id, nickname, member_pwd, email, phone_num, member_rdate
+    FROM member
+    ORDER BY member_uuid ASC
+  </select>
+  
+  <!-- 조회-->
+  <select id="read" resultType="dev.mvc.member.MemberVO" parameterType="int">
+    SELECT member_uuid, member_id, nickname, member_pwd, email, phone_num, member_rdate
+    FROM member
+    WHERE member_uuid = #{member_uuid}
+  </select>
+  
+  <!-- 수정-->
+  <update id="update" parameterType="dev.mvc.member.MemberVO">
+    UPDATE member
+    SET nickname = #{nickname}, member_pwd =#{member_pwd} ,
+          email = #{email}, phone_num = #{phone_num}
+    WHERE member_uuid = #{member_uuid}
+  </update>  
+  
+  <!-- 삭제-->
+  <delete id="delete" parameterType="int">
+    DELETE 
+    FROM member
+    WHERE member_uuid = #{member_uuid}
+  </delete>
+  
+  <!-- 로그인-->
+  <select id="login" parameterType="Map" resultType="int">
+    SELECT COUNT(member_uuid) as cnt
+    FROM member
+    WHERE member_id = #{member_id} AND member_pwd = #{member_pwd}
+  </select>
+  
+  <!-- 패스워드 일치 체크-->
+  <select id="pwd_check" parameterType="HashMap" resultType="int"> 
+    SELECT COUNT(member_uuid) as cnt
+    FROM member
+    WHERE member_uuid=#{member_uuid} AND member_pwd = #{member_pwd}
+  </select>
+  
+  <!-- 패스워드 변경-->
+  <update id="pwd_update" parameterType="HashMap">
+    UPDATE member
+    SET member_pwd=#{member_pwd}
+    WHERE member_uuid=#{member_uuid}
+  </update>
+  
+  <!-- 아이디 중복 체크 -->
+  <select id="check_id_duplicate" parameterType="String" resultType="int">
+    SELECT COUNT(member_uuid) as cnt
+    FROM member
+    WHERE member_id = #{member_id}
+  </select>
+  
+  <!-- 아이디로 유저 정보 가져오기 -->
+  <select id="readMemberVOByID" parameterType="String" resultType="dev.mvc.member.MemberVO">
+    SELECT member_uuid, member_id, nickname, member_pwd, email, phone_num, member_rdate
+    FROM member
+    WHERE member_id = #{member_id}
+  </select>
+  
+  <!-- 이메일로 유저 정보 가져오기 -->
+  <select id="find_member_id_from_email" parameterType="String" resultType="String">
+    SELECT member_id
+    FROM member
+    WHERE email = #{email}
+  </select>
+  
+  <!-- 로그인 아이디로 uuid를 가져옴  -->
+  <select id="member_id_to_member_uuid" resultType="int" parameterType="String">
+    SELECT member_uuid
+    FROM member
+    WHERE member_id = #{member_id}
+  </select>
+  
+  
+  <!-- ************************** member_password_history 영역 ********************************** -->
+  <!-- 아이디 생성 또는 비밀번호 변경 시 비밀번호 기록 테이블에 저장 -->
+  <insert id="create_member_pwd_history" parameterType="dev.mvc.member.MemberPwdHistoryVO">
+    INSERT INTO MEMBER_PASSWORD_HISTORY (pwd_history_id, member_uuid, member_pwd, pwd_history_rdate,
+                                                            pwd_expired_date, pwd_expired_reason, pwd_member_use, password_version)
+                                                 VALUES (MEMBER_PASSWORD_HISTORY_SEQ.nextval, #{member_uuid}, #{member_pwd}, SYSDATE, 
+                                                         #{pwd_expired_date}, #{pwd_expired_reason}, #{pwd_member_use}, #{password_version})
+  </insert>
+  
+  <!-- history_id 를 통해 MEMBER_PASSWORD_HISTORY 레코드 검색 -->
+  <select id="read_member_pwd_history_from_history_id" parameterType= "int" resultType="dev.mvc.member.MemberPwdHistoryVO">
+    SELECT pwd_history_id, member_uuid, member_pwd, pwd_history_rdate,
+             pwd_expired_date, pwd_expired_reason, pwd_member_use, password_version
+    FROM  MEMBER_PASSWORD_HISTORY
+    WHERE pwd_history_id = #{pwd_history_id}
+    
+    
+  </select>
+ 
+  <!-- 사용 중인 비밀번호가 3개월 이상 사용 하였는지 확인  1이상 이면 변경 필요, 0이면 변경 X-->
+  <select id="check_password_over_3_month" parameterType="map" resultType="int">
+    SELECT COUNT(*) 
+    FROM MEMBER_PASSWORD_HISTORY 
+    WHERE member_uuid = #{member_uuid}
+      AND member_pwd = #{member_pwd}
+      AND pwd_member_use = 'Y'
+      AND pwd_history_rdate <![CDATA[<=]]> ADD_MONTHS(SYSDATE, -3)
+  </select>
+  
+  <!-- 비밀번호 변경 시 기존의 패스워드의 pwd_member_use 컬럼을 N 으로 변경-->
+  <update id="pwd_member_use_to_N" parameterType="int">
+    UPDATE MEMBER_PASSWORD_HISTORY
+    SET pwd_member_use = 'N'
+    WHERE pwd_history_id = #{pwd_history_id}
+      AND  pwd_member_use = 'Y'
+  </update>
+  
+  <!-- 사용 중인 패스워드의 id를 가져옴 -->
+  <select id="getCurrentPasswordToHistoryId" parameterType="int" resultType="int">
+    SELECT pwd_history_id
+    FROM MEMBER_PASSWORD_HISTORY
+    WHERE member_uuid = #{member_uuid}
+      AND pwd_member_use = 'Y'
+  </select>
+    
+  <!-- 비밀번호 변경 시 사용 전적이 있었는지 확인-->
+  <select id="check_password_exist" parameterType="map" resultType= "int">
+    SELECT COUNT(*)
+    FROM MEMBER_PASSWORD_HISTORY
+    WHERE member_uuid = #{member_uuid}
+      AND member_pwd = #{member_pwd}
+  </select>  
+  
+  <select id="pwd_history_search_paging"
+        resultType="dev.mvc.member.MemberPwdHistoryVO"
+        parameterType="Map">
+  SELECT pwd_history_id,
+         member_uuid,
+         pwd_history_rdate,
+         pwd_expired_date,
+         pwd_expired_reason,
+         pwd_member_use,
+         password_version,
+         member_id,
+         r
+  FROM (
+    SELECT pwd_history_id,
+           member_uuid,
+           TO_CHAR(pwd_history_rdate, 'YYYY-MM-DD HH24:MI:SS') AS pwd_history_rdate,
+           TO_CHAR(pwd_expired_date, 'YYYY-MM-DD HH24:MI:SS') AS pwd_expired_date,
+           pwd_expired_reason,
+           pwd_member_use,
+           password_version,
+           member_id,
+           ROWNUM AS r
+    FROM (
+      SELECT h.pwd_history_id,
+             h.member_uuid,
+             h.pwd_history_rdate,
+             h.pwd_expired_date,
+             h.pwd_expired_reason,
+             h.pwd_member_use,
+             h.password_version,
+             m.member_id
+      FROM member_password_history h
+      INNER JOIN member m ON h.member_uuid = m.member_uuid
+
+      <where>
+        <!-- 전체 검색 -->
+        <if test="word != null and word != ''">
+          (
+            TO_CHAR(h.pwd_history_id) LIKE '%' || #{word} || '%' OR
+            TO_CHAR(h.member_uuid) LIKE '%' || #{word} || '%' OR
+            TO_CHAR(h.pwd_history_rdate, 'YYYY-MM-DD HH24:MI:SS') LIKE '%' || #{word} || '%' OR
+            TO_CHAR(h.pwd_expired_date, 'YYYY-MM-DD HH24:MI:SS') LIKE '%' || #{word} || '%' OR
+            UPPER(h.pwd_expired_reason) LIKE '%' || UPPER(#{word}) || '%' OR
+            UPPER(m.member_id) LIKE '%' || UPPER(#{word}) || '%'
+          )
+        </if>
+
+        <!-- 개별 조건 -->
+        <if test="member_uuid != null">
+          AND h.member_uuid = #{member_uuid}
+        </if>
+        <if test="pwd_member_use != null and pwd_member_use != ''">
+          AND h.pwd_member_use = #{pwd_member_use}
+        </if>
+        <if test="password_version != null and password_version != ''">
+          AND h.password_version = #{password_version}
+        </if>
+
+        <!-- 등록일 범위 -->
+        <if test="rdate_start != null and rdate_start != ''">
+          AND h.pwd_history_rdate <![CDATA[>=]]> TO_DATE(#{rdate_start}, 'YYYY-MM-DD')
+        </if>
+        <if test="rdate_end != null and rdate_end != ''">
+          AND h.pwd_history_rdate <![CDATA[<=]]> TO_DATE(#{rdate_end}, 'YYYY-MM-DD')
+        </if>
+      </where>
+
+      <!-- 정렬 -->
+      <choose>
+        <when test="orderColumns != null and orderColumns.size() > 0">
+          ORDER BY
+          <foreach collection="orderColumns" item="col" separator=",">
+            ${col}
+          </foreach>
+        </when>
+        <otherwise>
+          ORDER BY h.pwd_history_rdate DESC
+        </otherwise>
+      </choose>
+    )
+  )
+  WHERE r BETWEEN #{start_num} AND #{end_num}
+</select>
+
+  <select id="count_pwd_history_record"
+          resultType="int"
+          parameterType="Map">
+    SELECT COUNT(*)
+    FROM member_password_history h
+    INNER JOIN member m ON h.member_uuid = m.member_uuid
+  
+    <where>
+      <!-- 전체 검색어 검색 -->
+      <if test="word != null and word != ''">
+        (
+          TO_CHAR(h.pwd_history_id) LIKE '%' || #{word} || '%' OR
+          TO_CHAR(h.member_uuid) LIKE '%' || #{word} || '%' OR
+          TO_CHAR(h.pwd_history_rdate, 'YYYY-MM-DD HH24:MI:SS') LIKE '%' || #{word} || '%' OR
+          TO_CHAR(h.pwd_expired_date, 'YYYY-MM-DD HH24:MI:SS') LIKE '%' || #{word} || '%' OR
+          UPPER(h.pwd_expired_reason) LIKE '%' || UPPER(#{word}) || '%' OR
+          UPPER(m.member_id) LIKE '%' || UPPER(#{word}) || '%'
+        )
+      </if>
+  
+      <!-- 개별 조건 검색 -->
+      <if test="member_uuid != null">
+        AND h.member_uuid = #{member_uuid}
+      </if>
+      <if test="pwd_member_use != null and pwd_member_use != ''">
+        AND h.pwd_member_use = #{pwd_member_use}
+      </if>
+      <if test="password_version != null and password_version != ''">
+        AND h.password_version = #{password_version}
+      </if>
+  
+      <!-- 날짜 범위 검색 -->
+      <if test="rdate_start != null and rdate_start != ''">
+        AND h.pwd_history_rdate <![CDATA[>=]]> TO_DATE(#{rdate_start}, 'YYYY-MM-DD')
+      </if>
+      <if test="rdate_end != null and rdate_end != ''">
+        AND h.pwd_history_rdate <![CDATA[<=]]> TO_DATE(#{rdate_end}, 'YYYY-MM-DD')
+      </if>
+    </where>
+  </select>
+  
+   <!-- ************************** member_password_history 영역 종료 ********************************** -->
+  
+  <!-- 검색 갯수 -->
+  <select id="list_search_count" resultType="Integer" parameterType="String">
+    SELECT COUNT(*) as cnt
+    FROM member
+    <if test="word != null and word != ''"> <!-- 검색 상태라면 WHERE 생성 -->
+      WHERE (UPPER(nickname) LIKE '%' || UPPER(#{word}) || '%')
+    </if> 
+    ORDER BY member_uuid ASC
+  </select>
+  
+  
+  <select id="list_by_nickname_search_paging" resultType="dev.mvc.member.MemberVO" parameterType="Map">
+   SELECT member_uuid, member_id, nickname, member_pwd, email, phone_num, member_rdate, r
+   FROM (
+              SELECT member_uuid, member_id, nickname, member_pwd, email, phone_num, member_rdate, rownum as r
+              FROM (
+                        SELECT member_uuid, member_id, nickname, member_pwd, email, phone_num, member_rdate
+                        FROM member
+                          <choose>
+                            <when test="word != null and word != '' "> <!-- 검색한 경우 -->
+                              WHERE (UPPER(nickname) LIKE '%' || UPPER(#{word}) || '%' )           
+                            </when>
+                          </choose>
+                        ORDER BY member_uuid ASC
+               )
+    )
+    WHERE <![CDATA[ r >= #{start_num} AND r <= #{end_num} ]]>
+     
+    <!-- 1 page: WHERE r >= 1 AND r <= 10; 
+          2 page: WHERE r >= 11 AND r <= 20;
+          3 page: WHERE r >= 21 AND r <= 30; -->
+  </select>
+  
+  <select id="selectContactMemberListToContact" parameterType="list" resultType="dev.mvc.member.MemberVO">
+    SELECT DISTINCT
+        member_uuid,
+        email,
+        phone_num
+    FROM
+        member 
+    WHERE
+        1 = 1
+    <choose>
+        <when test="uuidList != null and uuidList.size() > 0">
+            AND member_uuid IN
+            <foreach item="uuid" collection="uuidList" open="(" separator="," close=")">
+                #{uuid}
+            </foreach>
+        </when>
+        <otherwise>
+            AND 1 = 0
+        </otherwise>
+    </choose>
+</select>
+
+<select id="selectMemberIDListFromMemberStatusIsInactive" resultType="int">
+  SELECT DISTINCT m.member_uuid
+  FROM member m
+  JOIN member_connect mc ON m.member_uuid = mc.member_uuid
+  WHERE mc.member_connect_status = 'inactive'
+</select>
+
+<select id="selectMemberIDListFromMemberStatusIsActive" resultType="int">
+  SELECT DISTINCT m.member_uuid
+  FROM member m
+  JOIN member_connect mc ON m.member_uuid = mc.member_uuid
+  WHERE mc.member_connect_status = 'active'
+</select>
+
+<select id="selectMemberIDListFromMemberToggleIsY" resultType = "int">
+  SELECT member_uuid
+  FROM  member
+  WHERE member_toggle = 'Y'
+</select>
+
+ <update id="updateMemberToggle" parameterType="int">
+    UPDATE member
+    SET member_toggle = CASE member_toggle
+                          WHEN 'Y' THEN 'N'
+                          WHEN 'N' THEN 'Y'
+                          ELSE member_toggle
+                        END
+    WHERE member_uuid = #{member_uuid}
+</update>
+
+<select id="member_search_paging"
+        resultType="dev.mvc.member.MemberVO"
+        parameterType="Map">
+  SELECT member_uuid,
+         member_id,
+         nickname,
+         email,
+         phone_num,
+         TO_CHAR(member_rdate, 'YYYY-MM-DD') AS member_rdate,
+         member_toggle,
+         r
+  FROM (
+    SELECT member_uuid,
+           member_id,
+           nickname,
+           email,
+           phone_num,
+           member_rdate,
+           member_toggle,
+           ROWNUM AS r
+    FROM (
+      SELECT member_uuid,
+             member_id,
+             nickname,
+             email,
+             phone_num,
+             member_rdate,
+             member_toggle
+      FROM member
+      <where>
+        <!-- 전체 검색 -->
+        <if test="word != null and word != ''">
+          (
+            TO_CHAR(member_uuid) LIKE '%' || #{word} || '%' OR
+            UPPER(member_id) LIKE '%' || UPPER(#{word}) || '%' OR
+            UPPER(nickname) LIKE '%' || UPPER(#{word}) || '%' OR
+            UPPER(email) LIKE '%' || UPPER(#{word}) || '%' OR
+            phone_num LIKE '%' || #{word} || '%' OR
+            TO_CHAR(member_rdate, 'YYYY-MM-DD') LIKE '%' || #{word} || '%' OR
+            member_toggle LIKE '%' || #{word} || '%'
+          )
+        </if>
+
+        <!-- 개별 조건 검색 -->
+        <if test="member_id != null and member_id != ''">
+          AND UPPER(member_id) LIKE '%' || UPPER(#{member_id}) || '%'
+        </if>
+        <if test="nickname != null and nickname != ''">
+          AND UPPER(nickname) LIKE '%' || UPPER(#{nickname}) || '%'
+        </if>
+        <if test="email != null and email != ''">
+          AND UPPER(email) LIKE '%' || UPPER(#{email}) || '%'
+        </if>
+        <if test="phone_num != null and phone_num != ''">
+          AND phone_num LIKE '%' || #{phone_num} || '%'
+        </if>
+        <if test="member_toggle != null and member_toggle != ''">
+          AND member_toggle = #{member_toggle}
+        </if>
+
+        <!-- 등록일 범위 검색 -->
+        <if test="rdate_start != null and rdate_start != ''">
+          AND member_rdate <![CDATA[>=]]> TO_DATE(#{rdate_start}, 'YYYY-MM-DD')
+        </if>
+        <if test="rdate_end != null and rdate_end != ''">
+          AND member_rdate <![CDATA[<=]]> TO_DATE(#{rdate_end}, 'YYYY-MM-DD')
+        </if>
+      </where>
+
+      <!-- 동적 정렬 -->
+      <choose>
+        <when test="orderColumns != null and orderColumns.size() > 0">
+          ORDER BY
+          <foreach collection="orderColumns" item="col" separator=",">
+            ${col}
+          </foreach>
+        </when>
+        <otherwise>
+          ORDER BY member_rdate DESC
+        </otherwise>
+      </choose>
+    )
+  )
+  WHERE r <![CDATA[>=]]> #{start_num} AND r <![CDATA[<=]]> #{end_num}
+</select>
+
+<select id="count_member_record"
+        resultType="int"
+        parameterType="Map">
+  SELECT COUNT(*)
+  FROM member
+  <where>
+    <!-- 전체 검색어 검색 -->
+    <if test="word != null and word != ''">
+      (
+        TO_CHAR(member_uuid) LIKE '%' || #{word} || '%' OR
+        UPPER(member_id) LIKE '%' || UPPER(#{word}) || '%' OR
+        UPPER(nickname) LIKE '%' || UPPER(#{word}) || '%' OR
+        UPPER(email) LIKE '%' || UPPER(#{word}) || '%' OR
+        phone_num LIKE '%' || #{word} || '%' OR
+        TO_CHAR(member_rdate, 'YYYY-MM-DD') LIKE '%' || #{word} || '%' OR
+        member_toggle LIKE '%' || #{word} || '%'
+      )
+    </if>
+
+    <!-- 개별 조건 검색 -->
+    <if test="member_uuid != null">
+      AND member_uuid = #{member_uuid}
+    </if>
+    <if test="member_id != null and member_id != ''">
+      AND UPPER(member_id) LIKE '%' || UPPER(#{member_id}) || '%'
+    </if>
+    <if test="nickname != null and nickname != ''">
+      AND UPPER(nickname) LIKE '%' || UPPER(#{nickname}) || '%'
+    </if>
+    <if test="email != null and email != ''">
+      AND UPPER(email) LIKE '%' || UPPER(#{email}) || '%'
+    </if>
+    <if test="phone_num != null and phone_num != ''">
+      AND phone_num LIKE '%' || #{phone_num} || '%'
+    </if>
+    <if test="member_toggle != null and member_toggle != ''">
+      AND member_toggle = #{member_toggle}
+    </if>
+
+    <!-- 등록일 범위 검색 -->
+    <if test="rdate_start != null and rdate_start != ''">
+      AND member_rdate <![CDATA[>=]]> TO_DATE(#{rdate_start}, 'YYYY-MM-DD')
+    </if>
+    <if test="rdate_end != null and rdate_end != ''">
+      AND member_rdate <![CDATA[<=]]> TO_DATE(#{rdate_end}, 'YYYY-MM-DD')
+    </if>
+  </where>
+</select>
+
+<update id="updateMemberRecordFromVO" parameterType="dev.mvc.member.MemberVO">
+    UPDATE MEMBER
+    SET
+        nickname = #{nickname},
+        email = #{email},
+        phone_num = #{phone_num}
+    WHERE
+        member_uuid = #{member_uuid}
+</update>
+
+<!-- 광고 동의 한 인원 UUID 조회 -->
+<select id="selectMemberUUIDIsAdAgreeY" parameterType = "int">
+  SELECT membeR_uuid
+  FROM  member
+  WHERE ad_agree ='Y'
+</select>
+
+<select id="selectMemberPhoneNumFromMemberUUID" parameterType= "int" resultType ="String">
+  SELECT phone_num
+  FROM  member
+  WHERE member_uuid = #{member_uuid}
+</select>
+
+<select id="countTotalMemberCount" parameterType= "int">
+  SELECT count(member_uuid)
+  FROM  member
+</select>
+
+<select id="countMonthMemberCount" resultType="int">
+  SELECT COUNT(member_uuid)
+  FROM member
+  WHERE TO_CHAR(member_rdate, 'YYYYMM') = TO_CHAR(SYSDATE, 'YYYYMM')
+</select>
+
+<select id="selectEmailFromMemberUUID" resultType = "String"  parameterType= "int">
+  SELECT  email
+  FROM   member
+  WHERE  member_uuid = #{member_uuid}
+</select>
+
+
+
+
+
+
+
+
+
+
+
+  
+
+  
+</mapper>

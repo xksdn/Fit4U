@@ -1,0 +1,369 @@
+<html layout:decorate="~{layout}">
+    <section layout:fragment="content" style="margin-top: 70px;">
+      <style>
+      * {
+          margin: 0;
+          padding: 0;
+          box-sizing: border-box;
+      }
+
+    body {
+        font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background-color: #f8f9fa;
+        color: #333;
+        line-height: 1.6;
+    }
+      
+      .container {
+          max-width: 1400px;
+          margin: 0 auto;
+          padding: 0 20px;
+      }
+
+
+      .content-wrapper {
+          background: white;
+          border-radius: 12px;
+          box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+          overflow: hidden;
+          margin-bottom: 2rem;
+      }
+
+    .title_line {
+        height: 3px;
+        background: linear-gradient(90deg, #3498db, #2ecc71);
+        border-bottom: none;
+        margin: 0px;   
+    }
+
+    .aside_right {
+        background-color: #f8f9fa;
+        padding: 15px 20px;
+        border-bottom: 1px solid #e9ecef;
+        text-align: right;
+        float: none;
+        font-size: 14.4px;
+    }
+
+    .aside_right a {
+        color: #495057;
+        text-decoration: none;
+        font-size: 0.9rem;
+        padding: 5px 10px;
+        border-radius: 4px;
+        transition: all 0.3s;
+    }
+
+    .aside_right a:hover {
+        background-color: #3498db;
+        color: white;
+    }
+
+    .menu_divide {
+        color: #dee2e6;
+        margin: 0 5px;
+    }
+
+    .menu_line {
+        height: 1px;
+        background-color: #e9ecef;
+    }
+
+    .fieldset_basic {
+        border: none;
+        padding: 40px 50px;
+    }
+
+    .li_none {
+        list-style: none;
+        margin-bottom: 20px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 15px;
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        font-size: 14px;
+        font-family: 'Consolas', monospace;
+        transition: border-color 0.3s ease;
+        resize: vertical;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .form-actions {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-top: 30px;
+    }
+
+    .btn {
+        border: none;
+        border-radius: 25px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+    }
+    
+    .btn-outline {
+        background: transparent;
+        color: #667eea;
+        border: 2px solid #667eea;
+    }
+    
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, #00b894, #00cec9);
+        color: white;
+    }
+    
+    .btn-danger {
+        background: linear-gradient(135deg, #e17055, #d63031);
+        color: white;
+    }
+    
+    .btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+
+    .btn-login {
+        padding: 10px 10px; /* 좌우 패딩을 16px에서 20px로 증가 */
+        font-size: 1.2rem;
+        height: 46px; /* form-control과 동일한 높이 */
+        line-height: 1.4;
+        display: flex; /* flexbox 사용 */
+        align-items: center; /* 수직 중앙 정렬 */
+        justify-content: center; /* 수평 중앙 정렬 */
+    }
+
+    .btn-login:hover {
+        text-decoration: none;
+    }
+
+    .clear-both {
+        clear: both;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #333;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+
+    .btn-group {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .preview-section {
+        margin-top: 30px;
+        padding: 30px;
+        background: #f8f9fa;
+        border-radius: 15px;
+        border: 2px dashed #dee2e6;
+    }
+    
+    .preview-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .preview-content {
+        display: flex !important;
+        justify-content: center;  /* 가로 중앙 */
+        align-items: center;      /* 세로 중앙 */
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        min-height: 200px;
+        border: 1px solid #dee2e6;
+    }
+
+    .tips-section {
+        background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+        border-left: 5px solid #ff6b6b;
+        padding: 25px;
+        margin-bottom: 30px;
+        border-radius: 10px;
+    }
+    
+    .tips-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #856404;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .tips-list {
+        color: #856404;
+        line-height: 1.6;
+    }
+
+    .edit-form {
+        padding: 0px;
+        margin-bottom: 0px;
+        border: none;
+        border-radius: 0px;
+        display: block;
+    }
+
+    .navbar {
+        font-family: "IBM Plex Sans KR", sans-serif;
+    }
+  </style>
+  <div class="container">
+    <div class="board-header">
+        <h1 class="board-title">AI 헬스 트레이너 게시판</h1>
+    </div>
+    <div class="content-wrapper">
+      <div class='title_line'></div>
+      <aside class="aside_right">
+          <a href="javascript:location.reload();">새로고침</a>
+          <span class='menu_divide'>│</span>    
+          <a th:href="@{/contents/list_by_contentno(now_page=${now_page == null ? 1 : now_page}, word=${word})}">기본 목록형</a>
+          <span class="menu_divide">│</span>
+          <a th:href="@{/contents/list_by_contentno_grid(now_page=${now_page == null ? 1 : now_page}, word=${word})}">갤러리형</a>
+          <span class='menu_divide'>│</span>
+          <a th:href="@{/contents/create}">등록</a>
+      </aside>
+
+    <fieldset class="fieldset_basic">
+      <div class="content-body">
+        <div class="tips-section">
+            <div class="tips-title">
+                💡 YouTube 임베드 팁
+            </div>
+            <div class="tips-list">
+                • YouTube 동영상 URL에서 임베드 코드를 복사하여 붙여넣기<br>
+                • 반응형 디자인을 위해 width="100%" 설정 권장<br>
+                • 자동재생이 필요한 경우 autoplay=1 매개변수 추가
+            </div>
+        </div>
+
+        <div class="form-section">
+            <form name="frm" method="post" action="./youtube" onsubmit="showLoading()">
+              <input type="hidden" name="contentsno" th:value="${contentsVO.contentsno }">
+              <input type="hidden" name="now_page" th:value="${now_page}">
+              <input type="hidden" name="search_word" th:value="${word}">
+              <input type="hidden" name="emotion" th:value="${contentsVO.emotion}">
+              <input type="hidden" name="summary" th:value="${contentsVO.summary}">
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        🎥 YouTube 스크립트
+                    </label>
+                    <textarea 
+                      name="youtube" 
+                      class="form-control" 
+                      rows="12" 
+                      placeholder="YouTube 동영상 페이지에서 '공유' → '퍼가기' 클릭 후 임베드 코드를 복사하여 이곳에 붙여넣으세요."
+                      oninput="updatePreview(this.value)"></textarea>
+                </div>
+                <div class="preview-section">
+                  <div class="preview-title">
+                      👀 미리보기
+                  </div>
+                  <div class="preview-content" id="previewContent">
+                      <p style="color: #6c757d; text-align: center; padding: 50px;">
+                          YouTube 임베드 코드를 입력하면 여기에 미리보기가 표시됩니다.
+                      </p>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="btn btn-success">
+                      💾 저장
+                  </button>
+                  <button type="button" onclick="frm.youtube.value=''; frm.submit();" class="btn btn-danger">
+                      🗑️ YouTube 삭제
+                  </button>
+                  <button type="button" onclick="history.back();" class="btn btn-secondary">
+                      ↩️ 취소
+                  </button>
+                </div>
+            </form>
+      </div>
+
+            </fieldset>
+        </form>
+      </div>
+    </div>
+  </div>
+</body>
+<style>
+    @keyframes slideIn {
+        from {
+            transform: translateX(100%);
+            opacity: 0;
+        }
+        to {
+            transform: translateX(0);
+            opacity: 1;
+        }
+    }
+</style>
+<script>
+  function updatePreview(content) {
+    let previewContent = document.getElementById('previewContent');
+    
+    if (content.trim()) {
+        // 안전한 미리보기를 위한 기본적인 검증
+        if (content.includes('<iframe') && content.includes('youtube.com')) {
+            previewContent.innerHTML = content;
+        } else {
+            previewContent.innerHTML = `
+                <div style="color: #e17055; text-align: center; padding: 30px;">
+                    <div style="font-size: 24px; margin-bottom: 10px;">⚠️</div>
+                    <p>올바른 YouTube 임베드 코드를 입력해주세요.</p>
+                </div>
+            `;
+        }
+    } else {
+        previewContent.innerHTML = `
+            <p style="color: #6c757d; text-align: center; padding: 50px;">
+                YouTube 임베드 코드를 입력하면 여기에 미리보기가 표시됩니다.
+            </p>
+        `;
+    }
+  }
+</script>
+    </section>
+</html>

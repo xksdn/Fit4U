@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fit4U - 개선된 네비게이션</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f8fafc;
+        }
+
+        /* 상단 네비게이션 바 */
+        .top-navbar {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 64px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2d3748;
+            text-decoration: none;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 8px;
+        }
+
+        .nav-item {
+            position: relative;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 10px 16px;
+            color: #4a5568;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 15px;
+            border-radius: 6px;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: #2d3748;
+            background: #f7fafc;
+        }
+
+        .nav-link.active {
+            color: #48bb78;
+            background: #f0fff4;
+        }
+
+        .dropdown-icon {
+            margin-left: 6px;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-item:hover .dropdown-icon {
+            transform: rotate(180deg);
+        }
+
+        /* 드롭다운 메뉴 */
+        .dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: white;
+            min-width: 180px;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-8px);
+            transition: all 0.2s ease;
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            margin-top: 4px;
+        }
+
+        .nav-item:hover .dropdown {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .dropdown-item {
+            display: block;
+            padding: 12px 16px;
+            color: #4a5568;
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.2s ease;
+            border-bottom: 1px solid #f7fafc;
+        }
+
+        .dropdown-item:hover {
+            background: #f7fafc;
+            color: #2d3748;
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        /* 우측 액션 버튼들 */
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .search-btn, .profile-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            border: none;
+            border-radius: 6px;
+            background: #f7fafc;
+            color: #4a5568;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 16px;
+        }
+
+        .search-btn:hover, .profile-btn:hover {
+            background: #edf2f7;
+            color: #2d3748;
+        }
+
+        .cta-button {
+            background: #48bb78;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .cta-button:hover {
+            background: #38a169;
+        }
+
+        /* 모바일 메뉴 버튼 */
+        .mobile-menu-btn {
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 8px;
+        }
+
+        .mobile-menu-line {
+            width: 20px;
+            height: 2px;
+            background: #4a5568;
+            border-radius: 1px;
+            transition: all 0.3s ease;
+        }
+
+        /* 하단 네비게이션 바 (모바일 전용) */
+        .bottom-navbar {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #e2e8f0;
+            padding: 8px 0 16px 0;
+            z-index: 1000;
+        }
+
+        .bottom-nav-container {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .bottom-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: #718096;
+            font-size: 11px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            padding: 8px 12px;
+            border-radius: 8px;
+            min-width: 60px;
+        }
+
+        .bottom-nav-item.active {
+            color: #48bb78;
+        }
+
+        .bottom-nav-icon {
+            width: 20px;
+            height: 20px;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+        }
+
+        /* 메인 콘텐츠 영역 */
+        .main-content {
+            margin-top: 64px;
+            padding: 40px 24px;
+            max-width: 1200px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .hero-section {
+            text-align: center;
+            padding: 80px 0;
+            background: #f7fafc;
+            border-radius: 12px;
+            margin-bottom: 40px;
+        }
+
+        .hero-title {
+            font-size: 42px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 16px;
+        }
+
+        .hero-subtitle {
+            font-size: 18px;
+            color: #718096;
+            margin-bottom: 32px;
+            line-height: 1.6;
+        }
+
+        /* 반응형 디자인 */
+        @media (max-width: 768px) {
+            .nav-menu {
+                display: none;
+            }
+
+            .mobile-menu-btn {
+                display: flex;
+            }
+
+            .nav-actions .search-btn {
+                display: none;
+            }
+
+            .bottom-navbar {
+                display: block;
+            }
+
+            .main-content {
+                margin-bottom: 80px;
+            }
+
+            .hero-title {
+                font-size: 32px;
+            }
+
+            .hero-subtitle {
+                font-size: 16px;
+            }
+
+            .nav-container {
+                padding: 0 16px;
+                height: 56px;
+            }
+
+            .main-content {
+                margin-top: 56px;
+            }
+        }
+
+        /* 스크롤 애니메이션 */
+        .top-navbar.scrolled {
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+    </style>
+</head>
+<body>
+    <!-- 상단 네비게이션 바 -->
+    <nav class="top-navbar" id="topNavbar">
+        <div class="nav-container">
+            <a href="#" class="logo">Fit4U</a>
+            
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a href="#" class="nav-link active">
+                        서비스
+                        <span class="dropdown-icon">▼</span>
+                    </a>
+                    <div class="dropdown">
+                        <a href="#" class="dropdown-item">AI 헬스 트레이너</a>
+                        <a href="#" class="dropdown-item">맞춤형 운동계획</a>
+                        <a href="#" class="dropdown-item">식단 관리</a>
+                        <a href="#" class="dropdown-item">건강 모니터링</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">문의</a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        요금제
+                        <span class="dropdown-icon">▼</span>
+                    </a>
+                    <div class="dropdown">
+                        <a href="#" class="dropdown-item">베이직 플랜</a>
+                        <a href="#" class="dropdown-item">프리미엄 플랜</a>
+                        <a href="#" class="dropdown-item">엔터프라이즈</a>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        개체자
+                        <span class="dropdown-icon">▼</span>
+                    </a>
+                    <div class="dropdown">
+                        <a href="#" class="dropdown-item">트레이너 등록</a>
+                        <a href="#" class="dropdown-item">파트너십</a>
+                        <a href="#" class="dropdown-item">개발자 API</a>
+                    </div>
+                </li>
+            </ul>
+
+            <div class="nav-actions">
+                <button class="search-btn" title="검색">🔍</button>
+                <button class="profile-btn" title="프로필">👤</button>
+                <button class="cta-button">무료 시작하기</button>
+                
+                <button class="mobile-menu-btn">
+                    <span class="mobile-menu-line"></span>
+                    <span class="mobile-menu-line"></span>
+                    <span class="mobile-menu-line"></span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 하단 네비게이션 바 (모바일) -->
+    <nav class="bottom-navbar">
+        <div class="bottom-nav-container">
+            <a href="#" class="bottom-nav-item active">
+                <div class="bottom-nav-icon">🏠</div>
+                홈
+            </a>
+            <a href="#" class="bottom-nav-item">
+                <div class="bottom-nav-icon">💪</div>
+                운동
+            </a>
+            <a href="#" class="bottom-nav-item">
+                <div class="bottom-nav-icon">📊</div>
+                통계
+            </a>
+            <a href="#" class="bottom-nav-item">
+                <div class="bottom-nav-icon">👥</div>
+                커뮤니티
+            </a>
+            <a href="#" class="bottom-nav-item">
+                <div class="bottom-nav-icon">⚙️</div>
+                설정
+            </a>
+        </div>
+    </nav>
+
+    <!-- 메인 콘텐츠 -->
+    <main class="main-content">
+        <section class="hero-section">
+            <h1 class="hero-title">당신만의 AI 헬스 트레이너</h1>
+            <p class="hero-subtitle">개인 맞춤형 운동 계획과 실시간 코칭으로 건강한 라이프스타일을 시작하세요</p>
+            <button class="cta-button" style="font-size: 16px; padding: 12px 24px;">지금 시작하기</button>
+        </section>
+    </main>
+
+    <script>
+        // 스크롤 시 네비게이션 바 스타일 변경
+        window.addEventListener('scroll', function() {
+            const navbar = document.getElementById('topNavbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // 모바일 메뉴 토글 (기본 구조)
+        document.querySelector('.mobile-menu-btn').addEventListener('click', function() {
+            // 여기에 모바일 메뉴 토글 로직 추가
+            alert('모바일 메뉴 기능 구현 예정');
+        });
+
+        // 하단 네비게이션 아이템 클릭 처리
+        document.querySelectorAll('.bottom-nav-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelectorAll('.bottom-nav-item').forEach(nav => nav.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+    </script>
+</body>
+</html>

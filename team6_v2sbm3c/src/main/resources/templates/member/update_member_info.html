@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+  layout:decorate="~{layout}"
+>
+  <head>
+    <title>FIT4U - 회원 상세정보 수정</title>
+  </head>
+
+  <body>
+    <div layout:fragment="content">
+      <div class="update-container">
+        <div class="update-header">
+          <div class="update-logo">FIT4U</div>
+          <div class="update-page-title">회원 상세정보 수정</div>
+          <div class="update-breadcrumb">
+            마이페이지 <span>></span> 회원 상세정보 수정
+          </div>
+        </div>
+
+        <div class="update-form-container">
+          <div class="update-success-message" id="successMessage">
+            ✅ 회원 상세정보가 성공적으로 수정되었습니다!
+          </div>
+
+          <div class="update-profile-preview">
+            <div
+              class="update-profile-avatar"
+              id="profileAvatar"
+              th:text="${#strings.substring(memberVO.nickname,0,1)}"
+            >
+              김
+            </div>
+            <div class="update-profile-info">
+              <h3 id="profileName" th:text="${memberVO.nickname}">김헬스님</h3>
+              <p>상세 정보를 수정하여 맞춤형 운동 및 식단을 추천받아보세요</p>
+            </div>
+          </div>
+
+          <div class="update-info-card">
+            <div class="update-info-card-title">💪 개인 맞춤 서비스 안내</div>
+            <div class="update-info-card-content">
+              정확한 신체 정보와 특이사항을 입력하시면 더욱 정확한 맞춤형 운동
+              프로그램과 식단을 제공받을 수 있습니다.
+            </div>
+          </div>
+
+          <form
+            id="memberInfoEditForm"
+            th:action="@{/member/update_member_info}"
+            method="post"
+            th:object="${member_infoVO}"
+            enctype="multipart/form-data"
+          >
+            <div class="update-form-grid">
+              <div class="update-form-group">
+                <label for="name" class="update-form-label required"
+                  >이름</label
+                >
+                <input
+                  type="text"
+                  id="realname"
+                  name="realname"
+                  class="update-form-input"
+                  th:value="${member_infoVO?.realname?:''}"
+                  placeholder="이름을 입력하세요"
+                  required
+                />
+                <div class="update-validation-message" id="nameError">
+                  이름은 2자 이상 10자 이하로 입력해주세요.
+                </div>
+              </div>
+
+              <div class="update-form-row">
+                <div class="update-form-group">
+                  <label for="age" class="update-form-label required"
+                    >나이</label
+                  >
+                  <input
+                    type="number"
+                    id="age"
+                    name="age"
+                    class="update-form-input"
+                    th:value="${member_infoVO?.age?:''}"
+                    placeholder="나이를 입력하세요"
+                    min="10"
+                    max="100"
+                    required
+                  />
+                  <div class="update-validation-message" id="ageError">
+                    나이는 10세 이상 100세 이하로 입력해주세요.
+                  </div>
+                </div>
+
+                <div class="update-form-group">
+                  <label for="gender" class="update-form-label required"
+                    >성별</label
+                  >
+                  <select
+                    id="gender"
+                    name="gender"
+                    class="update-form-select"
+                    required
+                  >
+                    <option value="">성별을 선택하세요</option>
+                    <option
+                      value="남성"
+                      th:selected="${member_infoVO.gender == '남성'}"
+                    >
+                      남성
+                    </option>
+                    <option
+                      value="여성"
+                      th:selected="${member_infoVO.gender == '여성'}"
+                    >
+                      여성
+                    </option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="update-form-row">
+                <div class="update-form-group">
+                  <label for="height" class="update-form-label required"
+                    >키 (cm)</label
+                  >
+                  <input
+                    type="number"
+                    id="height"
+                    name="height"
+                    class="update-form-input"
+                    th:value="${member_infoVO?.height?:}"
+                    placeholder="키를 입력하세요"
+                    min="100"
+                    max="250"
+                    step="0.1"
+                    required
+                  />
+                  <div class="update-validation-message" id="heightError">
+                    키는 100cm 이상 250cm 이하로 입력해주세요.
+                  </div>
+                </div>
+
+                <div class="update-form-group">
+                  <label for="weight" class="update-form-label required"
+                    >몸무게 (kg)</label
+                  >
+                  <input
+                    type="number"
+                    id="weight"
+                    name="weight"
+                    class="update-form-input"
+                    th:value="${member_infoVO?.weight?:}"
+                    placeholder="몸무게를 입력하세요"
+                    min="30"
+                    max="300"
+                    step="0.1"
+                    required
+                  />
+                  <div class="update-validation-message" id="weightError">
+                    몸무게는 30kg 이상 300kg 이하로 입력해주세요.
+                  </div>
+                </div>
+              </div>
+
+              <div class="update-form-group">
+                <label for="profile_photo" class="update-form-label"
+                  >프로필 사진</label
+                >
+                <div
+                  class="update-photo-upload"
+                  onclick="document.getElementById('profile_photo').click()"
+                >
+                  <div class="update-photo-preview" id="photoPreview">
+                    <th:block
+                      th:if="${member_infoVO.thumb1 == null or member_infoVO.thumb1 == ''}"
+                    >
+                      <span id="photoPlaceholder">김</span>
+                      <img id="photoImage" style="display: none" />
+                    </th:block>
+                    <th:block
+                      th:unless="${member_infoVO.thumb1 == null or member_infoVO.thumb1 == ''}"
+                    >
+                      <span id="photoPlaceholder" style="display: none"
+                        >김</span
+                      >
+                      <img
+                        id="photoImage"
+                        th:src="@{/profile_images/{filename}(filename=${member_infoVO.thumb1})}"
+                        style="
+                          display: block;
+                          width: 100%;
+                          height: 100%;
+                          object-fit: cover;
+                        "
+                      />
+                    </th:block>
+                  </div>
+                  <button type="button" class="update-photo-upload-btn">
+                    사진 업로드
+                  </button>
+                  <p style="color: #666; font-size: 0.8em; margin: 0">
+                    JPG, PNG 파일만 업로드 가능 (최대 5MB)
+                  </p>
+                </div>
+                <input
+                  type="file"
+                  id="profile_photo"
+                  name="profile_photo"
+                  accept="image/jpg, image/png"
+                  style="display: none"
+                />
+              </div>
+
+              <div class="update-form-group">
+                <label for="physicalNotes" class="update-form-label"
+                  >신체 특이사항</label
+                >
+                <textarea
+                  id="health_conditions"
+                  name="health_conditions"
+                  class="update-form-textarea"
+                  placeholder="부상 이력, 질병, 신체적 제한사항 등을 입력하세요 (선택사항)"
+                  maxlength="500"
+                ></textarea>
+                <div
+                  style="
+                    text-align: right;
+                    font-size: 0.8em;
+                    color: #666;
+                    margin-top: 5px;
+                  "
+                >
+                  <span id="physicalNotesCount">0</span>/500자
+                </div>
+              </div>
+
+              <div class="update-form-group">
+                <label for="dietaryNotes" class="update-form-label"
+                  >식단 특이사항</label
+                >
+                <textarea
+                  id="diet_conditions"
+                  name="diet_conditions"
+                  class="update-form-textarea"
+                  placeholder="알레르기, 식이제한, 선호하지 않는 음식 등을 입력하세요 (선택사항)"
+                  maxlength="500"
+                ></textarea>
+                <div
+                  style="
+                    text-align: right;
+                    font-size: 0.8em;
+                    color: #666;
+                    margin-top: 5px;
+                  "
+                >
+                  <span id="dietaryNotesCount">0</span>/500자
+                </div>
+              </div>
+            </div>
+
+            <div class="update-button-group">
+              <button
+                type="button"
+                class="update-btn update-btn-secondary"
+                onclick="cancelEdit()"
+              >
+                취소
+              </button>
+              <button type="submit" class="update-btn update-btn-primary">
+                정보 수정
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // 실시간 유효성 검사
+      document
+        .getElementById("nickname")
+        .addEventListener("input", function () {
+          const value = this.value.trim();
+          const error = document.getElementById("nameError");
+          const avatar = document.getElementById("profileAvatar");
+          const name = document.getElementById("profileName");
+          const photoPlaceholder = document.getElementById("photoPlaceholder");
+
+          if (value.length < 2 || value.length > 10) {
+            error.classList.add("show");
+            this.style.borderColor = "#ef4444";
+          } else {
+            error.classList.remove("show");
+            this.style.borderColor = "#10b981";
+            // 프로필 미리보기 업데이트
+            avatar.textContent = value.charAt(0);
+            name.textContent = value;
+            photoPlaceholder.textContent = value.charAt(0);
+          }
+        });
+
+      document.getElementById("age").addEventListener("input", function () {
+        const value = parseInt(this.value);
+        const error = document.getElementById("ageError");
+
+        if (value < 10 || value > 100 || isNaN(value)) {
+          error.classList.add("show");
+          this.style.borderColor = "#ef4444";
+        } else {
+          error.classList.remove("show");
+          this.style.borderColor = "#10b981";
+        }
+      });
+
+      document.getElementById("height").addEventListener("input", function () {
+        const value = parseFloat(this.value);
+        const error = document.getElementById("heightError");
+
+        if (value < 100 || value > 250 || isNaN(value)) {
+          error.classList.add("show");
+          this.style.borderColor = "#ef4444";
+        } else {
+          error.classList.remove("show");
+          this.style.borderColor = "#10b981";
+        }
+      });
+
+      document.getElementById("weight").addEventListener("input", function () {
+        const value = parseFloat(this.value);
+        const error = document.getElementById("weightError");
+
+        if (value < 30 || value > 300 || isNaN(value)) {
+          error.classList.add("show");
+          this.style.borderColor = "#ef4444";
+        } else {
+          error.classList.remove("show");
+          this.style.borderColor = "#10b981";
+        }
+      });
+
+      // 프로필 사진 업로드
+      document
+        .getElementById("profile_photo")
+        .addEventListener("change", function (e) {
+          const file = e.target.files[0];
+          if (file) {
+            // 파일 크기 검사 (5MB)
+            if (file.size > 5 * 1024 * 1024) {
+              alert("파일 크기는 5MB 이하만 업로드 가능합니다.");
+              this.value = "";
+              return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+              const photoImage = document.getElementById("photoImage");
+              const photoPlaceholder =
+                document.getElementById("photoPlaceholder");
+
+              photoImage.src = e.target.result;
+              photoImage.style.display = "block";
+              photoPlaceholder.style.display = "none";
+            };
+            reader.readAsDataURL(file);
+          }
+        });
+
+      // 텍스트 카운터
+      function updateTextCounter(textareaId, counterId) {
+        const textarea = document.getElementById(textareaId);
+        const counter = document.getElementById(counterId);
+
+        textarea.addEventListener("input", function () {
+          counter.textContent = this.value.length;
+        });
+
+        // 초기값 설정
+        counter.textContent = textarea.value.length;
+      }
+
+      updateTextCounter("physicalNotes", "physicalNotesCount");
+      updateTextCounter("dietaryNotes", "dietaryNotesCount");
+
+      // 폼 제출
+      document
+        .getElementById("memberInfoEditForm")
+        .addEventListener("submit", function (e) {
+          e.preventDefault();
+
+          // 유효성 검사
+          const name = document.getElementById("nickname").value.trim();
+          const age = parseInt(document.getElementById("age").value);
+          const gender = document.getElementById("gender").value;
+          const height = parseFloat(document.getElementById("height").value);
+          const weight = parseFloat(document.getElementById("weight").value);
+
+          let isValid = true;
+
+          if (name.length < 2 || name.length > 10) {
+            document.getElementById("nameError").classList.add("show");
+            isValid = false;
+          }
+
+          if (age < 10 || age > 100 || isNaN(age)) {
+            document.getElementById("ageError").classList.add("show");
+            isValid = false;
+          }
+
+          if (height < 100 || height > 250 || isNaN(height)) {
+            document.getElementById("heightError").classList.add("show");
+            isValid = false;
+          }
+
+          if (weight < 30 || weight > 300 || isNaN(weight)) {
+            document.getElementById("weightError").classList.add("show");
+            isValid = false;
+          }
+
+          if (!gender) {
+            alert("성별을 선택해주세요.");
+            isValid = false;
+          }
+
+          if (isValid) {
+            // 성공 메시지 표시
+            document.getElementById("successMessage").classList.add("show");
+
+            // 페이지 상단으로 스크롤
+            window.scrollTo({ top: 0, behavior: "smooth" });
+
+            // 실제 서버 전송 로직은 여기에 구현
+            console.log("회원 상세정보 수정 데이터:", {
+              name,
+              age,
+              gender,
+              height,
+              weight,
+              physicalNotes: document.getElementById("physicalNotes").value,
+              dietaryNotes: document.getElementById("dietaryNotes").value,
+              profile_photo: document.getElementById("profile_photo").files[0]
+                ? "업로드됨"
+                : "없음",
+            });
+
+            // 3초 후 성공 메시지 숨기기
+            setTimeout(() => {
+              document
+                .getElementById("successMessage")
+                .classList.remove("show");
+            }, 3000);
+
+            // 실제로는 form을 submit
+            // this.submit();
+          }
+        });
+
+      function cancelEdit() {
+        if (confirm("수정을 취소하시겠습니까? 변경사항이 저장되지 않습니다.")) {
+          // 마이페이지로 돌아가기
+          window.location.href = "/member/mypage";
+        }
+      }
+
+      // 입력 필드 포커스 효과
+      document
+        .querySelectorAll(
+          ".update-form-input, .update-form-textarea, .update-form-select"
+        )
+        .forEach((input) => {
+          input.addEventListener("focus", function () {
+            this.parentElement.style.transform = "translateY(-2px)";
+          });
+
+          input.addEventListener("blur", function () {
+            this.parentElement.style.transform = "";
+          });
+        });
+    </script>
+  </body>
+</html>

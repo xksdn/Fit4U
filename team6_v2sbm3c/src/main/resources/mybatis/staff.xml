@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.mvc.staff.StaffDAOInter">
+  <!-- 중복 아이디 검사 -->
+  <select id="checkID" resultType="int" parameterType="String">
+    SELECT COUNT(staff_id) as cnt
+    FROM staff
+    WHERE staff_id=#{staff_id}
+  </select>
+  
+  <!-- 회원 가입 -->
+  <insert id="create" parameterType="dev.mvc.staff.StaffVO">
+    INSERT INTO staff(staff_uuid, staff_id, staff_pwd, staff_rdate, staff_level)
+    VALUES (staff_seq.nextval, #{staff_id}, #{staff_pwd}, sysdate, #{staff_level})
+  </insert>
+  
+  <!-- 목록-->
+  <select id="list" resultType="dev.mvc.staff.StaffVO">
+    SELECT staff_uuid, staff_id,  staff_pwd, staff_rdate
+    FROM staff
+    ORDER BY staff_uuid ASC
+  </select>
+  
+  <!-- 조회-->
+  <select id="read" resultType="dev.mvc.staff.StaffVO" parameterType="int">
+    SELECT staff_uuid, staff_id, staff_pwd, staff_rdate, staff_level
+    FROM staff
+    WHERE staff_uuid = #{staff_uuid} 
+  </select>
+  
+  <!-- 수정-->
+  <update id="update" parameterType="dev.mvc.staff.StaffVO">
+    UPDATE staff
+    SET staff_pwd = #{staff_pwd}
+    WHERE staff_uuid = #{staff_uuid} 
+  </update>  
+  
+  <!-- 삭제-->
+  <delete id="delete" parameterType="int">
+    DELETE 
+    FROM staff
+    WHERE staff_uuid = #{staff_uuid}
+  </delete>
+  
+  <!-- 로그인-->
+  <select id="login" parameterType="HashMap" resultType="int">
+    SELECT COUNT(staff_uuid) as cnt
+    FROM staff
+    WHERE staff_id = #{staff_id} AND staff_pwd = #{staff_pwd}
+  </select>
+  
+  <!-- 패스워드 일치 체크-->
+  <select id="pwd_check" parameterType="HashMap" resultType="int"> 
+    SELECT COUNT(staff_uuid) as cnt
+    FROM staff
+    WHERE staff_uuid=#{staff_uuid} AND staff_pwd = #{staff_pwd}
+  </select>
+  
+  <!-- 패스워드 변경-->
+  <update id="pwd_update" parameterType="HashMap">
+    UPDATE staff
+    SET staff_pwd=#{staff_pwd}
+    WHERE staff_uuid=#{staff_uuid}
+  </update>
+  
+  <select id="manager_exist_from_NameAndPhonenum" parameterType="HashMap" resultType="int">
+    SELECT COUNT(staff_uuid) as cnt
+    FROM manager
+    WHERE manager_name =#{manager_name} AND manager_phone = #{manager_phone}
+  </select>
+  
+  <select id="find_managerId_from_name_and_phone" parameterType="HashMap" resultType ="int">
+    SELECT manager_id
+    FROM manager
+    WHERE manager_name =#{manager_name} AND manager_phone = #{manager_phone}  
+  </select>
+  
+  <select id="select_managerVO_from_manager_id" parameterType="int" resultType ="dev.mvc.staff.ManagerVO">
+    SELECT manager_id, staff_uuid, manager_name, manager_phone, 
+             manager_email, manager_status, manager_rdate, manager_releaseDate
+    FROM manager
+    WHERE manager_id = #{manager_id}
+  </select>
+  
+   <select id="selectStaffUUIDFromStaffID" resultType="int" parameterType = "String">
+    SELECT staff_uuid
+    FROM staff
+    WHERE staff_id = #{staff_id}
+  </select>
+  
+ 
+</mapper>

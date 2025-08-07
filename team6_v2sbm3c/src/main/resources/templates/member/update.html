@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout}">
+
+<head>
+    <title>FIT4U - 개인정보 수정</title>
+
+</head>
+
+<body>
+    <div layout:fragment="content">
+        <div class="update container">
+            <div class="update header">
+                <div class="update logo">FIT4U</div>
+                <div class="update page-title">개인정보 수정</div>
+                <div class="update breadcrumb">
+                    마이페이지 <span>></span> 개인정보 수정
+                </div>
+            </div>
+
+            <div class="update form-container">
+                <a href = "/member/mypage" class="update btn update btn-secondary" onclick="goBack()">
+                    ← 마이페이지로 돌아가기
+                </a>
+
+                <div class="update form-title">수정할 정보를 선택해주세요</div>
+
+                <div class="update profile-preview">
+                    <div class="update profile-avatar" th:text="${#strings.substring(memberVO.nickname,0,1)}">김</div>
+                    <div class="update profile-info">
+                        <h3 th:text="${memberVO.nickname}">김헬스님</h3>
+                        <p>안전하고 편리한 정보 수정을 위해 카테고리를 선택해주세요</p>
+                    </div>
+                </div>
+
+                <div class="update menu-cards-container">
+                    <!-- 비밀번호 변경 카드 -->
+                    <div class="update menu-card update password-card" onclick="navigateToPasswordChange()">
+                        <div class="update menu-card-header">
+                            <div class="update menu-card-icon">🔐</div>
+                            <div class="update menu-card-title">비밀번호 변경</div>
+                        </div>
+                        <div class="update menu-card-description">
+                            계정 보안을 위해 비밀번호를 정기적으로 변경하세요
+                        </div>
+                        <a href = "/member/update_pwd" class="update btn update btn-primary">비밀번호 변경하기</a>
+                    </div>
+
+                    <!-- 개인정보 수정 카드 -->
+                    <div class="update menu-card update personal-card" onclick="navigateToPersonalInfo()">
+                        <div class="update menu-card-header">
+                            <div class="update menu-card-icon">👤</div>
+                            <div class="update menu-card-title">개인정보 수정</div>
+                        </div>
+                        <div class="update menu-card-description">
+                            이름, 이메일, 전화번호 등 기본 정보를 수정하세요
+                        </div>
+                        <a href="/member/update_member" class="update btn update btn-primary">개인정보 수정하기</a>
+                    </div>
+
+                    <!-- 신체정보 수정 카드 -->
+                    <div class="update menu-card update body-card" onclick="navigateToBodyInfo()">
+                        <div class="update menu-card-header">
+                            <div class="update menu-card-icon">💪</div>
+                            <div class="update menu-card-title">신체정보 수정</div>
+                        </div>
+                        <div class="update menu-card-description">
+                            키, 몸무게, 운동 목표 등 건강 관련 정보를 관리하세요
+                        </div>
+                        <a href="/member/update_member_info" class="update btn update btn-primary">신체정보 수정하기</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function navigateToPasswordChange() {
+            const card = event.currentTarget;
+            addLoadingState(card);
+            
+            setTimeout(() => {
+                window.location.href = '/member/password-change';
+            }, 500);
+        }
+
+        function navigateToPersonalInfo() {
+            const card = event.currentTarget;
+            addLoadingState(card);
+            
+            setTimeout(() => {
+                window.location.href = '/member/update';
+            }, 500);
+        }
+
+        function navigateToBodyInfo() {
+            const card = event.currentTarget;
+            addLoadingState(card);
+            
+            setTimeout(() => {
+                window.location.href = '/member/body-info';
+            }, 500);
+        }
+
+        function addLoadingState(card) {
+            card.classList.add('update', 'loading');
+            const button = card.querySelector('.update.btn-primary');
+            const originalText = button.textContent;
+            button.textContent = '페이지 이동 중...';
+        }
+
+        function goBack() {
+            window.location.href = '/member/mypage';
+        }
+
+        // 카드 접근성 향상
+        document.querySelectorAll('.update.menu-card').forEach(card => {
+            card.setAttribute('tabindex', '0');
+            card.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    this.click();
+                }
+            });
+        });
+
+        // 페이지 로드 시 카드 애니메이션
+        window.addEventListener('load', function() {
+            const cards = document.querySelectorAll('.update.menu-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                    card.style.transition = 'all 0.6s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 150);
+            });
+        });
+    </script>
+</body>
+</html>

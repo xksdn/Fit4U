@@ -1,0 +1,540 @@
+<html layout:decorate="~{layout}"> <!-- layout.html 상속-->
+
+<div layout:fragment="content">
+  <div class="navbar-padding-wrapper">
+
+    <div class="ip-container">
+        <div class="ip-header">
+            <h1>🌐 IP 주소 관리 시스템</h1>
+            <p>FIT4U 접속 IP 정보를 효율적으로 관리하고 검색하세요</p>
+        </div>
+
+        <div class="ip-search-section">
+            <div class="search-tabs">
+                <button class="search-tab active" onclick="switchTab('general')">통합 검색</button>
+                <button class="search-tab" onclick="switchTab('detailed')">상세 검색</button>
+                <button class="search-tab" onclick="switchTab('date')">날짜 검색</button>
+            </div>
+
+            <div class="search-content">
+                <!-- 통합 검색 -->
+                <div id="general-search" class="search-form tab-search-form">
+                    <div class="form-group">
+                        <label for="word">통합 검색어</label>
+                        <input type="text" id="word" name="select_input" class="form-control" placeholder="IP 주소, 국가, 지역, ISP 등 전체 검색">
+                    </div>
+                    <div class="search-buttons">
+                        <button class="btn btn-primary" onclick="search()">🔍 검색</button>
+                        <button class="btn btn-secondary" onclick="reset()">🔄 검색어 초기화</button>
+                        <button class="btn btn-secondary" onclick="reset_and_search()">🔄 검색어 초기화 후 검색</button>
+                    </div>
+                </div>
+
+                <!-- 상세 검색 -->
+                <div id="detailed-search" class="search-form tab-search-form hidden">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="ip_address">IP 주소</label>
+                            <input type="text" id="ip_address" name="select_input" class="form-control" placeholder="예: 192.168.1.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="ip_country_name">국가명</label>
+                            <input type="text" id="ip_country_name" name="select_input" class="form-control" placeholder="예: South Korea">
+                        </div>
+                        <div class="form-group">
+                            <label for="ip_country_code">국가 코드</label>
+                            <input type="text" id="ip_country_code" name="select_input" class="form-control" placeholder="예: KR">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="ip_region_name">지역명</label>
+                            <input type="text" id="ip_region_name" name="select_input" class="form-control" placeholder="예: Seoul">
+                        </div>
+                        <div class="form-group">
+                            <label for="ip_region_code">지역 코드</label>
+                            <input type="text" id="ip_region_code" name="select_input" class="form-control" placeholder="예: 11">
+                        </div>
+                        <div class="form-group">
+                            <label for="ip_city_name">도시명</label>
+                            <input type="text" id="ip_city_name" name="select_input" class="form-control" placeholder="예: Seoul">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="ip_isp">ISP</label>
+                            <input type="text" id="ip_isp" name="select_input" class="form-control" placeholder="예: KT">
+                        </div>
+                        <div class="form-group">
+                            <label for="ip_is_block">차단 여부</label>
+                            <select id="ip_is_block" name="select_input" class="form-control">
+                                <option value="">전체</option>
+                                <option value="Y">차단</option>
+                                <option value="N">허용</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="ip_is_mobile">모바일 여부</label>
+                            <select id="ip_is_mobile" name="select_input" class="form-control">
+                                <option value="">전체</option>
+                                <option value="Y">모바일</option>
+                                <option value="N">데스크톱</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="search-buttons">
+                        <button class="btn btn-primary" onclick="search()">🔍 상세 검색</button>
+                        <button class="btn btn-secondary" onclick="reset()">🔄 검색어 초기화</button>
+                        <button class="btn btn-secondary" onclick="reset_and_search()">🔄 검색어 초기화 후 검색</button>
+                    </div>
+                </div>
+
+                <!-- 날짜 검색 -->
+                <div id="date-search" class="search-form tab-search-form hidden">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="rdate_start">등록일 시작</label>
+                            <input type="date" id="rdate_start" name="select_input" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="rdate_end">등록일 종료</label>
+                            <input type="date" id="rdate_end" name="select_input" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="mdate_start">수정일 시작</label>
+                            <input type="date" id="mdate_start" name="select_input" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="mdate_end">수정일 종료</label>
+                            <input type="date" id="mdate_end" name="select_input" class="form-control">
+                        </div>
+                    </div>
+                    <div class="search-buttons">
+                        <button class="btn btn-primary" onclick="search()">📅 날짜 검색</button>
+                        <button class="btn btn-secondary" onclick="reset()">🔄 검색어 초기화</button>
+                        <button class="btn btn-secondary" onclick="reset_and_search()">🔄 검색어 초기화 후 검색</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="ip-results-section">
+            <div class="results-header">
+                <div class="results-info">
+                    <span class="status-indicator"></span>
+                    총 <strong id="total-count" th:text="${search_count}"></strong>개의 IP 주소 정보
+                </div>
+                <div class="page-size-selector">
+                    <label for="page-size">페이지당 표시:</label>
+                    <select id="page-size" class="form-control" onchange="changePageSize()">
+                        <option value=10 selected>10개</option>
+                        <option value=20>20개</option>
+                        <option value=30>30개</option>
+                        <option value=50>50개</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table class="table_basic">
+                    <thead>
+                        <tr>
+                            <th class="th_left">순서</th>
+                            <th class="th_left">IP </th>
+                            <th class="th_left">국가</th>
+                            <th class="th_left">지역</th>
+                            <th class="th_left">도시</th>
+                            <th class="th_left">ISP</th>
+                            <th class="th_left">차단</th>
+                            <th class="th_left">모바일</th>
+                            <th class="th_left">등록일</th>
+                            <th class="th_left">수정일</th>
+                        </tr>
+                    </thead>
+                    <tbody id="results-tbody">
+                    
+                    </tbody>
+
+                </table>
+            </div>
+
+            <div class="pagination" th:utext="${paging}"></div> 
+            
+        </div>
+    </div>
+
+    <!-- IP 상세 정보 Fragment -->
+    <div id="ip-detail-fragment" class="hidden">
+        <div class="ip-container">
+            <div class="ip-header">
+                <h1>🔍 IP 주소 상세 정보</h1>
+                <div class="search-buttons">
+                    <button class="btn btn-secondary" onclick="closeDetail()">✕ 닫기</button>
+                </div>
+            </div>
+
+            <div class="ip-search-section">
+                <div class="search-content">
+                    <!-- 기본 정보 섹션 -->
+                    <div class="search-form detail-search-form">
+                        <h3 style="margin-bottom: 15px; color: #333;">📍 기본 정보</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>IP 주소</label>
+                                <div class="form-control" style="background: #f8f9fa; font-family: monospace; font-weight: bold; color: #667eea;" id="detail-ip-address">-</div>
+                            </div>
+                            <div class="form-group">
+                                <label>ISP</label>
+                                <div class="form-control" style="background: #f8f9fa;" id="detail-ip-isp">-</div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>차단 상태 <small style="color: #888;">(클릭 시 변경)</small></label>
+                                <div class="form-control"
+                                     style="background: #f8f9fa; cursor: pointer; border: 2px dashed #ccc; text-align: left;"
+                                     id="detail-ip-block"
+                                     onclick="toggleDetailBlockStatus(this)">
+                                    <span style="color: #999;">클릭하여 상태 변경</span>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>접속 유형</label>
+                                <div class="form-control" style="background: #f8f9fa;" id="detail-ip-mobile">-</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 위치 정보 섹션 -->
+                    <div class="search-form detail-search-form" style="margin-top: 30px;">
+                        <h3 style="margin-bottom: 15px; color: #333;">🌍 위치 정보</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>국가</label>
+                                <div class="form-control" style="background: #f8f9fa;" id="detail-country">-</div>
+                            </div>
+                            <div class="form-group">
+                                <label>지역</label>
+                                <div class="form-control" style="background: #f8f9fa;" id="detail-region">-</div>
+                            </div>
+                            <div class="form-group">
+                                <label>도시</label>
+                                <div class="form-control" style="background: #f8f9fa;" id="detail-city">-</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 관리 정보 섹션 -->
+                    <div class="search-form detail-search-form" style="margin-top: 30px;">
+                        <h3 style="margin-bottom: 15px; color: #333;">📅 관리 정보</h3>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>등록일</label>
+                                <div class="form-control" style="background: #f8f9fa; font-family: monospace;" id="detail-rdate">-</div>
+                            </div>
+                            <div class="form-group">
+                                <label>최종 수정일</label>
+                                <div class="form-control" style="background: #f8f9fa; font-family: monospace;" id="detail-mdate">-</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 액션 버튼 -->
+                    <div class="search-buttons" style="margin-top: 30px;">
+                        <button class="btn btn-primary" onclick="editIP()">✏️ 수정</button>
+                        <button class="btn btn-secondary" onclick="refreshDetail()">🔄 새로고침</button>
+                        <button class="btn btn-secondary" onclick="closeDetail()">← 목록으로</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let now_page = 1;
+        
+        // Thymeleaf에서 전달받는 변수들 (필요한 경우 추가)
+        let context_path = /*[[@{/}]]*/ '';
+        let current_user = /*[[${session.user_id}]]*/ '';
+        
+        window.onload = () => {
+          search();
+        }
+
+        function switchTab(tabName) {
+            // 탭 전환 시 탭 검색 폼만 숨기고, 상세 정보 폼은 유지
+            document.querySelectorAll('.tab-search-form').forEach(form => {
+                form.classList.add('hidden');
+            });
+            
+            document.querySelectorAll('.search-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            const targetForm = document.getElementById(tabName + '-search');
+            targetForm.classList.remove('hidden');
+            targetForm.classList.add('fade-in');
+        }
+
+        function search() {
+            console.log('검색 실행');
+            
+            let record_per_page = document.getElementById("page-size").value;
+            
+            // 검색 파라미터 수집
+            const params = {};
+            
+            // 현재 활성화된 탭에 따라 파라미터 수집
+            const activeTab = document.querySelector('.search-tab.active').textContent;
+            
+            if (activeTab === '통합 검색') {
+                params.word = document.getElementById('word').value;
+            } else if (activeTab === '상세 검색') {
+                params.ip_address = document.getElementById('ip_address').value;
+                params.ip_country_name = document.getElementById('ip_country_name').value;
+                params.ip_country_code = document.getElementById('ip_country_code').value;
+                params.ip_region_name = document.getElementById('ip_region_name').value;
+                params.ip_region_code = document.getElementById('ip_region_code').value;
+                params.ip_city_name = document.getElementById('ip_city_name').value;
+                params.ip_isp = document.getElementById('ip_isp').value;
+                params.ip_is_block = document.getElementById('ip_is_block').value;
+                params.ip_is_mobile = document.getElementById('ip_is_mobile').value;
+            } else if (activeTab === '날짜 검색') {
+                params.rdate_start = document.getElementById('rdate_start').value;
+                params.rdate_end = document.getElementById('rdate_end').value;
+                params.mdate_start = document.getElementById('mdate_start').value;
+                params.mdate_end = document.getElementById('mdate_end').value;
+            }
+            params.record_per_page = parseInt(record_per_page);
+            params.now_page = now_page;
+            params.list_type = 0;
+         
+            console.log('검색 파라미터:', params);
+            
+            fetch('/ip/list_ajax', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(params)
+            })
+            .then(response => response.json())
+            .then(data => {
+                updateList(data["list"]);
+                updateTotalCount(data["search_count"]);
+                updatePagination(data["paging"]);
+            })
+            .catch(error => console.error('검색 오류:', error));
+        }
+
+        function reset() {
+            // 모든 입력 필드 초기화
+            document.querySelectorAll('[name="select_input"]').forEach(input => {
+              input.value = '';
+            });
+            
+            console.log('검색 조건 초기화');
+        }
+        
+        function reset_and_search() {
+            // 모든 입력 필드 초기화
+            document.querySelectorAll('[name="select_input"]').forEach(input => {
+              input.value = '';
+            });
+            now_page = 1;
+            search();
+        }
+
+        function changePageSize() {
+          now_page = 1;
+          search();
+        }
+        
+        function updateList(list) {
+          const tbody = document.getElementById('results-tbody');
+          tbody.innerHTML = ''; // 초기화
+      
+          list.forEach((ipVO, index) => {
+              const row = document.createElement('tr');
+      
+              row.innerHTML = `
+                  <td class="td_left">${index + 1}</td>
+                  <td class="td_left">${ipVO.ip_address}</td>
+                  <td class="td_left">${ipVO.ip_country_name || '-'}</td>
+                  <td class="td_left">${ipVO.ip_region_name || '-'}</td>
+                  <td class="td_left">${ipVO.ip_city_name || '-'}</td>
+                  <td class="td_left">${ipVO.ip_isp || '-'}</td>
+                  <td class="td_left">
+                    ${ipVO.ip_is_block === 'Y' ? 
+                      '<span class="status-badge status-danger">차단</span>' : 
+                      '<span class="status-badge status-success">허용</span>'}
+                  </td>
+                  <td class="td_left">
+                    ${ipVO.ip_is_mobile === 'Y' ? 
+                      '<span class="status-badge status-warning">모바일</span>' : 
+                      '<span class="status-badge status-info">데스크톱</span>'}
+                  </td>
+                  <td class="td_left">${ipVO.ip_rdate || '-'}</td>
+                  <td class="td_left">${ipVO.ip_mdate || '-'}</td>
+              `;
+      
+              row.style.cursor = 'pointer';
+              row.addEventListener('click', () => {
+                  // IP 상세 정보 표시
+                  showIPDetail(ipVO);
+              });
+      
+              tbody.appendChild(row);
+          });
+        }
+        
+        function updateTotalCount(count) {
+          document.getElementById('total-count').textContent = count;
+        }
+        
+        function updatePagination(html) {
+          document.querySelector('.pagination').innerHTML = html;
+        }
+        
+        function changeNowPage(now_page_num) {
+          now_page = now_page_num;
+          search();
+        }
+        
+        function toggleDetailBlockStatus(element) {
+          const span = element.querySelector('.status-badge');
+      
+          if (span) {
+              if (span.textContent.trim() === '차단') {
+                  // 차단 → 허용
+                  span.classList.remove('status-danger');
+                  span.classList.add('status-success');
+                  span.textContent = '허용';
+              } else if (span.textContent.trim() === '허용') {
+                  // 허용 → 차단
+                  span.classList.remove('status-success');
+                  span.classList.add('status-danger');
+                  span.textContent = '차단';
+              }
+          } else {
+              // 초기 상태일 경우 허용으로 설정
+              element.innerHTML = '<span class="status-badge status-success">허용</span>';
+          }
+      }
+
+        // IP 상세 정보를 표시하는 함수
+        function showIPDetail(ipVO) {
+            // 기본 정보
+            document.getElementById('detail-ip-address').textContent = ipVO.ip_address || '-';
+            document.getElementById('detail-ip-isp').textContent = ipVO.ip_isp || '-';
+            
+            // 차단 상태
+            const blockElement = document.getElementById('detail-ip-block');
+            if (ipVO.ip_is_block === 'Y') {
+                blockElement.innerHTML = '<span class="status-badge status-danger">차단</span>';
+            } else if (ipVO.ip_is_block === 'N') {
+                blockElement.innerHTML = '<span class="status-badge status-success">허용</span>';
+            } else {
+                blockElement.textContent = '-';
+            }
+            
+            // 모바일 상태
+            const mobileElement = document.getElementById('detail-ip-mobile');
+            if (ipVO.ip_is_mobile === 'Y') {
+                mobileElement.innerHTML = '<span class="status-badge status-warning">모바일</span>';
+            } else if (ipVO.ip_is_mobile === 'N') {
+                mobileElement.innerHTML = '<span class="status-badge status-info">데스크톱</span>';
+            } else {
+                mobileElement.textContent = '-';
+            }
+            
+            // 위치 정보
+            const countryElement = document.getElementById('detail-country');
+            if (ipVO.ip_country_name) {
+                countryElement.innerHTML = `${ipVO.ip_country_name} <span style="color: #888; margin-left: 10px;">(${ipVO.ip_country_code || ''})</span>`;
+            } else {
+                countryElement.textContent = '-';
+            }
+            
+            const regionElement = document.getElementById('detail-region');
+            if (ipVO.ip_region_name) {
+                regionElement.innerHTML = `${ipVO.ip_region_name} <span style="color: #888; margin-left: 10px;">(${ipVO.ip_region_code || ''})</span>`;
+            } else {
+                regionElement.textContent = '-';
+            }
+            
+            document.getElementById('detail-city').textContent = ipVO.ip_city_name || '-';
+            
+            // 관리 정보
+            document.getElementById('detail-rdate').textContent = ipVO.ip_rdate || '-';
+            document.getElementById('detail-mdate').textContent = ipVO.ip_mdate || '-';
+            
+            // Fragment 표시
+            document.getElementById('ip-detail-fragment').classList.remove('hidden');
+            
+            // 스크롤을 Fragment로 이동
+            document.getElementById('ip-detail-fragment').scrollIntoView({ 
+                behavior: 'smooth' 
+            });
+        }
+
+        function closeDetail() {
+            document.getElementById('ip-detail-fragment').classList.add('hidden');
+        }
+
+        function editIP() {
+            if (!confirm("이 IP 정보를 수정하시겠습니까?")) return;
+        
+            const params = {
+                vo_name: "IPVO", 
+                ip_address: document.getElementById('detail-ip-address').textContent.trim(),
+                ip_isp: document.getElementById('detail-ip-isp').textContent.trim(),
+                ip_is_block: document.getElementById('detail-ip-block').textContent.trim() === '차단' ? 'Y' : 'N',
+                ip_is_mobile: document.getElementById('detail-ip-mobile').textContent.trim() === '모바일' ? 'Y' : 'N',
+                ip_country_name: document.getElementById('detail-country').childNodes[0].textContent.trim(),
+                ip_region_name: document.getElementById('detail-region').childNodes[0].textContent.trim(),
+                ip_city_name: document.getElementById('detail-city').textContent.trim(),
+                ip_rdate: document.getElementById('detail-rdate').textContent.trim(),
+                ip_mdate: document.getElementById('detail-mdate').textContent.trim()
+            };
+        
+            fetch("/ip/update_detail", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(params)
+            })
+            .then(response => response.json())
+            .then(updatedVO => {
+                alert("수정 완료");
+                search();
+                showIPDetail(updatedVO); // 업데이트된 VO로 화면 갱신
+            })
+            .catch(err => {
+                alert("수정 실패");
+                console.error(err);
+            });
+        }
+
+        function refreshDetail() {
+            const ipAddress = document.getElementById('detail-ip-address').textContent;
+            
+            if (ipAddress && ipAddress !== '-') {
+                // 서버에서 최신 데이터를 가져와서 상세 정보 갱신
+                fetch('/ip/read_info', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ ip_address: ipAddress })
+                })
+                .then(response => response.json())
+                .then(ipVO => {
+                    showIPDetail(ipVO);
+                })
+                .catch(error => console.error('새로고침 오류:', error));
+            }
+        }
+
+    </script>
+    
+    </div>
+ </div>
+ 
+</html>

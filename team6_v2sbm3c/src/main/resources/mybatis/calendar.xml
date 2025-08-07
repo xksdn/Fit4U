@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.mvc.calendar.CalendarDAOInter">
+
+    <insert id="create" parameterType="dev.mvc.calendar.CalendarVO">
+        INSERT INTO calendar(cal_id, member_uuid, routine_id,
+                             food_id, cal_date, cal_title, ex_note, food_note)
+        VALUES (calendar_seq.nextval, #{member_uuid}, #{routine_id},
+                #{food_id}, sysdate, #{cal_title}, #{ex_note}, #{food_note} )
+    </insert>
+
+
+    <select id="list_all" resultType="dev.mvc.calendar.CalendarVO">
+        SELECT cal_id, member_uuid, routine_id, food_id, cal_date, cal_title, ex_note, food_note
+        FROM calendar
+        ORDER BY cal_date DESC
+    </select>
+
+
+    <select id="read" resultType="dev.mvc.calendar.CalendarVO" parameterType="int">
+        SELECT cal_id, member_uuid, routine_id, food_id, cal_date, cal_title, ex_note, food_note
+        FROM calendar
+        WHERE cal_id = #{cal_id}
+    </select>
+
+
+    <update id="update" parameterType="dev.mvc.calendar.CalendarVO">
+        UPDATE calendar
+        SET cal_title = #{cal_title}, ex_note = #{ex_note}, food_note = #{food_note}
+        WHERE cal_no = #{cal_no}
+    </update>
+
+    <delete id="delete" parameterType="int">
+        DELETE FROM calendar
+        WHERE cal_no = #{cal_no}
+    </delete>
+
+    <!-- 특정 달 조회   -->
+    <select id="list_calendar" resultType="dev.mvc.calendar.CalendarVO" parameterType="String">
+        SELECT cal_id, member_uuid, routine_id, food_id, cal_date, cal_title, ex_note, food_note
+        FROM calendar
+        WHERE SUBSTR(cal_date,1 , 7) = #{cal_date}
+        ORDER BY cal_date ASC
+    </select>
+
+    <!-- 특정 날짜 조회   -->
+    <select id="list_calendar_day" resultType="dev.mvc.calendar.CalendarVO" parameterType="String">
+        SELECT cal_id, member_uuid, routine_id, food_id, cal_date, cal_title, ex_note, food_note
+        FROM calendar
+        WHERE cal_date = #{cal_date}
+    </select>
+
+
+
+</mapper>

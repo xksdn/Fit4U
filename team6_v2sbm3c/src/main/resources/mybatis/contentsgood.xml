@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ 
+<mapper namespace="dev.mvc.contentsgood.ContentsgoodDAOInter">
+  <!-- 등록 -->
+  <insert id="create" parameterType="dev.mvc.contentsgood.ContentsgoodVO">
+    INSERT INTO contentsgood(contentsgoodno, rdate, contentsno, member_uuid)
+    VALUES (contentsgood_seq.nextval, sysdate, #{contentsno}, #{member_uuid})
+  </insert>
+  
+  <!-- 전체 목록 -->
+  <select id="list_all" resultType="dev.mvc.contentsgood.ContentsgoodVO">
+    SELECT contentsgoodno, rdate, contentsno, member_uuid
+    FROM contentsgood
+    ORDER BY contentsgoodno DESC
+  </select>
+
+  <!-- 일반적인 조회 -->
+  <select id="read" resultType="dev.mvc.contentsgood.ContentsgoodVO" parameterType="int">
+    SELECT contentsgoodno, rdate, contentsno, member_uuid
+    FROM contentsgood
+    WHERE contentsgoodno = #{contentsgoodno}
+  </select>  
+     
+  <!-- 삭제 -->
+  <delete id="delete" parameterType="int">
+    DELETE FROM contentsgood
+    WHERE contentsgoodno = #{contentsgoodno}
+  </delete>
+
+  <delete id="delete_all" parameterType="int">
+    DELETE FROM contentsgood
+    WHERE contentsno = #{contentsno}
+  </delete>
+  
+  <!-- 특정 컨텐츠의 특정 회원 추천 갯수 산출, 하나의 글에 대하여 중복 추천 안됨 -->
+  <select id="hartCnt" resultType="int" parameterType='HashMap'>
+    SELECT COUNT(*) as cnt
+    FROM contentsgood
+    WHERE contentsno=#{contentsno} AND member_uuid=#{member_uuid}
+  </select>
+  
+  <!-- contentsno, memberno로 조회 -->
+  <select id="readByContentsnoMember_uuid" resultType="dev.mvc.contentsgood.ContentsgoodVO" parameterType="HashMap">
+    SELECT contentsgoodno, rdate, contentsno, member_uuid
+    FROM contentsgood
+    WHERE contentsno=#{contentsno} AND member_uuid=#{member_uuid}
+  </select>  
+
+  <!-- 전체 목록, 테이블 3개 join -->
+  <select id="list_all_join" resultType="dev.mvc.contentsgood.ContentsContentsgoodMemberVO">
+    SELECT r.contentsgoodno, r.rdate, r.contentsno, c.title as c_title, r.member_uuid, m.member_id
+    FROM contents c, contentsgood r, member m
+    WHERE c.contentsno = r.contentsno AND r.member_uuid = m.member_uuid
+    ORDER BY contentsgoodno DESC
+  </select>
+      
+</mapper>
+

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+  layout:decorate="~{layout}"
+>
+  <head>
+    <title>FIT4U - 회원정보 수정</title>
+  </head>
+
+  <body>
+    <div layout:fragment="content">
+      <div class="update-container">
+        <div class="update-header">
+          <div class="update-logo">FIT4U</div>
+          <div class="update-page-title">회원정보 수정</div>
+          <div class="update-breadcrumb">
+            마이페이지 <span>></span> 회원정보 수정
+          </div>
+        </div>
+
+        <div class="update-form-container">
+          <div class="update-success-message" id="successMessage">
+            ✅ 회원정보가 성공적으로 수정되었습니다!
+          </div>
+
+          <div class="update-profile-preview">
+            <div
+              class="update-profile-avatar"
+              id="profileAvatar"
+              th:text="${#strings.substring(memberVO.nickname,0,1)}"
+            >
+              김
+            </div>
+            <div class="update-profile-info">
+              <h3 id="profileName" th:text="${memberVO.nickname}">김헬스님</h3>
+              <p>프로필 정보를 수정하여 개인화된 서비스를 받아보세요</p>
+            </div>
+          </div>
+
+          <div class="update-info-card">
+            <div class="update-info-card-title">🔐 개인정보 보호 안내</div>
+            <div class="update-info-card-content">
+              회원님의 개인정보는 안전하게 암호화되어 저장됩니다. 비밀번호는
+              정기적으로 변경하시는 것을 권장합니다.
+            </div>
+          </div>
+
+          <form id="memberEditForm" th:action="@{/member/update_member}" method="post">
+            <div class="update-form-grid">
+              <div class="update-form-group">
+                <label for="nickname" class="update-form-label required"
+                  >이름 (별명)</label
+                >
+                <input
+                  type="text"
+                  id="nickname"
+                  name="nickname"
+                  class="update-form-input"
+                  th:value="${memberVO?.nickname ?: ''}"
+                  placeholder="이름 또는 별명을 입력하세요"
+                  required
+                />
+                <div class="update-input-icon">👤</div>
+                <div class="update-validation-message" id="nicknameError">
+                  이름은 2자 이상 10자 이하로 입력해주세요.
+                </div>
+              </div>
+
+              <div class="update-form-group">
+                <label for="email" class="update-form-label required"
+                  >이메일</label
+                >
+                <input
+                  type="email"
+                  id="email"
+                  name="email"
+                  class="update-form-input"
+                  th:value="${memberVO?.email ?: ''}"
+                  placeholder="이메일을 입력하세요"
+                  required
+                />
+                <div class="update-input-icon">📧</div>
+                <div class="update-validation-message" id="emailError">
+                  올바른 이메일 형식을 입력해주세요.
+                </div>
+              </div>
+
+              <div class="update-form-group">
+                <label for="phone_num" class="update-form-label required"
+                  >개인 전화번호</label
+                >
+                <input
+                  type="tel"
+                  id="phone_num"
+                  name="phone_num"
+                  class="update-form-input"
+                  th:value="${memberVO?.phone_num?: ''}"
+                  placeholder="휴대폰 번호를 입력하세요"
+                  required
+                />
+                <div class="update-input-icon">📱</div>
+                <div class="update-validation-message" id="phonenumError">
+                  올바른 휴대폰 번호를 입력해주세요. (010-0000-0000)
+                </div>
+              </div>
+            </div>
+
+            <div class="update-button-group">
+              <a href="/member/mypage"
+                class="update-btn update-btn-secondary"
+                id="cancelButton"
+              >
+                취소
+              </a>
+              <button type="submit" class="update-btn update-btn-primary">
+                정보 수정
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", function () {
+        // 비밀번호 표시/숨기기
+        function togglePassword(inputId) {
+          const input = document.getElementById(inputId);
+          const button = input.nextElementSibling;
+
+          if (input.type === "password") {
+            input.type = "text";
+            button.textContent = "🙈";
+          } else {
+            input.type = "password";
+            button.textContent = "👁️";
+          }
+        }
+
+        // 실시간 유효성 검사
+        document
+          .getElementById("nickname")
+          .addEventListener("input", function () {
+            const value = this.value.trim();
+            const error = document.getElementById("nicknameError");
+            const avatar = document.getElementById("profileAvatar");
+            const name = document.getElementById("profileName");
+
+            if (value.length < 2 || value.length > 20) {
+              error.classList.add("show");
+              this.style.borderColor = "#ef4444";
+            } else {
+              error.classList.remove("show");
+              this.style.borderColor = "#10b981";
+              // 프로필 미리보기 업데이트
+              avatar.textContent = value.charAt(0);
+              name.textContent = value;
+            }
+          });
+
+        document.getElementById("email").addEventListener("input", function () {
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          const error = document.getElementById("emailError");
+
+          if (!emailRegex.test(this.value)) {
+            error.classList.add("show");
+            this.style.borderColor = "#ef4444";
+          } else {
+            error.classList.remove("show");
+            this.style.borderColor = "#10b981";
+          }
+        });
+
+        document
+          .getElementById("phone_num")
+          .addEventListener("input", function () {
+            const phoneRegex = /^010-\d{4}-\d{4}$/;
+            const error = document.getElementById("phonenumError");
+
+            // 자동 하이픈 추가
+            let value = this.value.replace(/[^0-9]/g, "");
+            if (value.length > 3 && value.length <= 7) {
+              value = value.replace(/(\d{3})(\d+)/, "$1-$2");
+            } else if (value.length > 7) {
+              value = value.replace(/(\d{3})(\d{4})(\d+)/, "$1-$2-$3");
+            }
+            this.value = value;
+
+            if (!phoneRegex.test(this.value) && this.value.length > 0) {
+              error.classList.add("show");
+              this.style.borderColor = "#ef4444";
+            } else {
+              error.classList.remove("show");
+              this.style.borderColor = "#10b981";
+            }
+          });
+
+        // 폼 제출
+        document
+          .getElementById("memberEditForm")
+          .addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            // 유효성 검사
+            const nickname = document.getElementById("nickname").value.trim();
+            const email = document.getElementById("email").value;
+            const phone = document.getElementById("phone_num").value;
+            const newPassword = document.getElementById("newPassword").value;
+            const confirmPassword =
+              document.getElementById("confirmPassword").value;
+
+            let isValid = true;
+
+            if (nickname.length < 2 || nickname.length > 20) {
+              document.getElementById("nicknameError").classList.add("show");
+              isValid = false;
+            }
+
+            if (isValid) {
+              // 성공 메시지 표시
+              document.getElementById("successMessage").classList.add("show");
+
+              // 페이지 상단으로 스크롤
+              window.scrollTo({ top: 0, behavior: "smooth" });
+
+              // 실제 서버 전송 로직은 여기에 구현
+              console.log("회원정보 수정 데이터:", {
+                nickname,
+                email,
+                phone_num,
+                newPassword: newPassword ? "변경됨" : "변경 안함",
+              });
+
+              // 3초 후 성공 메시지 숨기기
+              setTimeout(() => {
+                document
+                  .getElementById("successMessage")
+                  .classList.remove("show");
+              }, 3000);
+
+              // 실제로는 form을 submit
+              // this.submit();
+            }
+          });
+
+        // 취소 버튼 클릭 이벤트 리스너
+        const cancelButton = document.getElementById("cancelButton");
+        if (cancelButton) {
+          cancelButton.addEventListener("click", function () {
+            console.log("3. Cancel button clicked!"); // 이 메시지가 뜨는지 확인
+            if (
+              confirm("수정을 취소하시겠습니까? 변경사항이 저장되지 않습니다.")
+            ) {
+              console.log("4. Confirm true, redirecting..."); // 이 메시지가 뜨는지 확인
+              window.location.href = "/member/mypage";
+            } else {
+              console.log("4. Confirm false, staying on page."); // 이 메시지가 뜨는지 확인
+            }
+          });
+        }
+
+        // 입력 필드 포커스 효과
+        document.querySelectorAll(".update-form-input").forEach((input) => {
+          input.addEventListener("focus", function () {
+            this.parentElement.style.transform = "translateY(-2px)";
+          });
+
+          input.addEventListener("blur", function () {
+            this.parentElement.style.transform = "";
+          });
+        });
+      });
+    </script>
+  </body>
+</html>

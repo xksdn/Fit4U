@@ -1,0 +1,186 @@
+<html layout:decorate="~{layout}" xmlns:layout="http://www.w3.org/1999/xhtml">
+<div layout:fragment="content">
+
+  <style>
+    .meals-container {
+        font-weight: bold;
+    }
+    .meal-items {
+        min-height: 142px;
+    }
+
+    /* 기존 스타일에 추가할 CSS */
+    .meal-meta {
+        margin-top: 12px;
+        padding: 8px 12px;
+        background-color: #f8f9fa;
+        border-radius: 6px;
+        border-left: 3px solid #28a745;
+    }
+
+    .calories {
+        font-size: 14px;
+        font-weight: 600;
+        color: #28a745;
+        display: inline-block;
+    }
+
+    /* 끼니별 칼로리 색상 구분 (선택사항) */
+    .breakfast .meal-meta {
+        border-left-color: #fd7e14;
+        background-color: #fff3e0;
+    }
+
+    .breakfast .calories {
+        color: #fd7e14;
+    }
+
+    .lunch .meal-meta {
+        border-left-color: #28a745;
+        background-color: #e8f5e8;
+    }
+
+    .lunch .calories {
+        color: #28a745;
+    }
+
+    .dinner .meal-meta {
+        border-left-color: #007bff;
+        background-color: #e3f2fd;
+    }
+
+    .dinner .calories {
+        color: #007bff;
+    }
+  </style>
+
+
+  <script th:inline="javascript">
+    document.addEventListener("DOMContentLoaded", function() {
+      const btns = document.querySelectorAll('.week-btn');
+      const cards = document.querySelectorAll('.day-card');
+      btns.forEach((btn, idx) => {
+        btn.addEventListener('click', () => {
+          btns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          cards.forEach((card, cidx) => {
+            card.style.display = cidx === idx ? '' : 'none';
+          });
+        });
+      });
+      // 초기: 첫 번째 요일만 보여주기
+      if (btns.length) btns[0].click();
+    });
+  </script>
+
+
+  <div class="food-padding-wrapper">
+    <div class="fresult-container">
+      <div class="fresult-header">
+        <h1 th:text="${foodVO.food_name}">식단 상세</h1>
+        <p th:text="'목표: ' + ${foodVO.food_goal} + ' / 일일 목표 칼로리: ' + ${foodVO.daily_calorie_goal} + ' kcal'"></p>
+      </div>
+
+      <!-- 개인정보 (member_infoVO) -->
+      <div class="user-info">
+        <h2>개인 정보</h2>
+        <div class="info-grid">
+          <div class="info-item"><div class="info-label">키</div><div class="info-value" th:text="${member_infoVO.height}"></div></div>
+          <div class="info-item"><div class="info-label">몸무게</div><div class="info-value" th:text="${member_infoVO.weight}"></div></div>
+          <div class="info-item"><div class="info-label">나이</div><div class="info-value" th:text="${member_infoVO.age}"></div></div>
+          <div class="info-item"><div class="info-label">성별</div>
+            <div class="info-value" th:text="${member_infoVO.gender == 'male' or member_infoVO.gender == '남성' ? '남성' : (member_infoVO.gender == 'female' or member_infoVO.gender == '여성' ? '여성' : '-') }"></div>
+          </div>
+          <div class="info-item"><div class="info-label">목표</div><div class="info-value" th:text="${foodVO.food_goal}"></div></div>
+        </div>
+      </div>
+
+      <!-- 주간 식단 상세 -->
+      <div class="week-nav">
+        <button class="week-btn"
+                th:each="day,iterStat : ${daysKor}"
+                th:text="${day}"
+                th:classappend="${iterStat.index == 0} ? 'active' : ''"></button>
+      </div>
+
+      <div class="meal-schedule">
+        <div class="day-card" th:each="day, dayStat : ${daysKor}">
+          <div class="day-header" th:text="${day}"></div>
+          <div class="meals-container">
+            <!-- 아침 -->
+            <div class="meal-section breakfast">
+              <div class="meal-title">아침</div>
+              <ul class="meal-items">
+                <li class="meal-item"
+                    th:each="item : ${mealItems[dayStat.index+1]['breakfast']}"
+                    th:text="${item}"></li>
+              </ul>
+              <div class="meal-meta">
+          <span class="calories"
+                th:text="'총 ' + ${mealCalories[dayStat.index+1]['breakfast']} + 'kcal'"></span>
+              </div>
+            </div>
+            <!-- 점심 -->
+            <div class="meal-section lunch">
+              <div class="meal-title">점심</div>
+              <ul class="meal-items">
+                <li class="meal-item"
+                    th:each="item : ${mealItems[dayStat.index+1]['lunch']}"
+                    th:text="${item}"></li>
+              </ul>
+              <div class="meal-meta">
+          <span class="calories"
+                th:text="'총 ' + ${mealCalories[dayStat.index+1]['lunch']} + 'kcal'"></span>
+              </div>
+            </div>
+            <!-- 저녁 -->
+            <div class="meal-section dinner">
+              <div class="meal-title">저녁</div>
+              <ul class="meal-items">
+                <li class="meal-item"
+                    th:each="item : ${mealItems[dayStat.index+1]['dinner']}"
+                    th:text="${item}"></li>
+              </ul>
+              <div class="meal-meta">
+                  <span class="calories"
+                        th:text="'총 ' + ${mealCalories[dayStat.index+1]['dinner']} + 'kcal'"></span>
+              </div>
+            </div>
+          </div>
+          <div class="daily-total">
+            일일 총 칼로리:
+            <span class="total-calories" th:text="${dailyCalories[dayStat.index+1]} + 'kcal'"></span>
+          </div>
+        </div>
+      </div>
+
+
+
+
+
+      <!-- 주간 요약 (칼로리 합계, 평균, 총 식사횟수) -->
+      <div class="summary-card">
+        <div class="summary-title">주간 식단 요약</div>
+        <div class="summary-stats">
+          <div class="state-item">
+            <div class="state-value" th:text="${weeklyTotal} + 'kcal'"></div>
+            <div class="state-label">주간 총 칼로리</div>
+          </div>
+          <div class="state-item">
+            <div class="state-value" th:text="${weeklyAvg} + 'kcal'"></div>
+            <div class="state-label">일평균 칼로리</div>
+          </div>
+          <div class="state-item">
+            <div class="state-value" th:text="${mealCount} + '식'"></div>
+            <div class="state-label">총 식사 횟수</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:32px; text-align:center;">
+        <a th:href="@{/food/list}" class="action-btn edit-btn">목록으로</a>
+      </div>
+    </div>
+  </div>
+</div>
+</html>

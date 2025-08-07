@@ -1,0 +1,577 @@
+<html layout:decorate="~{layout}" xmlns:layout="http://www.w3.org/1999/xhtml"> <!-- layout.html 상속-->
+<div layout:fragment="content">
+
+  <style>
+      /* 모달 배경 */
+      .diet-name-modal {
+          display: none;
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background-color: rgba(0, 0, 0, 0.5);
+          z-index: 1000;
+          backdrop-filter: blur(4px);
+      }
+
+      /* 모달 컨테이너 */
+      .diet-name-modal-content {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          background: white;
+          border-radius: 16px;
+          padding: 32px;
+          width: 90%;
+          max-width: 400px;
+          box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+          animation: modalSlideUp 0.3s ease-out;
+      }
+
+      @keyframes modalSlideUp {
+          from {
+              opacity: 0;
+              transform: translate(-50%, -40%);
+          }
+          to {
+              opacity: 1;
+              transform: translate(-50%, -50%);
+          }
+      }
+
+      /* 모달 헤더 */
+      .diet-name-modal-header {
+          text-align: center;
+          margin-bottom: 24px;
+      }
+
+      .diet-name-modal-title {
+          font-size: 20px;
+          font-weight: 600;
+          color: #2d3748;
+          margin-bottom: 8px;
+      }
+
+      .diet-name-modal-subtitle {
+          font-size: 14px;
+          color: #718096;
+          line-height: 1.4;
+      }
+
+      /* 입력 섹션 */
+      .diet-name-input-section {
+          margin-bottom: 24px;
+      }
+
+      .diet-name-input-label {
+          display: block;
+          font-size: 14px;
+          font-weight: 500;
+          color: #4a5568;
+          margin-bottom: 8px;
+      }
+
+      .diet-name-input {
+          width: 100%;
+          padding: 12px 16px;
+          border: 2px solid #e2e8f0;
+          border-radius: 8px;
+          font-size: 16px;
+          transition: all 0.2s ease;
+          box-sizing: border-box;
+      }
+
+      .diet-name-input:focus {
+          outline: none;
+          border-color: #68d391;
+          box-shadow: 0 0 0 3px rgba(104, 211, 145, 0.1);
+      }
+
+      .diet-name-input::placeholder {
+          color: #a0aec0;
+      }
+
+      /* 버튼 섹션 */
+      .diet-name-modal-buttons {
+          display: flex;
+          gap: 12px;
+      }
+
+      .diet-name-modal-btn {
+          flex: 1;
+          padding: 12px 20px;
+          border: none;
+          border-radius: 8px;
+          font-size: 14px;
+          font-weight: 500;
+          cursor: pointer;
+          transition: all 0.2s ease;
+      }
+
+      .diet-name-cancel-btn {
+          background-color: #f7fafc;
+          color: #4a5568;
+          border: 1px solid #e2e8f0;
+      }
+
+      .diet-name-cancel-btn:hover {
+          background-color: #edf2f7;
+      }
+
+      .diet-name-save-btn {
+          background-color: #68d391;
+          color: white;
+      }
+
+      .diet-name-save-btn:hover {
+          background-color: #48bb78;
+      }
+
+      .diet-name-save-btn:disabled {
+          background-color: #cbd5e0;
+          cursor: not-allowed;
+      }
+
+      /* 반응형 */
+      @media (max-width: 480px) {
+          .diet-name-modal-content {
+              margin: 20px;
+              width: calc(100% - 40px);
+              padding: 24px;
+          }
+
+          .diet-name-modal-buttons {
+              flex-direction: column;
+          }
+      }
+  </style>
+
+  <script th:inline="javascript">
+    document.addEventListener("DOMContentLoaded", () => {
+
+
+      const weeklyMenu    = JSON.parse(sessionStorage.getItem("weekly_menu")    || "{}");
+      const foodCalories  = JSON.parse(sessionStorage.getItem("food_calories")  || "{}");
+      const dailyCalories = JSON.parse(sessionStorage.getItem("daily_calories") || "{}");
+
+      const korDays = {
+        monday:   "월요일",
+        tuesday:  "화요일",
+        wednesday:"수요일",
+        thursday: "목요일",
+        friday:   "금요일",
+        saturday: "토요일",
+        sunday:   "일요일"
+      };
+
+      // 1) 네비 버튼 생성
+      const days    = Object.keys(weeklyMenu);
+      const weekNav = document.querySelector('.week-nav');
+      weekNav.innerHTML = days.map((d,i) =>
+              `<button class="week-btn${i===0?' active':''}">${korDays[d]}</button>`
+      ).join('');
+
+      // 2) 카드 템플릿 복제
+      const container = document.querySelector('.meal-schedule');
+      const template  = container.querySelector('.day-card.template');
+      container.innerHTML = ""; // 기존 제거
+
+      days.forEach(day => {
+        const card = template.cloneNode(true);
+        card.classList.remove('template');
+        card.style.display = 'none';
+        const data = weeklyMenu[day];
+
+        // 헤더
+        card.querySelector('.day-header')
+                .innerText = korDays[day];
+
+        // 끼니별 음식 렌더링 (Object.entries 사용)
+        ['breakfast','lunch','dinner'].forEach(meal => {
+          const ul = card.querySelector(`.${meal} .meal-items`);
+          ul.innerHTML = "";
+
+          const items = data[meal] || {};               // 객체 형태
+          Object.entries(items).forEach(([name, amount]) => {
+            const li = document.createElement('li');
+            li.className = 'meal-item';
+
+            // "음식명 양" 키로 칼로리 조회
+            const calKey = `${name} ${amount}`;
+            // const cal    = (foodCalories[day]||{})[calKey] || 0;
+            const nut = (foodCalories[day] || {})[calKey] || {
+              calorie: 0, carbohydrate: 0, protein: 0, fat: 0
+            };
+
+            // console.log(weeklyMenu);
+            // TODO weekly_menu 확인 로그
+            console.log(sessionStorage.getItem("weekly_menu"))
+
+            li.innerHTML = `
+            <span class="food-name">${name} ${amount}</span>
+            <div class="meal-meta">
+              <span class="calories">${Math.round(nut.calorie)}kcal</span>
+            </div>
+          `;
+            // <span className="carbohydrate">탄수: ${Math.round(nut.carbohydrate)}g</span>
+            // <span className="protein">단백질: ${Math.round(nut.protein)}g</span>
+            // <span className="fat">지방: ${Math.round(nut.fat)}g</span>
+            ul.appendChild(li);
+          });
+        });
+
+        // 일일 총 칼로리
+        card.querySelector('.total-calories')
+            .innerText = (dailyCalories[day] || 0) + 'kcal';
+
+        container.appendChild(card);
+      });
+
+      // 3) 네비 버튼 클릭 토글
+      const btns = weekNav.querySelectorAll('.week-btn');
+      btns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          btns.forEach(b=>b.classList.remove('active'));
+          btn.classList.add('active');
+          const sel = btn.innerText;
+          document.querySelectorAll('.day-card').forEach(card => {
+            card.style.display =
+                    card.querySelector('.day-header').innerText === sel
+                            ? 'block' : 'none';
+          });
+        });
+      });
+      // 초기: 첫 번째 요일만 보여주기
+      btns[0].click();
+
+      // 4) 통계 계산
+      const totalWeek = Object.values(dailyCalories).reduce((a,b)=>a+(b||0),0);
+      const avgDay    = Math.round(totalWeek / days.length);
+      const mealCount = days.length * 3;
+
+      document.getElementById('stat-weekly-total').innerText = totalWeek.toLocaleString() + 'kcal';
+      document.getElementById('stat-daily-avg')      .innerText = avgDay.toLocaleString()    + 'kcal';
+      document.getElementById('stat-meal-count')     .innerText = mealCount + '식';
+
+
+      const modal = document.getElementById('dietNameModal');
+      const input = document.getElementById('dietNameInput');
+      const saveBtn = document.getElementById('confirmSave');
+      const cancelBtn = document.getElementById('cancelSave');
+      const demoBtn = document.getElementById('send');
+
+      // 모달 열기 (데모용)
+      demoBtn.addEventListener('click', openDietNameModal);
+
+      // 모달 열기 함수
+      function openDietNameModal() {
+        modal.style.display = 'block';
+        input.focus();
+        input.value = '';
+        saveBtn.disabled = true;
+      }
+
+      // 모달 닫기 함수
+      function closeDietNameModal() {
+        modal.style.display = 'none';
+        input.value = '';
+      }
+
+      // 입력값 검증
+      input.addEventListener('input', () => {
+        const value = input.value.trim();
+        saveBtn.disabled = value.length === 0;
+      });
+
+      // Enter 키로 저장
+      input.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter' && !saveBtn.disabled) {
+          confirmSave();
+        }
+      });
+
+      // 취소 버튼
+      cancelBtn.addEventListener('click', closeDietNameModal);
+
+      // 저장 확인
+      saveBtn.addEventListener('click', confirmSave);
+
+      function confirmSave() {
+        const dietName = input.value.trim();
+        if (!dietName) return;
+
+
+        const food_goal = /*[[${session.goal}]]*/ '체중유지';
+        const daily_calorie_goal = avgDay;
+
+        const payload = {
+          food_name: dietName,
+          food_goal: food_goal,
+          daily_calorie_goal: daily_calorie_goal,
+          food_details: []
+        };
+
+        const dayOrder = ['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
+        dayOrder.forEach((dayKey, idx) => {
+          const meals = weeklyMenu[dayKey] || {};
+          ['breakfast','lunch','dinner'].forEach(food_type => {
+            const items = meals[food_type] || {};
+            const food_list = Object.entries(items)
+                .map(([n,a]) => `${n} ${a}`).join(', ');
+            // 탄단지/칼로리 합계 계산
+            let meal_calorie = 0, meal_carb = 0, meal_protein = 0, meal_fat = 0;
+            Object.entries(items).forEach(([n, a]) => {
+              const key = `${n} ${a}`;
+              const nut = (foodCalories[dayKey]||{})[key] || {calorie:0, carbohydrate:0, protein:0, fat:0};
+              console.log(key, nut);  // 여기서 각 값이 실제로 뭔지 확인
+              meal_calorie += nut.calorie || 0;
+              meal_carb    += Number(nut.carbohydrate) || 0;
+              meal_protein += Number(nut.protein) || 0;
+              meal_fat     += Number(nut.fat) || 0;
+            });
+
+            payload.food_details.push({
+              fday: idx+1,
+              food_type: food_type,
+              food_list: food_list,
+              meal_calorie: Math.round(meal_calorie),
+              meal_carb: Math.round(meal_carb),
+              meal_protein: Math.round(meal_protein),
+              meal_fat: Math.round(meal_fat)
+            });
+          });
+        });
+
+        fetch('/food/result', {
+          method: 'POST',
+          headers: { 'Content-Type':'application/json' },
+          body: JSON.stringify(payload)
+        })
+            .then(r => r.json())
+            .then(_=> {
+              alert(`"${dietName}" 식단이 저장되었습니다!`);
+              window.location.href = '/member/mypage';
+            })
+            .catch(err => {
+              console.error(err);
+              alert("저장 중 오류가 발생했습니다.");
+            });
+
+        closeDietNameModal();
+      }
+
+      // 모달 배경 클릭시 닫기
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          closeDietNameModal();
+        }
+      });
+
+      // ESC 키로 닫기
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.style.display === 'block') {
+          closeDietNameModal();
+        }
+      });
+
+
+
+      const send_tag = document.getElementById("send");
+
+      // send_tag.addEventListener("click", async () => {
+      //   const food_name = "";
+      //   const food_goal = /*[[${session.goal}]]*/ '체중유지';
+      //   const daily_calorie_goal = avgDay;
+      //
+      //   const payload = {
+      //     food_name: food_name,
+      //     food_goal: food_goal,
+      //     daily_calorie_goal: daily_calorie_goal,
+      //     food_details: []
+      //   };
+      //
+      //   const dayOrder = ['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
+      //   dayOrder.forEach((dayKey, idx) => {
+      //     const meals = weeklyMenu[dayKey] || {};
+      //     ['breakfast','lunch','dinner'].forEach(food_type => {
+      //       const items = meals[food_type] || {};
+      //       const food_list = Object.entries(items)
+      //           .map(([n,a]) => `${n} ${a}`).join(', ');
+      //       const meal_calorie = Object.entries(items)
+      //           .reduce((s,[n,a])=>{
+      //             const key = `${n} ${a}`;
+      //             return s + ((foodCalories[dayKey]||{})[key]||0);
+      //           },0);
+      //
+      //       payload.food_details.push({
+      //         fday: idx+1,
+      //         food_type: food_type,
+      //         food_list: food_list,
+      //         meal_calorie: meal_calorie
+      //       });
+      //     });
+      //   });
+      //
+      // })
+
+
+    });
+
+
+
+
+  </script>
+
+
+
+  <div class="food-padding-wrapper">
+  <div class="fresult-container">
+
+    <div class="fresult-header">
+      <h1>맞춤 식단 결과</h1>
+      <p>건강한 식습관을 위한 개인 맞춤 일주일 식단을 확인하세요</p>
+    </div>
+
+
+    <!-- 개인정보 -->
+    <div class="user-info">
+      <h2> 개인 정보</h2>
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-label">키</div>
+          <div class="info-value" th:text="${session.height}"></div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">몸무게</div>
+          <div class="info-value" th:text="${session.weight}"></div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">나이</div>
+          <div class="info-value" th:text="${session.age}"></div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">성별</div>
+          <div class="info-value" th:text="${session.gender == 'male' ? '남성' : '여성'}"></div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">목표</div>
+          <div class="info-value" th:text="${session.goal}"></div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">운동량</div>
+          <div class="info-value" th:switch="${session.activity_level}">
+            <span th:case="'sedentary'">거의 안함</span>
+            <span th:case="'light'">가벼운 활동</span>
+            <span th:case="'moderate'">보통 활동</span>
+            <span th:case="'active'">활발한 활동</span>
+            <span th:case="'very_active'">매우 활발</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- 주간 네비게이션 -->
+    <div class="week-nav">
+      <button class="week-btn active">월요일</button>
+      <button class="week-btn">화요일</button>
+      <button class="week-btn">수요일</button>
+      <button class="week-btn">목요일</button>
+      <button class="week-btn">금요일</button>
+      <button class="week-btn">토요일</button>
+      <button class="week-btn">일요일</button>
+    </div>
+
+
+    <!-- 템플릿용 카드 (한 개만 두고 JS가 clone) -->
+    <div class="meal-schedule">
+      <div class="day-card template">
+        <div class="day-header"></div>
+        <div class="meals-container">
+          <div class="meal-section breakfast">
+            <div class="meal-title">아침</div>
+            <ul class="meal-items"></ul>
+          </div>
+          <div class="meal-section lunch">
+            <div class="meal-title">점심</div>
+            <ul class="meal-items"></ul>
+          </div>
+          <div class="meal-section dinner">
+            <div class="meal-title">저녁</div>
+            <ul class="meal-items"></ul>
+          </div>
+        </div>
+        <div class="daily-total">
+          일일 총 칼로리: <span class="total-calories"></span>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- 주간 요약 -->
+    <div class="summary-card">
+      <div class="summary-title">주간 식단 요약</div>
+      <div class="summary-stats">
+        <div class="state-item">
+          <div class="state-value" id="stat-weekly-total"></div>
+          <div class="state-label">주간 총 칼로리</div>
+        </div>
+        <div class="state-item">
+          <div class="state-value" id="stat-daily-avg"></div>
+          <div class="state-label">일평균 칼로리</div>
+        </div>
+        <div class="state-item">
+          <div class="state-value" id="stat-meal-count"></div>
+          <div class="state-label">총 식사 횟수</div>
+        </div>
+      </div>
+    </div>
+
+
+
+    <div class="food-submit-section">
+      <button type="button" id="send" name="send" class="food-submit-btn">
+        식단 저장하기
+      </button>
+
+    </div>
+
+    <div id="dietNameModal" class="diet-name-modal">
+      <div class="diet-name-modal-content">
+        <div class="diet-name-modal-header">
+          <h3 class="diet-name-modal-title">식단 이름 정하기</h3>
+          <p class="diet-name-modal-subtitle">나만의 맞춤 식단에 이름을 지어주세요</p>
+        </div>
+
+        <div class="diet-name-input-section">
+          <label for="dietNameInput" class="diet-name-input-label">식단 이름</label>
+          <input
+                  type="text"
+                  id="dietNameInput"
+                  class="diet-name-input"
+                  placeholder="예: 건강한 다이어트 식단"
+                  maxlength="30"
+          >
+        </div>
+
+        <div class="diet-name-modal-buttons">
+          <button type="button" class="diet-name-modal-btn diet-name-cancel-btn" id="cancelSave">
+            취소
+          </button>
+          <button type="button" class="diet-name-modal-btn diet-name-save-btn" id="confirmSave" disabled>
+            저장하기
+          </button>
+        </div>
+      </div>
+    </div>
+
+
+  </div>
+
+
+
+
+</div>
+</div>

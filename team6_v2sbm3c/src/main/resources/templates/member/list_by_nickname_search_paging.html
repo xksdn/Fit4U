@@ -1,0 +1,84 @@
+<html
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+  layout:decorate="~{layout}"
+>
+<div layout:fragment="content">
+  <div class="navbar-padding-wrapper">
+    <div class="list-reset list-body">
+      
+        <div class="list-header">
+          <div class="list-logo">관리자 패널</div>
+          <div th:replace="~{member/list_search_com::list_search_fragment}"></div>
+          <div class="list-admin-info">
+            <span class="list-admin-badge">관리자</span>
+            <span>admin@example.com</span>
+          </div>
+        </div>
+
+        <div class="list-container">
+          <div class="list-page-title">
+            <h1>회원 목록</h1>
+            <p>등록된 모든 회원을 조회할 수 있습니다.</p>
+          </div>
+
+          <div class="list-stats-cards">
+            <div class="list-stat-card">
+              <div class="list-stat-number" th:text="${total_count}">0</div>
+              <div class="list-stat-label">전체 회원</div>
+            </div>
+            <div class="list-stat-card">
+              <div class="list-stat-number" th:text="${search_count}">0</div>
+              <div class="list-stat-label">검색 결과</div>
+            </div>
+          </div>
+
+          <div class="list-user-table-container">
+            <div class="list-table-header">
+              <div class="list-table-title">회원 목록</div>
+            </div>
+
+            <div id="tableContent">
+              <table class="list-user-table">
+                <thead>
+                  <tr>
+                    <th>회원번호</th>
+                    <th>닉네임</th>
+                    <th>이메일</th>
+                    <th>가입일</th>
+                    <th>최근 로그인</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr th:each="memberVO : ${list}">
+                    <td th:text="${memberVO.member_uuid}">1</td>
+                    <td>
+                      <strong th:text="${memberVO.nickname}">닉네임</strong>
+                    </td>
+                    <td th:text="${memberVO.email}">이메일</td>
+                    <td th:text="${memberVO.member_rdate}">가입일</td>
+                  </tr>
+                  <tr th:if="${#lists.isEmpty(list)}">
+                    <td colspan="5" class="list-no-results">
+                      <span th:text="${word}"></span> 검색 결과가 없습니다.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="list-pagination" id="pagination">
+              <!-- 페이지 버튼 목록 출력 시작 -->
+              <div class="list-Bottom_menu" th:utext="${paging}"></div>
+              <!-- 페이지 버튼 목록 출력 종료 -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <script>
+        // 정적 HTML 템플릿 - 백엔드에서 데이터 렌더링
+      </script>
+    </div>
+  </div>
+</html>

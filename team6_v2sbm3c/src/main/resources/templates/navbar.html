@@ -1,0 +1,91 @@
+<!-- navbar.html -->
+<div th:fragment="navbarFragment">
+  <nav class="navbar navbar-expand-lg navbar-light custom-navbar navbar-fixed">
+    <div class="container-fluid">
+      <!-- 좌측: 로고 -->
+      <a class="navbar-brand fs-1" href="/">
+        Fit4U
+      </a>
+      
+      <!-- 모바일 햄버거 버튼 -->
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" 
+              data-bs-target="#navbarContent" aria-controls="navbarContent" 
+              aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      
+      
+      
+      <!-- 네비게이션 콘텐츠 -->
+      <div class="collapse navbar-collapse" id="navbarContent">
+        <!-- 중앙 메뉴 -->
+        <div class="navbar-nav mx-auto d-lg-flex" style="font-weight: 500;">
+        
+        <li class="nav-item dropdown px-2 px-lg-3">
+            <a class="nav-link dropdown-toggle" href="#" id="serviceDropdown" role="button"
+               data-bs-toggle="dropdown" aria-expanded="false">
+               서비스
+            </a>
+            <ul class="dropdown-menu" aria-labelledby="serviceDropdown">
+              <li><a class="dropdown-item" href="/chat/upload_image">음식 이미지 분석</a></li>
+              <li><a class="dropdown-item" th:href="@{/food/create}">식단 자동 생성</a></li>
+              <li><a class="dropdown-item" th:href="@{/exercise/create}">루틴 자동 생성</a></li>
+              <li><a class="dropdown-item" th:href="@{/report/create}">주간 종합 리포트</a></li>
+              <li><a class="dropdown-item" href="/chat/ai_chat">채팅</a></li>
+            </ul>
+         </li>   
+
+          <li class="nav-item px-2 px-lg-3">
+            <a class="nav-link" th:href="@{/cal/calendar}">캘린더</a>
+          </li>
+
+          <li class="nav-item px-2 px-lg-3">
+            <a class="nav-link" href="http://121.78.128.122:3000/notice/notice_all">공지사항</a>
+          </li>
+
+          <li class="nav-item dropdown px-2 px-lg-3">
+            <a class="nav-link dropdown-toggle" href="#" id="adminDropdown" role="button"
+               data-bs-toggle="dropdown" aria-expanded="false">
+              게시판
+            </a>
+            <ul class="dropdown-menu" aria-labelledby="adminDropdown">
+              <li><a class="dropdown-item" href="/contents/list_by_contentno">목록형</a></li>
+              <li><a class="dropdown-item" href="/contents/list_by_contentno_grid">갤러리형</a></li>
+            </ul>
+          </li>
+
+          <li class="nav-item dropdown px-2 px-lg-3"  th:if="${session.staff_uuid != null}">
+            <a class="nav-link dropdown-toggle" href="#" id="adminDropdown" role="button"
+               data-bs-toggle="dropdown" aria-expanded="false">
+               관리자
+            </a>
+            <ul class="dropdown-menu" aria-labelledby="adminDropdown">
+              <li><a class="dropdown-item" href="/staff/manage_dashboard">관리자 대시보드</a></li>
+            </ul>
+          </li>
+
+
+        </div>
+        
+        <!-- 우측: 사용자 메뉴 -->
+        <div class="navbar-nav ms-auto">
+          <!-- 🔐 로그인 전 -->
+          <div th:if="${session.login_log_id == null}">
+            <a class="btn btn-outline-info btn-login no-fill" th:href="@{/member/login}">로그인</a>
+          </div>
+
+          <!-- 👤 회원 로그인 -->
+          <div th:if="${session.member_uuid != null}" class="d-flex align-items-center gap-2">
+            <a class="btn btn-outline-info btn-login no-fill" th:href="@{/member/mypage}"><img src="/images/mypage.png" style="width: 2.0em; height: 2.0em;"></a>
+            <a class="btn btn-outline-danger btn-login no-fill" th:href="@{/member/logout}">로그아웃</a>
+          </div>
+
+          <!-- 🛡️ 관리자 로그인 -->
+          <div th:if="${session.staff_uuid != null}">
+            <a class="btn btn-outline-danger btn-login no-fill" th:href="@{/staff/logout}">관리자 로그아웃</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+</div>

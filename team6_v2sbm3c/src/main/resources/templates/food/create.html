@@ -1,0 +1,743 @@
+<html layout:decorate="~{layout}" xmlns:layout="http://www.w3.org/1999/xhtml"> <!-- layout.html 상속-->
+<div layout:fragment="content">
+
+
+  <style>
+      .loading-container {
+          display: none; /* ← 이게 꼭 필요함 */
+          background: white;
+          padding: 40px;
+          text-align: center;
+          width: 100%;
+          overflow: hidden;
+          position: relative;
+      }
+
+      .loading-container::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 0;
+          right: 0;
+          height: 4px;
+          background: linear-gradient(90deg, #f59e0b, #10b981, #f97316);
+          background-size: 200% 100%;
+          animation: progress-bar 2s linear infinite;
+      }
+
+      @keyframes progress-bar {
+          0% { background-position: 200% 0; }
+          100% { background-position: -200% 0; }
+      }
+
+      /* 메인 요리 애니메이션 */
+      .cooking-animation {
+          width: 120px;
+          height: 120px;
+          margin: 0 auto 30px;
+          position: relative;
+      }
+
+      .cooking-pot {
+          width: 80px;
+          height: 50px;
+          background: linear-gradient(135deg, #374151, #1f2937);
+          border-radius: 0 0 25px 25px;
+          position: relative;
+          margin: 20px auto 0;
+          animation: pot-shake 2s ease-in-out infinite;
+      }
+
+      .cooking-pot::before {
+          content: '';
+          position: absolute;
+          top: -8px;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 70px;
+          height: 8px;
+          background: #4b5563;
+          border-radius: 4px;
+      }
+
+      .pot-handle-left, .pot-handle-right {
+          position: absolute;
+          top: 10px;
+          width: 12px;
+          height: 20px;
+          border: 3px solid #6b7280;
+          border-radius: 6px;
+          background: transparent;
+      }
+
+      .pot-handle-left {
+          left: -15px;
+      }
+
+      .pot-handle-right {
+          right: -15px;
+      }
+
+      /* 김이 올라오는 애니메이션 */
+      .steam {
+          position: absolute;
+          top: -15px;
+          left: 50%;
+          transform: translateX(-50%);
+          width: 4px;
+          height: 20px;
+      }
+
+      .steam-particle {
+          position: absolute;
+          width: 6px;
+          height: 6px;
+          background: #e5e7eb;
+          border-radius: 50%;
+          animation: steam-rise 1.5s ease-out infinite;
+          opacity: 0;
+      }
+
+      .steam-particle:nth-child(1) {
+          left: -8px;
+          animation-delay: 0s;
+      }
+
+      .steam-particle:nth-child(2) {
+          left: 0px;
+          animation-delay: 0.3s;
+      }
+
+      .steam-particle:nth-child(3) {
+          left: 8px;
+          animation-delay: 0.6s;
+      }
+
+      @keyframes pot-shake {
+          0%, 100% { transform: translateY(0) rotate(0deg); }
+          25% { transform: translateY(-2px) rotate(-1deg); }
+          50% { transform: translateY(-1px) rotate(0deg); }
+          75% { transform: translateY(-2px) rotate(1deg); }
+      }
+
+      @keyframes steam-rise {
+          0% {
+              transform: translateY(0) scale(0.8);
+              opacity: 0;
+          }
+          20% {
+              opacity: 0.8;
+          }
+          100% {
+              transform: translateY(-30px) scale(1.2);
+              opacity: 0;
+          }
+      }
+
+      /* 재료들이 떨어지는 애니메이션 */
+      .ingredient-container {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          pointer-events: none;
+      }
+
+      .ingredient {
+          position: absolute;
+          font-size: 16px;
+          animation: ingredient-fall 3s ease-in-out infinite;
+          opacity: 0;
+      }
+
+      .ingredient:nth-child(1) {
+          left: 20%;
+          animation-delay: 0s;
+      }
+
+      .ingredient:nth-child(2) {
+          left: 40%;
+          animation-delay: 0.8s;
+      }
+
+      .ingredient:nth-child(3) {
+          left: 60%;
+          animation-delay: 1.6s;
+      }
+
+      .ingredient:nth-child(4) {
+          left: 80%;
+          animation-delay: 2.4s;
+      }
+
+      @keyframes ingredient-fall {
+          0% {
+              transform: translateY(-20px) rotate(0deg);
+              opacity: 0;
+          }
+          20% {
+              opacity: 1;
+          }
+          80% {
+              opacity: 1;
+          }
+          100% {
+              transform: translateY(100px) rotate(360deg);
+              opacity: 0;
+          }
+      }
+
+      /* 원형 진행 표시기 */
+      .circular-progress {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          width: 140px;
+          height: 140px;
+      }
+
+      .circular-progress svg {
+          width: 100%;
+          height: 100%;
+          transform: rotate(-90deg);
+      }
+
+      .circular-progress circle {
+          fill: none;
+          stroke-width: 3;
+          stroke-linecap: round;
+      }
+
+      .progress-bg {
+          stroke: #e2e8f0;
+      }
+
+      .progress-fill {
+          stroke: #10b981;
+          stroke-dasharray: 314;
+          stroke-dashoffset: 314;
+          animation: circular-fill 3s ease-in-out infinite;
+      }
+
+      @keyframes circular-fill {
+          0% { stroke-dashoffset: 314; }
+          50% { stroke-dashoffset: 78; }
+          100% { stroke-dashoffset: 314; }
+      }
+
+      /* 로딩 텍스트 */
+      .loading-text {
+          color: #1f2937;
+          font-size: 20px;
+          font-weight: 600;
+          margin: 20px 0 8px;
+          animation: text-pulse 2s ease-in-out infinite;
+      }
+
+      .loading-subtext {
+          color: #6b7280;
+          font-size: 14px;
+          margin-bottom: 20px;
+          line-height: 1.4;
+      }
+
+      @keyframes text-pulse {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.7; }
+      }
+
+      /* 동적 메시지 */
+      .dynamic-message {
+          color: #10b981;
+          font-size: 14px;
+          font-weight: 500;
+          margin: 15px 0;
+          min-height: 20px;
+          animation: message-fade 3s ease-in-out infinite;
+      }
+
+      @keyframes message-fade {
+          0%, 100% { opacity: 0; }
+          50% { opacity: 1; }
+      }
+
+      /* 도트 애니메이션 */
+      .loading-dots {
+          display: inline-flex;
+          align-items: center;
+          margin-left: 4px;
+      }
+
+      .dot {
+          width: 4px;
+          height: 4px;
+          border-radius: 50%;
+          background: #10b981;
+          margin: 0 2px;
+          animation: dot-bounce 1.4s ease-in-out infinite both;
+      }
+
+      .dot:nth-child(1) { animation-delay: -0.32s; }
+      .dot:nth-child(2) { animation-delay: -0.16s; }
+      .dot:nth-child(3) { animation-delay: 0s; }
+
+      @keyframes dot-bounce {
+          0%, 80%, 100% {
+              transform: scale(0.8);
+              opacity: 0.5;
+          }
+          40% {
+              transform: scale(1.2);
+              opacity: 1;
+          }
+      }
+
+      /* 배경 파티클 */
+      .background-particles {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          overflow: hidden;
+          pointer-events: none;
+      }
+
+      .particle {
+          position: absolute;
+          font-size: 12px;
+          opacity: 0.4;
+          animation: particle-float 8s linear infinite;
+      }
+
+      @keyframes particle-float {
+          0% {
+              transform: translateY(100px) translateX(0) rotate(0deg);
+              opacity: 0;
+          }
+          10% {
+              opacity: 0.6;
+          }
+          90% {
+              opacity: 0.6;
+          }
+          100% {
+              transform: translateY(-100px) translateX(20px) rotate(360deg);
+              opacity: 0;
+          }
+      }
+
+      /* 시간 표시 */
+      .time-estimate {
+          background: #f1f5f9;
+          border: 1px solid #e2e8f0;
+          border-radius: 8px;
+          padding: 12px 16px;
+          color: #64748b;
+          font-size: 13px;
+          margin-top: 20px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 8px;
+          margin: 20px auto;
+          width: 400px;
+          max-width: 90%;
+      }
+
+      .time-estimate::before {
+          content: '⏱️';
+      }
+
+      /* 성공 상태 */
+      .success-state {
+          display: none;
+          opacity: 0;
+          transform: translateY(10px);
+          transition: all 0.3s ease;
+      }
+
+      .success-state.show {
+          display: block;
+          opacity: 1;
+          transform: translateY(0);
+      }
+
+      .success-icon {
+          width: 60px;
+          height: 60px;
+          background: linear-gradient(135deg, #10b981, #059669);
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin: 0 auto 20px;
+          font-size: 24px;
+          color: white;
+          animation: success-bounce 0.5s ease-out;
+      }
+
+      @keyframes success-bounce {
+          0% { transform: scale(0.3); }
+          50% { transform: scale(1.1); }
+          100% { transform: scale(1); }
+      }
+
+      .food-submit-btn:disabled {
+          background: #ccc;
+          cursor: not-allowed;
+          opacity: 0.7;
+      }
+
+  </style>
+
+  <script>
+
+    window.onload = () => {
+      let height_tag = document.getElementById("height")
+      let weight_tag = document.getElementById("weight")
+      let age_tag = document.getElementById("age")
+
+      let diet_conditions_tag = document.getElementById("diet_conditions")
+      let health_conditions_tag = document.getElementById("health_conditions")
+
+
+      let send_tag = document.getElementById("send");
+      let result_tag = document.getElementById("result");
+      let loading_tag = document.getElementById("loading");
+
+      function checkFoodFormValidity() {
+        const height = document.getElementById("height").value.trim();
+        const weight = document.getElementById("weight").value.trim();
+        const age = document.getElementById("age").value.trim();
+        const gender = document.querySelector('input[name="gender"]:checked');
+        const activity_level = document.querySelector('input[name="activity_level"]:checked');
+        const goal = document.querySelector('input[name="goal"]:checked');
+        const sendBtn = document.getElementById("send");
+        const isValid = height && weight && age && gender && activity_level && goal;
+        sendBtn.disabled = !isValid;
+      }
+
+      document.getElementById("height").addEventListener('input', checkFoodFormValidity);
+      document.getElementById("weight").addEventListener('input', checkFoodFormValidity);
+      document.getElementById("age").addEventListener('input', checkFoodFormValidity);
+      document.querySelectorAll('input[name="gender"]').forEach(el => el.addEventListener('change', checkFoodFormValidity));
+      document.querySelectorAll('input[name="activity_level"]').forEach(el => el.addEventListener('change', checkFoodFormValidity));
+      document.querySelectorAll('input[name="goal"]').forEach(el => el.addEventListener('change', checkFoodFormValidity));
+      checkFoodFormValidity();
+
+
+      send_tag.addEventListener("click", async function () {
+        event.preventDefault();
+
+        let goal_tag = document.querySelector('input[name="goal"]:checked')
+        let gender_tag = document.querySelector('input[name="gender"]:checked')
+        let activity_level_tag = document.querySelector('input[name="activity_level"]:checked')
+
+        let height = height_tag.value;
+        let weight = weight_tag.value;
+        let age = age_tag.value;
+        let gender = gender_tag.value;
+        let activity_level = activity_level_tag.value;
+        let diet_conditions = diet_conditions_tag.value;
+        let health_conditions = health_conditions_tag.value;
+        let goal = goal_tag.value;
+
+        loading_tag.style.display = "block";
+        send_tag.style.display = "none";
+
+
+
+        fetch("/food/create", {
+          method: "post",
+          "headers": {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({height, weight, age, gender, activity_level, diet_conditions, health_conditions, goal})
+        })
+            .then((response) => response.json())
+            .then((data) => {
+
+              // TODO data 확인 로그
+              console.log("-> data: ", data);
+
+              sessionStorage.setItem("weekly_menu", JSON.stringify(data.weekly_menu));
+              sessionStorage.setItem("food_calories", JSON.stringify(data.food_calories));
+              sessionStorage.setItem("daily_calories", JSON.stringify(data.daily_calories));
+
+              // result_tag.value = JSON.stringify(data, null, 2); // 들여쓰기 포함
+
+              // 로딩->성공 애니메이션 전환!
+              document.getElementById('loadingState').style.display = 'none';
+              document.getElementById('successState').classList.add('show');
+
+              setTimeout(function() {
+                window.location.href = "/food/result";
+              }, 1500);
+            });
+      })
+
+      // 💫 음식 파티클 생성
+      function createFoodParticle() {
+        const foodEmojis = ['🍎', '🥕', '🥬', '🍅', '🥒', '🧄', '🌶️', '🥑', '🍊'];
+        const particle = document.createElement('div');
+        particle.className = 'particle';
+        particle.textContent = foodEmojis[Math.floor(Math.random() * foodEmojis.length)];
+        particle.style.left = Math.random() * 100 + '%';
+        particle.style.animationDelay = Math.random() * 2 + 's';
+        document.getElementById('particles').appendChild(particle);
+
+        setTimeout(() => {
+          particle.remove();
+        }, 8000);
+      }
+
+// 🎉 파티클 주기 생성
+      setInterval(createFoodParticle, 1500);
+
+// ✨ 동적 메시지 표시
+      const messages = [
+        "영양소 균형을 계산하고 있습니다",
+        "개인 맞춤 메뉴를 선별하고 있습니다",
+        "주간 식단을 구성하고 있습니다",
+        "칼로리를 조절하고 있습니다",
+        "최종 식단을 완성하고 있습니다"
+      ];
+
+      let messageIndex = 0;
+      setInterval(() => {
+        const messageElement = document.getElementById('dynamicMessage');
+        if (messageElement) {
+          messageElement.textContent = messages[messageIndex];
+          messageIndex = (messageIndex + 1) % messages.length;
+        }
+      }, 2000);
+
+// 초기 파티클 생성
+      for(let i = 0; i < 3; i++) {
+        setTimeout(createFoodParticle, i * 500);
+      }
+
+    }
+
+  </script>
+
+
+
+  <div class="food-padding-wrapper">
+  <div class="body">
+  <div class="food-container">
+    <div class="food-header">
+      <h1>맞춤 식단 생성기</h1>
+      <p>건강한 식습관을 위한 개인 맞춤 식단을 만들어드립니다</p>
+    </div>
+
+    <form id="food" th:object="${member_infoVO}" action="/food/create" method="POST">
+<!--      <input type="hidden" name="member_uuid" th:value="${member_infoVO.member_uuid}">-->
+
+      <!-- 기본 정보 섹션 -->
+      <div class="food-form-section">
+        <h3 class="food-section-title">📋 기본 정보</h3>
+        <div class="food-form-grid">
+          <div class="food-form-group">
+            <label for="height" class="food-label">키 <span class="food-required">*</span></label>
+            <div class="food-input-with-unit">
+              <input type="number" id="height" name="height" th:value="${member_infoVO?.height}" min="100" max="250" step="0.1" class="food-input" required>
+              <span class="food-unit">cm</span>
+            </div>
+          </div>
+
+          <div class="food-form-group">
+            <label for="weight" class="food-label">몸무게 <span class="food-required">*</span></label>
+            <div class="food-input-with-unit">
+              <input type="number" id="weight" name="weight" th:value="${member_infoVO?.weight}" min="30" max="200" step="0.1" class="food-input" required>
+              <span class="food-unit">kg</span>
+            </div>
+          </div>
+
+          <div class="food-form-group">
+            <label for="age" class="food-label">나이 <span class="food-required">*</span></label>
+            <div class="food-input-with-unit">
+              <input type="number" id="age" name="age" th:value="${member_infoVO?.age}" min="1" max="120" class="food-input" required>
+              <span class="food-unit">세</span>
+            </div>
+          </div>
+
+          <div class="food-form-group">
+            <label class="food-label">성별 <span class="food-required">*</span></label>
+            <div class="food-radio-group">
+              <div class="food-radio-item">
+                <input type="radio" id="male" name="gender" value="male" required
+                       th:checked="${member_infoVO?.gender == 'male' or member_infoVO?.gender == '남성'}">
+                <label for="male" class="food-radio-label">👨 남성</label>
+              </div>
+              <div class="food-radio-item">
+                <input type="radio" id="female" name="gender" value="female" required
+                       th:checked="${member_infoVO?.gender == 'female' or member_infoVO?.gender == '여성'}">
+                <label for="female" class="food-radio-label">👩 여성</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- 건강 정보 섹션 -->
+      <div class="food-form-section">
+        <h3 class="food-section-title">🏥 건강 정보</h3>
+        <div class="food-form-grid">
+          <div class="food-form-group">
+            <label for="diet_conditions" class="food-label">알레르기</label>
+            <input type="text" id="diet_conditions" name="diet_conditions" th:value="${member_infoVO?.diet_conditions}" class="food-input" placeholder="예: 견과류, 유제품, 해산물">
+
+          </div>
+
+          <div class="food-form-group">
+            <label for="health_conditions" class="food-label">특수 질환</label>
+            <input type="text" id="health_conditions" name="health_conditions" th:value="${member_infoVO?.health_conditions}" class="food-input" placeholder="예: 당뇨병, 고혈압, 고지혈증">
+
+          </div>
+        </div>
+      </div>
+
+      <!-- 활동량 섹션 -->
+      <div class="food-form-section">
+        <h3 class="food-section-title">🏃‍♀️ 활동량 정보</h3>
+        <div class="food-form-group">
+          <label class="food-label">평소 운동량 <span class="food-required">*</span></label>
+          <div class="food-radio-group">
+            <div class="food-radio-item">
+              <input type="radio" id="sedentary" name="activity_level" value="sedentary" required>
+              <label for="sedentary" class="food-radio-label">💺 거의 안함</label>
+            </div>
+            <div class="food-radio-item">
+              <input type="radio" id="light" name="activity_level" value="light" required>
+              <label for="light" class="food-radio-label">🚶‍♀️ 가벼운 활동</label>
+            </div>
+            <div class="food-radio-item">
+              <input type="radio" id="moderate" name="activity_level" value="moderate" required>
+              <label for="moderate" class="food-radio-label">🏃‍♀️ 보통 활동</label>
+            </div>
+            <div class="food-radio-item">
+              <input type="radio" id="active" name="activity_level" value="active" required>
+              <label for="active" class="food-radio-label">💪 활발한 활동</label>
+            </div>
+            <div class="food-radio-item">
+              <input type="radio" id="very_active" name="activity_level" value="very_active" required>
+              <label for="very_active" class="food-radio-label">🔥 매우 활발</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 목표 섹션 -->
+      <div class="food-form-section">
+        <h3 class="food-section-title">🎯 목표 설정</h3>
+        <div class="food-form-group">
+          <label class="food-label">목표 <span class="food-required">*</span></label>
+          <div class="food-radio-group">
+            <div class="food-radio-item">
+              <input type="radio" id="weight_loss" name="goal" value="체중감량" required>
+              <label for="weight_loss" class="food-radio-label">📉 체중감량</label>
+            </div>
+            <div class="food-radio-item">
+              <input type="radio" id="weight_gain" name="goal" value="체중증가" required>
+              <label for="weight_gain" class="food-radio-label">📈 체중증가</label>
+            </div>
+            <div class="food-radio-item">
+              <input type="radio" id="maintenance" name="goal" value="체중유지" required>
+              <label for="maintenance" class="food-radio-label">⚖️ 체중유지</label>
+            </div>
+            <div class="food-radio-item">
+              <input type="radio" id="muscle_gain" name="goal" value="근육증가" required>
+              <label for="muscle_gain" class="food-radio-label">💪 근육증가</label>
+            </div>
+            <div class="food-radio-item">
+              <input type="radio" id="health_improvement" name="goal" value="건강개선" required>
+              <label for="health_improvement" class="food-radio-label">❤️ 건강개선</label>
+            </div>
+          </div>
+        </div>
+
+<!--        <div class="food-form-group food-full-width">-->
+<!--          <label for="additional_notes" class="food-label">추가 요청사항</label>-->
+<!--          <textarea id="additional_notes" name="additional_notes" class="food-textarea" placeholder="특별한 식단 요구사항이나 식품 선호도가 있으시면 작성해주세요..."></textarea>-->
+<!--        </div>-->
+      </div>
+
+      <div class="food-submit-section">
+        <button type="submit" id="send" name="send" class="food-submit-btn" disabled>
+          맞춤 식단 생성하기
+        </button>
+      </div>
+
+
+      <!-- 로딩 애니메이션 -->
+      <div class="loading-container" id="loading">
+        <div class="background-particles" id="particles"></div>
+
+        <div class="loading-state" id="loadingState">
+          <div class="cooking-animation">
+            <div class="circular-progress">
+              <svg>
+                <circle cx="70" cy="70" r="50" class="progress-bg"></circle>
+                <circle cx="70" cy="70" r="50" class="progress-fill"></circle>
+              </svg>
+            </div>
+
+            <div class="cooking-pot">
+              <div class="pot-handle-left"></div>
+              <div class="pot-handle-right"></div>
+              <div class="steam">
+                <div class="steam-particle"></div>
+                <div class="steam-particle"></div>
+                <div class="steam-particle"></div>
+              </div>
+            </div>
+
+            <div class="ingredient-container">
+              <div class="ingredient">🥕</div>
+              <div class="ingredient">🥬</div>
+              <div class="ingredient">🍅</div>
+              <div class="ingredient">🧄</div>
+            </div>
+          </div>
+
+          <div class="loading-text">
+            식단 생성 중
+            <div class="loading-dots">
+              <div class="dot"></div>
+              <div class="dot"></div>
+              <div class="dot"></div>
+            </div>
+          </div>
+
+          <div class="loading-subtext">당신만의 맞춤 식단을 준비하고 있어요</div>
+
+          <div class="dynamic-message" id="dynamicMessage">
+            영양소 균형을 계산하고 있습니다
+          </div>
+
+          <div class="time-estimate">예상 대기시간 (약 30초)</div>
+        </div>
+
+        <div class="success-state" id="successState">
+          <div class="success-icon">✓</div>
+          <div class="loading-text">식단 생성 완료!</div>
+          <div class="loading-subtext">맞춤 식단이 준비되었습니다</div>
+        </div>
+      </div>
+    </form>
+  </div>
+
+
+<!--  <div class="food-loading" id="loading">-->
+<!--    <div class="food-loading-spinner"></div>-->
+<!--  </div>-->
+<!--    <textarea id="result" style="width: 100%; height: 200px;"> </textarea>-->
+
+  </div>
+</div>
+</div>

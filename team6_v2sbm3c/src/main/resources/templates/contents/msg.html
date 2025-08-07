@@ -1,0 +1,399 @@
+<html layout:decorate="~{layout}">
+  <section layout:fragment="content" style="margin-top: 70px;">
+    <style>
+    :root {
+        --primary-color: #4A90E2;
+        --success-color: #5CB85C;
+        --error-color: #D9534F;
+        --warning-color: #F0AD4E;
+        --info-color: #5BC0DE;
+        --light-bg: #F8F9FA;
+        --dark-text: #333333;
+        --light-text: #666666;
+        --border-color: #E1E5E9;
+        --shadow-light: 0 2px 8px rgba(0, 0, 0, 0.1);
+        --shadow-medium: 0 4px 16px rgba(0, 0, 0, 0.15);
+        --border-radius: 8px;
+    }
+
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--light-bg);
+        color: var(--dark-text);
+        line-height: 1.6;
+    }
+
+    .notification-container {
+        max-width: 40%;
+        height: auto;
+        margin: 3rem auto;
+        padding: 0 1rem;
+        animation: fadeIn 0.5s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .title-header {
+        background: linear-gradient(135deg, #34495e, #2c3e50);
+        color: white;
+        padding: 1.5rem;
+        border-radius: var(--border-radius) var(--border-radius) 0 0;
+        text-align: center;
+        box-shadow: var(--shadow-light);
+    }
+
+    .title-header h1 {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 0.5rem;
+    }
+
+    .title-header .breadcrumb {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+
+    .message-card {
+    background: white;
+    border-radius: 0 0 var(--border-radius) var(--border-radius);
+    box-shadow: var(--shadow-medium);
+    overflow: hidden;
+    }
+
+    .alert-container {
+        padding: 2rem;
+        text-align: center;
+    }
+
+    .alert {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.75rem;
+        padding: 1.25rem 1.5rem;
+        border-radius: var(--border-radius);
+        font-size: 1rem;
+        font-weight: 500;
+        margin-bottom: 1.5rem;
+        min-width: 300px;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .alert::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 4px;
+        background: currentColor;
+        opacity: 0.8;
+    }
+
+    .alert-success {
+        background-color: #D4EDDA;
+        color: #155724;
+        border: 1px solid #C3E6CB;
+    }
+
+    .alert-error {
+        background-color: #F8D7DA;
+        color: #721C24;
+        border: 1px solid #F5C6CB;
+    }
+
+    .alert-warning {
+        background-color: #FFF3CD;
+        color: #856404;
+        border: 1px solid #FFEAA7;
+    }
+
+    .alert-info {
+        background-color: #D1ECF1;
+        color: #0C5460;
+        border: 1px solid #BEE5EB;
+    }
+
+    .alert-icon {
+        font-size: 1.5rem;
+        line-height: 1;
+    }
+
+    .alert-content {
+        flex: 1;
+        text-align: left;
+    }
+
+    .alert-title {
+        font-weight: 600;
+        margin-bottom: 0.25rem;
+    }
+
+    .alert-detail {
+        font-size: 0.9rem;
+        opacity: 0.8;
+    }
+
+    .item-info {
+        background: var(--light-bg);
+        padding: 0.75rem 1rem;
+        border-radius: 6px;
+        margin-top: 0.5rem;
+        font-family: 'Courier New', monospace;
+        font-size: 0.9rem;
+    }
+
+    .button-container {
+        padding: 1.5rem 2rem;
+        background: #F8F9FA;
+        border-top: 1px solid var(--border-color);
+        text-align: center;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 6px;
+        font-size: 0.95rem;
+        font-weight: 500;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        min-width: 120px;
+        justify-content: center;
+    }
+
+    .btn-primary {
+        background: var(--primary-color);
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #357ABD;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
+    }
+
+    .btn-secondary {
+        background: #6C757D;
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background: #5A6268;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+    }
+
+    .btn-outline {
+        background: white;
+        color: var(--primary-color);
+        border: 2px solid var(--primary-color);
+    }
+
+    .btn-outline:hover {
+        background: var(--primary-color);
+        color: white;
+    }
+
+    .btn-login {
+        padding: 10px 10px; /* 좌우 패딩을 16px에서 20px로 증가 */
+        font-size: 1.2rem;
+        height: 46px; /* form-control과 동일한 높이 */
+        line-height: 1.4;
+        display: flex; /* flexbox 사용 */
+        align-items: center; /* 수직 중앙 정렬 */
+        justify-content: center; /* 수평 중앙 정렬 */
+        }
+
+    .btn-login:hover {
+        text-decoration: none;
+    }
+
+    .button-group {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+
+    .navbar {
+        font-family: "IBM Plex Sans KR", sans-serif;
+    }
+    </style>
+    <div class="notification-container">
+        <div class="title-header">
+            <h1>📢 알림</h1>
+        </div>
+        
+        <div class="message-card">
+            <div class="alert-container">
+                <div th:switch="${code}" class="alert-switch">
+                    
+                    <!-- 패스워드 실패 -->
+                    <div th:case="${T(dev.mvc.tool.Tool).PASSWORD_FAIL}">
+                        <div class="alert alert-error">
+                            <div class="alert-icon">🔒</div>
+                            <div class="alert-content">
+                                <div class="alert-title">패스워드 불일치</div>
+                                <div class="alert-detail">입력하신 패스워드가 일치하지 않습니다. 다시 시도해주세요.</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 컨텐츠 생성 실패 -->
+                    <div th:case="${T(dev.mvc.tool.Tool).CONTENTS_CREATE_FAIL}">
+                        <div class="alert alert-error">
+                            <div class="alert-icon">⚠️</div>
+                            <div class="alert-content">
+                                <div class="alert-title">등록 실패</div>
+                                <div class="alert-detail">알 수 없는 원인으로 등록에 실패했습니다. 잠시 후 다시 시도해주세요.</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 파일 업로드 검사 실패 -->
+                    <div th:case="${T(dev.mvc.tool.Tool).UPLOAD_FILE_CHECK_FAIL}">
+                        <div class="alert alert-warning">
+                            <div class="alert-icon">📄</div>
+                            <div class="alert-content">
+                                <div class="alert-title">파일 형식 오류</div>
+                                <div class="alert-detail">등록할 수 없는 파일 형식입니다. 지원되는 파일 형식을 확인해주세요.</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 수정 실패 -->
+                    <div th:case="${T(dev.mvc.tool.Tool).UPDATE_FAIL}">
+                        <div class="alert alert-error">
+                            <div class="alert-icon">❌</div>
+                            <div class="alert-content">
+                                <div class="alert-title">수정 실패</div>
+                                <div class="alert-detail">항목 수정에 실패했습니다. 다시 시도해주세요.</div>
+                                <div class="item-info" th:if="${name != null and name != ''}">
+                                    실패한 항목: <strong th:text="${name}"></strong>
+                                    <span th:if="${namesub != null and namesub != '' and namesub != '-'}" th:text="' - ' + ${namesub}"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 삭제 성공 -->
+                    <div th:case="${T(dev.mvc.tool.Tool).DELETE_SUCCESS}">
+                        <div class="alert alert-success">
+                            <div class="alert-icon">🗑️</div>
+                            <div class="alert-content">
+                                <div class="alert-title">삭제 완료</div>
+                                <div class="alert-detail">항목이 성공적으로 삭제되었습니다.</div>
+                                <div class="item-info" th:if="${name != null and name != ''}">
+                                    삭제된 항목: <strong th:text="${name}"></strong>
+                                    <span th:if="${namesub != null and namesub != '' and namesub != '-'}" th:text="' - ' + ${namesub}"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 삭제 실패 -->
+                    <div th:case="${T(dev.mvc.tool.Tool).DELETE_FAIL}">
+                        <div class="alert alert-error">
+                            <div class="alert-icon">⚠️</div>
+                            <div class="alert-content">
+                                <div class="alert-title">삭제 실패</div>
+                                <div class="alert-detail">항목 삭제에 실패했습니다. 다시 시도해주세요.</div>
+                                <div class="item-info" th:if="${name != null and name != ''}">
+                                    실패한 항목: <strong th:text="${name}"></strong>
+                                    <span th:if="${namesub != null and namesub != '' and namesub != '-'}" th:text="' - ' + ${namesub}"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 로그인 실패 -->
+                    <div th:case="${T(dev.mvc.tool.Tool).NEED_LOGIN}">
+                        <div class="alert alert-error">
+                            <div class="alert-icon">⚠️</div>
+                            <div class="alert-content">
+                                <div class="alert-title">로그인 실패</div>
+                                <div class="alert-detail">로그인이 필요합니다.  로그인 후 다시 시도해주세요.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 작성자 미일치 -->
+                    <div th:case="${T(dev.mvc.tool.Tool).AUTHOR_MISMATCH}">
+                        <div class="alert alert-error">
+                            <div class="alert-icon">⚠️</div>
+                            <div class="alert-content">
+                                <div class="alert-title">사용자 불일치</div>
+                                <div class="alert-detail">작성자와 로그인한 계정이 일치하지 않습니다.</div>
+                                <div class="alert-detail">허용되지 않은 접근은 제한될 수 있습니다.</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+            </div>
+            
+            <div class="button-container">
+                <div class="button-group">
+                    <div th:if="${cnt == 0}">
+                        <button type="button" onclick="history.back()" class="btn btn-secondary">
+                            ← 다시 시도
+                        </button>
+                    </div>
+                    <div th:if="${cnt != 0}">
+                        <button type="button" onclick="location.href='./list_search'" class="btn btn-primary">
+                            📋 전체 목록
+                        </button>
+                    </div>
+                    <button type="button" onclick="location.href='/'" class="btn btn-outline">
+                        🏠 홈으로
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+  </section>
+  <script>
+    // 페이지 로드 시 자동으로 이전 페이지로 이동하는 기능 (옵션)
+    // setTimeout(() => {
+    //     if (confirm('3초 후 자동으로 이전 페이지로 이동합니다. 계속하시겠습니까?')) {
+    //         history.back();
+    //     }
+    // }, 3000);
+
+    // 버튼 클릭 시 로딩 효과
+    document.querySelectorAll('.btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            if (!this.disabled) {
+                this.innerHTML = '<span class="loading"></span> 처리 중...';
+                this.disabled = true;
+            }
+        });
+    });
+
+    // 키보드 단축키 지원
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            history.back();
+        }
+        if (e.key === 'Enter') {
+            const primaryBtn = document.querySelector('.btn-primary');
+            if (primaryBtn) primaryBtn.click();
+        }
+    });
+  </script>
+</html>

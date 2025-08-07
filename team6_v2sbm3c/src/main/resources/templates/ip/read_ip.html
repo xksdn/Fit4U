@@ -1,0 +1,130 @@
+<!-- IP 상세 정보 Fragment -->
+<div th:fragment="ip-detail-fragment"> 
+<div id="ip-detail-fragment" class="hidden">
+    <div class="ip-container">
+        <div class="ip-header">
+            <h1>🔍 IP 주소 상세 정보</h1>
+            <div class="search-buttons">
+                <button class="btn btn-secondary" onclick="closeDetail()">✕ 닫기</button>
+            </div>
+        </div>
+
+        <div class="ip-search-section">
+            <div class="search-content">
+                <!-- 기본 정보 섹션 -->
+                <div class="search-form">
+                    <h3 style="margin-bottom: 15px; color: #333;">📍 기본 정보</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>IP 주소</label>
+                            <div class="form-control" style="background: #f8f9fa; font-family: monospace; font-weight: bold; color: #667eea;" th:text="${ipVO.ip_address}">192.168.1.1</div>
+                        </div>
+                        <div class="form-group">
+                            <label>ISP</label>
+                            <div class="form-control" style="background: #f8f9fa;" th:text="${ipVO.ip_isp}">KT</div>
+                        </div>
+                        <div class="form-group">
+                            <label>차단 상태</label>
+                            <div class="form-control" style="background: #f8f9fa;">
+                                <span class="status-badge status-danger" th:if="${ipVO.ip_is_block == 'Y'}">차단</span>
+                                <span class="status-badge status-success" th:if="${ipVO.ip_is_block == 'N'}">허용</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>접속 유형</label>
+                            <div class="form-control" style="background: #f8f9fa;">
+                                <span class="status-badge status-warning" th:if="${ipVO.ip_is_mobile == 'Y'}">모바일</span>
+                                <span class="status-badge status-info" th:if="${ipVO.ip_is_mobile == 'N'}">데스크톱</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 위치 정보 섹션 -->
+                <div class="search-form" style="margin-top: 30px;">
+                    <h3 style="margin-bottom: 15px; color: #333;">🌍 위치 정보</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>국가</label>
+                            <div class="form-control" style="background: #f8f9fa;">
+                                <span th:text="${ipVO.ip_country_name}">South Korea</span>
+                                <span style="color: #888; margin-left: 10px;" th:text="'(' + ${ipVO.ip_country_code} + ')'">KR</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>지역</label>
+                            <div class="form-control" style="background: #f8f9fa;">
+                                <span th:text="${ipVO.ip_region_name}">Seoul</span>
+                                <span style="color: #888; margin-left: 10px;" th:text="'(' + ${ipVO.ip_region_code} + ')'">11</span>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>도시</label>
+                            <div class="form-control" style="background: #f8f9fa;" th:text="${ipVO.ip_city_name}">Seoul</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 관리 정보 섹션 -->
+                <div class="search-form" style="margin-top: 30px;">
+                    <h3 style="margin-bottom: 15px; color: #333;">📅 관리 정보</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>등록일</label>
+                            <div class="form-control" style="background: #f8f9fa; font-family: monospace;" th:text="${ipVO.ip_rdate}">2024-01-01 10:00:00</div>
+                        </div>
+                        <div class="form-group">
+                            <label>최종 수정일</label>
+                            <div class="form-control" style="background: #f8f9fa; font-family: monospace;" th:text="${ipVO.ip_mdate}">2024-01-15 14:30:00</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 액션 버튼 -->
+                <div class="search-buttons" style="margin-top: 30px;">
+                    <button class="btn btn-primary" onclick="editIP()">✏️ 수정</button>
+                    <button class="btn btn-secondary" onclick="refreshDetail()">🔄 새로고침</button>
+                    <button class="btn btn-secondary" onclick="closeDetail()">← 목록으로</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+<script>
+function closeDetail() {
+    const detailFragment = document.getElementById('ip-detail-fragment');
+    detailFragment.classList.add('hidden');
+}
+
+function editIP() {
+    // IP 수정 기능 구현
+    const ipAddress = document.querySelector('[th\\:text="${ipVO.ip_address}"]')?.textContent || 
+                     document.querySelector('.form-control[style*="monospace"]')?.textContent;
+    console.log('IP 수정:', ipAddress);
+    alert('IP 수정 기능을 구현해주세요: ' + ipAddress);
+}
+
+function refreshDetail() {
+    // 상세 정보 새로고침
+    const ipAddress = document.querySelector('[th\\:text="${ipVO.ip_address}"]')?.textContent || 
+                     document.querySelector('.form-control[style*="monospace"]')?.textContent;
+    
+    if (ipAddress) {
+        fetch('/ip/read_info', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ ip_address: ipAddress })
+        })
+        .then(response => response.text())
+        .then(html => {
+            const detailFragment = document.getElementById('ip-detail-fragment');
+            detailFragment.innerHTML = html;
+        })
+        .catch(error => console.error('새로고침 오류:', error));
+    }
+}
+</script>

@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+  PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 강제 변경: 20250627-->
+<mapper namespace="dev.mvc.contents.ContentsDAOInter">
+
+  <!-- 1. CREATE -->
+  <insert id="create" parameterType="dev.mvc.contents.ContentsVO">
+    INSERT INTO contents(
+      contentsno, member_uuid, title, content, recom, cnt, replycnt,
+      passwd, word, rdate, file1, file1saved, thumb1, size1,
+      map, youtube, mp4, emotion, summary
+    )
+    VALUES (
+      contents_seq.nextval, #{member_uuid}, #{title}, #{content}, 0, 0, 0,
+      #{passwd}, #{word}, sysdate, #{file1}, #{file1saved}, #{thumb1}, #{size1},
+      #{map}, #{youtube}, #{mp4}, #{emotion}, #{summary}
+    )
+  </insert>
+
+  <select id="read" resultType="dev.mvc.contents.ContentsVO" parameterType="int">
+    SELECT c.contentsno, c.member_uuid, m.member_id, c.title, c.content, c.recom, c.cnt, 
+          c.replycnt, c.passwd, c.word, c.rdate, c.file1, c.file1saved, c.thumb1, c.size1, 
+          c.map, c.youtube, c.mp4, c.emotion, c.summary
+    FROM contents c
+    JOIN member m ON c.member_uuid = m.member_uuid
+    WHERE c.contentsno = #{contentsno}
+  </select>
+
+  <update id="map" parameterType="HashMap">
+    UPDATE contents SET map=#{map} WHERE contentsno=#{contentsno}
+  </update>
+
+  <update id="youtube" parameterType="HashMap">
+    UPDATE contents SET youtube=#{youtube} WHERE contentsno=#{contentsno}
+  </update>
+
+  <select id="password_check" resultType="int" parameterType="HashMap">
+    SELECT COUNT(*) as cnt 
+    FROM contents
+    WHERE contentsno = #{contentsno} AND passwd=#{passwd}
+  </select>
+  
+  <update id="update_text" parameterType="dev.mvc.contents.ContentsVO">
+    UPDATE contents
+    SET title=#{title}, content=#{content}, word=#{word}, emotion=#{emotion}, summary=#{summary}
+    WHERE contentsno = #{contentsno}
+  </update>
+
+  <update id="update_file" parameterType="dev.mvc.contents.ContentsVO">
+    UPDATE contents
+    SET file1=#{file1}, file1saved=#{file1saved}, thumb1=#{thumb1}, size1=#{size1}
+    WHERE contentsno = #{contentsno}
+  </update>  
+
+  <select id="list_by_contentno_search_paging" resultType="dev.mvc.contents.ContentsVO" parameterType="HashMap">
+    SELECT * FROM (
+      SELECT inner_query.*, rownum AS r
+      FROM (
+        SELECT c.contentsno, c.member_uuid, m.member_id, c.title, c.content, c.recom, c.cnt, 
+          c.replycnt, c.passwd, c.word, c.rdate, c.file1, c.file1saved, c.thumb1, c.size1, 
+          c.map, c.youtube, c.mp4, c.emotion, c.summary
+        FROM contents c
+        JOIN member m ON c.member_uuid = m.member_uuid
+        <where>
+          <if test="word != null and word != ''">
+            (UPPER(c.title) LIKE '%' || UPPER(#{word}) || '%'
+            OR UPPER(c.content) LIKE '%' || UPPER(#{word}) || '%'
+            OR UPPER(c.word) LIKE '%' || UPPER(#{word}) || '%')
+          </if>
+        </where>
+        ORDER BY c.contentsno DESC
+      ) inner_query
+    )
+    WHERE r BETWEEN #{start_num} AND #{end_num}
+  </select>
+  
+  <!-- 카테고리별 검색 레코드 갯수 -->
+  <select id="list_by_contentno_search_count" resultType="int" parameterType="HashMap">
+    SELECT COUNT(*) as cnt
+    FROM contents
+    <choose>
+      <when test="word == null or word == ''">
+        <!-- 전체 갯수 출력 -->
+      </when>
+      <otherwise>
+        WHERE (UPPER(title) LIKE '%' || UPPER(#{word}) || '%'
+            OR UPPER(content) LIKE '%' || UPPER(#{word}) || '%'
+            OR UPPER(word) LIKE '%' || UPPER(#{word}) || '%')
+      </otherwise>
+    </choose>
+  </select> 
+
+  <delete id="delete" parameterType="int">
+    DELETE FROM contents
+    WHERE contentsno=#{contentsno}
+  </delete>
+
+  <!-- 추천 수 증가 -->
+  <update id="increaseRecom" parameterType="int">
+    UPDATE contents
+    SET recom = recom + 1
+    WHERE contentsno = #{contentsno}
+  </update>
+      
+  <!-- 추천 수 감소 -->
+  <update id="decreaseRecom" parameterType="int">
+    UPDATE contents
+    SET recom = recom - 1
+    WHERE contentsno = #{contentsno}
+  </update>   
+
+  <!-- 댓글 수 증가 -->
+  <update id="increaseReplycnt" parameterType="int">
+    UPDATE contents
+    SET replycnt = replycnt + 1
+    WHERE contentsno = #{contentsno}
+  </update>
+
+  <!-- 댓글 수 감소 -->
+  <update id="decreaseReplycnt" parameterType="int">
+    UPDATE contents
+    SET replycnt = replycnt - 1
+    WHERE contentsno = #{contentsno}
+  </update>
+
+  <update id="increaseCnt" parameterType="int">
+  UPDATE contents
+  SET cnt = cnt + 1
+  WHERE contentsno = #{contentsno}
+  </update>
+
+
+</mapper>

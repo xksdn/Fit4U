@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" 
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="dev.mvc.backoffice.BackofficeDAOInter">
+
+  <!-- ======================== -->
+  <!-- 게시글 관리 (contents) -->
+  <!-- ======================== -->
+
+  <!-- 유저별 게시글 목록 -->
+  <select id="contents_list" resultType="dev.mvc.contents.dto.ContentsDTO" parameterType="map">
+    SELECT 
+      c.contentsno AS id, 
+      c.title, 
+      c.member_uuid, 
+      m.NICKNAME AS author,  <!-- 작성자 -->
+      c.rdate, 
+      c.summary
+    FROM contents c
+    JOIN member m ON c.member_uuid = m.member_uuid
+    <where>
+      <if test="search != null and search != ''">
+        AND m.NICKNAME LIKE '%' || #{search} || '%'
+      </if>
+    </where>
+    <choose>
+      <when test="sort == 'title'">
+        ORDER BY c.title ASC
+      </when>
+      <otherwise>
+        ORDER BY c.rdate DESC
+      </otherwise>
+    </choose>
+  </select>
+
+  <!-- ======================== -->
+  <!-- 댓글 관리 (reply) -->
+  <!-- ======================== -->
+
+  <!-- 유저별 댓글 목록 -->
+  <select id="reply_list" resultType="dev.mvc.reply.dto.ReplyDTO" parameterType="map">
+    SELECT 
+      r.replyno AS id,
+      r.content,
+      r.rdate,
+      c.title AS title,
+      m.NICKNAME AS author
+    FROM reply r
+      JOIN contents c ON r.contentsno = c.contentsno
+      JOIN member m ON r.member_uuid = m.member_uuid
+    <where>
+      <if test="search != null and search != ''">
+        AND m.NICKNAME LIKE '%' || #{search} || '%'
+      </if>
+    </where>
+    <choose>
+      <when test="sort == 'title'">
+        ORDER BY c.title ASC
+      </when>
+      <otherwise>
+        ORDER BY c.rdate DESC
+      </otherwise>
+    </choose>
+  </select>
+
+  <!-- ======================== -->
+  <!-- 운동 루틴 관리 (exercise) -->
+  <!-- ======================== -->
+
+  <!-- 유저별 운동 루틴 목록 -->
+  <select id="exercise_list" resultType="dev.mvc.exercise.dto.ExerciseDTO" parameterType="map">
+    SELECT 
+      e.routine_id AS id,
+      e.routine_name,             -- 루틴명
+      e.edate,             -- 생성일
+      m.nickname AS author -- 생성자 닉네임
+    FROM exercise e
+      JOIN member m ON e.member_uuid = m.member_uuid
+    <where>
+      <if test="search != null and search != ''">
+        AND m.nickname LIKE '%' || #{search} || '%'
+      </if>
+    </where>
+    <choose>
+      <when test="sort == 'title'">
+        ORDER BY e.title ASC
+      </when>
+      <otherwise>
+        ORDER BY e.edate DESC
+      </otherwise>
+    </choose>
+  </select>
+
+  <!-- ======================== -->
+  <!-- 식단 관리 (exercise) -->
+  <!-- ======================== -->
+
+  <!-- 유저별 식단 루틴 목록 -->
+  <select id="food_list" resultType="dev.mvc.food.dto.FoodDTO" parameterType="map">
+    SELECT 
+      f.food_id AS id,
+      f.food_name AS food_name,     -- 루틴명
+      f.food_date AS food_date,      -- 생성일
+      m.nickname AS author       -- 생성자 닉네임
+    FROM food f
+      JOIN member m ON f.member_uuid = m.member_uuid
+    <where>
+      <if test="search != null and search != ''">
+        AND m.nickname LIKE '%' || #{search} || '%'
+      </if>
+    </where>
+    <choose>
+      <when test="sort == 'title'">
+        ORDER BY f.food_name ASC
+      </when>
+      <otherwise>
+        ORDER BY f.food_date DESC
+      </otherwise>
+    </choose>
+  </select>
+
+  <select id="getContentsNoByReplyNo" resultType="int" parameterType="int">
+    SELECT contentsno 
+    FROM reply
+    WHERE replyno = #{replyno}
+</select>
+
+</mapper>

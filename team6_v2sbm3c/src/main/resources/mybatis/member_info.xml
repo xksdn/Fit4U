@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.mvc.member_info.Member_infoDAOInter">
+
+  <!-- 등록-->
+  <insert id="create" parameterType="dev.mvc.member_info.Member_infoVO">
+    INSERT INTO member_info(member_uuid)
+    VALUES (#{member_uuid})
+  </insert>
+
+  <!-- 조회-->
+  <select id="read" resultType="dev.mvc.member_info.Member_infoVO" parameterType="int">
+    SELECT member_uuid, realname, age, gender, height, weight, file1saved, thumb1, size1, health_conditions, diet_conditions
+    FROM member_info
+    WHERE member_uuid = #{member_uuid}
+  </select>
+
+  <!-- 수정-->
+  <update id="update" parameterType="dev.mvc.member_info.Member_infoVO">
+    UPDATE member_info
+    SET realname=#{realname}, age = #{age}, gender = #{gender}, height = #{height}, weight = #{weight},
+        file1saved = #{file1saved}, thumb1 = #{thumb1}, size1 = #{size1},
+        health_conditions=#{health_conditions},diet_conditions = #{diet_conditions}
+    WHERE member_uuid = #{member_uuid}
+  </update>
+
+
+</mapper>

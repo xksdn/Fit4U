@@ -1,0 +1,249 @@
+<html layout:decorate="~{layout}"> <!-- layout.html 상속-->
+
+<div layout:fragment="content">
+    <script>
+        window.onload = () => {
+            const addEnterKeyListener = (elementId, nextElementId) => {
+                const element = document.querySelector(`#${elementId}`);
+                if (element) {
+                    element.addEventListener('keypress', (event) => {
+                        if (event.key === 'Enter') {
+                            const nextElement = document.getElementById(nextElementId);
+                            if (nextElement) {
+                                if (nextElement.type === 'submit' || nextElement.onclick) {
+                                    nextElement.click();
+                                } else {
+                                    nextElement.focus();
+                                }
+                            }
+                        }
+                    });
+                }
+            };
+
+            addEnterKeyListener('loginId', 'loginPwd');
+            addEnterKeyListener('loginPwd', 'btn_login');
+        }
+
+        function login() {
+            let loginId = document.getElementById('loginId');
+            let loginId_msg =  document.getElementById('loginId_msg');
+
+            if (loginId.value.trim().length == 0) {
+                loginId_msg.innerHTML = '아이디를 입력해주세요.';
+                loginId_msg.classList.add('span_warning');
+                loginId_msg.classList.remove('span_info');
+                loginId.focus();
+                return false;
+            } else {
+                loginId_msg.classList.remove('span_warning');
+                loginId_msg.innerHTML = "";
+            }
+
+            let loginPwd = document.getElementById('loginPwd');
+            let loginPwd_msg = document.getElementById('loginPwd_msg');
+
+            if (loginPwd.value.trim().length == 0) {
+                loginPwd_msg.innerHTML = '비밀번호를 입력해주세요.';
+                loginPwd_msg.classList.add('span_warning');
+                loginPwd_msg.classList.remove('span_info');
+                loginPwd.focus();
+                return false;
+            } else {
+                loginPwd_msg.classList.remove('span_warning');
+                loginPwd_msg.innerHTML = "";
+            }
+
+            // 모든 메시지 초기화
+            loginId_msg.classList.remove('span_warning');
+            loginPwd_msg.classList.remove('span_warning');
+
+            // 관리자 로그인 체크 여부에 따라 action 변경
+            const adminLoginCheck = document.getElementById('adminLogin');
+            const loginForm = document.getElementById('loginForm');
+            
+            if (adminLoginCheck.checked) {
+                loginForm.action = '/staff/login';
+            } else {
+                loginForm.action = '/member/login';
+            }
+
+            loginForm.submit();
+        }
+        
+        function testlogin() {
+          const adminLoginCheck = document.getElementById('adminLogin');
+          if (adminLoginCheck.checked) {
+             testStaffLogin();
+          } else {
+             testMemberLogin();
+          }
+        }
+
+        // 소셜 로그인 함수들
+        function googleLogin() {
+            // Google 로그인 로직
+            window.location.href = '/oauth2/authorization/google';
+        }
+
+        function kakaoLogin() {
+            // Kakao 로그인 로직
+            window.location.href = '/oauth2/authorization/kakao';
+        }
+
+        function naverLogin() {
+            // Naver 로그인 로직
+            window.location.href = '/oauth2/authorization/naver';
+        }
+        
+        function testMemberLogin() {
+            // Naver 로그인 로직
+            window.location.href = '/member/testlogin';
+        }
+        
+        function testStaffLogin() {
+            // Naver 로그인 로직
+            window.location.href = '/staff/testlogin';
+        }
+
+        // 아이디/비밀번호 찾기
+        function findCredentials() {
+            const adminLoginCheck = document.getElementById('adminLogin');
+            
+            if (adminLoginCheck.checked) {
+                window.location.href = '/staff/findId';
+            } else {
+                window.location.href = '/member/findId';
+            }
+        }
+
+        // 회원가입 페이지로 이동
+        function goToSignup() {
+            window.location.href = '/member/create';
+        }
+
+        // 관리자 로그인 체크박스 변경 시 처리
+        function toggleAdminLogin() {
+            const adminLoginCheck = document.getElementById('adminLogin');
+            const socialLoginButtons = document.querySelectorAll('.social-login-btn');
+            const signupSection = document.querySelector('.signup-section');
+            
+            if (adminLoginCheck.checked) {
+                // 관리자 로그인 시 소셜 로그인 버튼들과 회원가입 섹션 숨기기
+                socialLoginButtons.forEach(btn => {
+                    btn.style.display = 'none';
+                });
+                if (signupSection) {
+                    signupSection.style.display = 'none';
+                }
+            } else {
+                // 일반 로그인 시 소셜 로그인 버튼들과 회원가입 섹션 보이기
+                socialLoginButtons.forEach(btn => {
+                    btn.style.display = 'block';
+                });
+                if (signupSection) {
+                    signupSection.style.display = 'block';
+                }
+            }
+        }
+    </script>
+
+    <!-- Fixed navbar를 위한 상단 여백 -->
+    <div class="navbar-padding-wrapper">
+        <div class="signup-container">
+            <div class="form-header">
+                <h1>로그인</h1>
+                <p>계정에 로그인하세요</p>
+            </div>
+
+            <form name="loginForm" id="loginForm" method="post" action="/member/login">
+                <input type="hidden" name="url" th:value="${param.url}">
+                <!-- 관리자 로그인 라디오 버튼 추가 -->
+                <div class="form-group">
+                    <div style="display: flex; justify-content: center; margin-bottom: 20px;">
+                        <label style="display: flex; align-items: center; margin-right: 30px;">
+                            <input type="radio" name="loginType" id="userLogin" value="user" checked 
+                                   style="margin-right: 8px;" onchange="toggleAdminLogin()">
+                            <span style="font-size: 14px; color: #333;">일반 로그인</span>
+                        </label>
+                        <label style="display: flex; align-items: center;">
+                            <input type="radio" name="loginType" id="adminLogin" value="admin" 
+                                   style="margin-right: 8px;" onchange="toggleAdminLogin()">
+                            <span style="font-size: 14px; color: #333;">관리자 로그인</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="loginId">아이디 <span class="required">*</span><span id="loginId_msg" style="padding-left: 10px;"></span></label>
+                    <input type="text" name="member_id" id="loginId" th:value="${ck_member_id}" autofocus
+                           class="form-control" placeholder="아이디를 입력하세요">
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPwd">비밀번호 <span class="required">*</span><span id="loginPwd_msg" style="padding-left: 10px;"></span></label>
+                    <input type="password" name="member_pwd" id="loginPwd" th:value="${ck_pwd}"
+                           class="form-control" placeholder="비밀번호를 입력하세요">
+                </div>
+
+                <!-- 로그인 옵션 -->
+                <div class="form-group">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin: 10px 0;">
+                        <label style="display: flex; align-items: center; margin-bottom: 0;">
+                            <input type="checkbox" name="infoSave" id="infoSave" style="margin-right: 8px;" value ="Y" th:checked="${ck_infoSave == 'Y'}">
+                            <span style="font-size: 14px; color: #666;">로그인 정보 저장</span>
+                        </label>
+                        <a href="javascript:findCredentials()" style="font-size: 14px; color: #667eea; text-decoration: none;">
+                            아이디/비밀번호 찾기
+                        </a>
+                    </div>
+                </div>
+
+                <!-- 로그인 버튼 -->
+                <div class="form-actions">
+                    <button type="button" onclick="login();" id="btn_login" class="btn btn-primary" style="width: 100%;">로그인</button>
+                </div>
+                
+                <div class="form-actions">
+                    <button type="button" onclick="testlogin();" id="btn_testmemberlogin" class="btn btn-primary" style="width: 100%;">테스트 로그인</button>
+                </div>
+
+                <!-- 구분선 -->
+                <div class="social-login-btn" style="margin: 30px 0; text-align: center; position: relative;">
+                    <div style="border-top: 1px solid #e1e8ed;"></div>
+                    <span style="background: white; padding: 0 20px; color: #666; font-size: 14px; position: absolute; top: -10px; left: 50%; transform: translateX(-50%);">
+                        또는
+                    </span>
+                </div>
+
+                <!-- 소셜 로그인 버튼들 -->
+                <div class="form-group social-login-btn">
+                    <button type="button" onclick="googleLogin()" class="btn btn-secondary" 
+                            style="width: 100%; margin-bottom: 10px; background: #fff; border: 2px solid #e1e8ed; color: #333;">
+                        <span style="margin-right: 8px;">🟦</span> Google로 로그인
+                    </button>
+                    
+                    <button type="button" onclick="kakaoLogin()" class="btn btn-secondary" 
+                            style="width: 100%; margin-bottom: 10px; background: #FEE500; border: 2px solid #FEE500; color: #3C1E1E;">
+                        <span style="margin-right: 8px;">💬</span> Kakao로 로그인
+                    </button>
+                    
+                    <button type="button" onclick="naverLogin()" class="btn btn-secondary" 
+                            style="width: 100%; margin-bottom: 10px; background: #03C75A; border: 2px solid #03C75A; color: white;">
+                        <span style="margin-right: 8px;">🟢</span> Naver로 로그인
+                    </button>
+                </div>
+
+                <!-- 회원가입 링크 -->
+                <div class="signup-section" style="text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid #e1e8ed;">
+                    <span style="color: #666; font-size: 14px;">계정이 없으신가요?</span>
+                    <a href="javascript:goToSignup()" style="color: #667eea; font-weight: 600; text-decoration: none; margin-left: 8px;">
+                        회원가입
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+</html>

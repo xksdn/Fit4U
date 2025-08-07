@@ -1,0 +1,440 @@
+<html layout:decorate="~{layout}">
+<div layout:fragment="content">
+
+  <div class="navbar-padding-wrapper">
+    <div class="ip-container">
+      <div class="ip-header">
+        <h1>👥 회원 관리 시스템</h1>
+        <p>회원 정보를 효율적으로 관리하고 검색하세요</p>
+      </div>
+
+      <!-- 검색 영역 -->
+      <div class="ip-search-section">
+        <div class="search-tabs">
+          <button class="search-tab active" onclick="switchTab(event, 'general')">통합 검색</button>
+          <button class="search-tab" onclick="switchTab(event, 'detailed')">상세 검색</button>
+          <button class="search-tab" onclick="switchTab(event, 'date')">가입일 검색</button>
+        </div>
+
+        <div class="search-content">
+          <!-- 통합 검색 -->
+          <div id="general-search" class="search-form tab-search-form">
+            <div class="form-group">
+              <label for="word">통합 검색어</label>
+              <input type="text" id="word" name="select_input" class="form-control" placeholder="아이디, 닉네임, 이메일, 전화번호 등 검색">
+            </div>
+            <div class="search-buttons">
+              <button class="btn btn-primary" onclick="search()">🔍 검색</button>
+              <button class="btn btn-secondary" onclick="reset()">🔄 검색어 초기화</button>
+              <button class="btn btn-secondary" onclick="reset_and_search()">🔄 검색어 초기화 후 검색</button>
+            </div>
+          </div>
+
+          <!-- 상세 검색 -->
+          <div id="detailed-search" class="search-form tab-search-form hidden">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="member_id">회원 아이디</label>
+                <input type="text" id="member_id" name="select_input" class="form-control" placeholder="예: user123">
+              </div>
+              <div class="form-group">
+                <label for="nickname">닉네임</label>
+                <input type="text" id="nickname" name="select_input" class="form-control" placeholder="예: 홍길동">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="email">이메일</label>
+                <input type="text" id="email" name="select_input" class="form-control" placeholder="예: user@example.com">
+              </div>
+              <div class="form-group">
+                <label for="phone_num">전화번호</label>
+                <input type="text" id="phone_num" name="select_input" class="form-control" placeholder="예: 010-1234-5678">
+              </div>
+            </div>
+            <div class="search-buttons">
+              <button class="btn btn-primary" onclick="search()">🔍 상세 검색</button>
+              <button class="btn btn-secondary" onclick="reset()">🔄 검색어 초기화</button>
+              <button class="btn btn-secondary" onclick="reset_and_search()">🔄 검색어 초기화 후 검색</button>
+            </div>
+          </div>
+
+          <!-- 가입일 검색 -->
+          <div id="date-search" class="search-form tab-search-form hidden">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="rdate_start">가입일 시작</label>
+                <input type="date" id="rdate_start" name="select_input" class="form-control">
+              </div>
+              <div class="form-group">
+                <label for="rdate_end">가입일 종료</label>
+                <input type="date" id="rdate_end" name="select_input" class="form-control">
+              </div>
+            </div>
+            <div class="search-buttons">
+              <button class="btn btn-primary" onclick="search()">📅 가입일 검색</button>
+              <button class="btn btn-secondary" onclick="reset()">🔄 검색어 초기화</button>
+              <button class="btn btn-secondary" onclick="reset_and_search()">🔄 검색어 초기화 후 검색</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 결과 영역 -->
+      <div class="ip-results-section">
+        <div class="results-header">
+          <div class="results-info">
+            <span class="status-indicator"></span>
+            총 <strong id="total-count" th:text="${search_count}">0</strong>명의 회원 정보
+          </div>
+          <div class="page-size-selector">
+            <label for="page-size">페이지당 표시:</label>
+            <select id="page-size" class="form-control" onchange="changePageSize()">
+              <option value=10 selected>10개</option>
+              <option value=20>20개</option>
+              <option value=30>30개</option>
+              <option value=50>50개</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table class="table_basic">
+            <thead>
+              <tr>
+                <th class="th_left">순서</th>
+                <th class="th_left">회원 아이디</th>
+                <th class="th_left">닉네임</th>
+                <th class="th_left">이메일</th>
+                <th class="th_left">전화번호</th>
+                <th class="th_left">가입일</th>
+              </tr>
+            </thead>
+            <tbody id="results-tbody">
+              
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination" th:utext="${paging}"></div>
+      </div>
+    </div>
+
+    <!-- 회원 상세 정보 및 수정 Fragment -->
+    <div id="member-detail-fragment" class="hidden">
+      <div class="ip-container">
+        <div class="ip-header">
+          <h1>🔍 회원 상세 정보 및 수정</h1>
+          <div class="search-buttons">
+            <button class="btn btn-secondary" onclick="closeDetail()">✕ 닫기</button>
+          </div>
+        </div>
+
+        <div class="ip-search-section">
+          <div class="search-content">
+            <!-- 기본 정보 섹션 -->
+            <div class="search-form detail-search-form">
+              <h3 style="margin-bottom: 15px; color: #333;">👤 기본 정보</h3>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>회원 번호</label>
+                  <div class="form-control" style="background: #f8f9fa; font-family: monospace; font-weight: bold; color: #667eea;" id="detail-member-uuid">-</div>
+                </div>
+                <div class="form-group">
+                  <label>회원 아이디</label>
+                  <div class="form-control" style="background: #f8f9fa; font-family: monospace; font-weight: bold;" id="detail-member-id">-</div>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="edit-nickname">닉네임</label>
+                  <input type="text" id="edit-nickname" class="form-control" placeholder="닉네임을 입력하세요">
+                </div>
+                <div class="form-group">
+                  <label for="edit-email">이메일</label>
+                  <input type="email" id="edit-email" class="form-control" placeholder="이메일을 입력하세요">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="edit-phone-num">전화번호</label>
+                  <input type="text" id="edit-phone-num" class="form-control" placeholder="전화번호를 입력하세요">
+                </div>
+              </div>
+            </div>
+
+            <!-- 가입 정보 섹션 -->
+            <div class="search-form detail-search-form" style="margin-top: 30px;">
+              <h3 style="margin-bottom: 15px; color: #333;">📅 가입 정보</h3>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>가입일</label>
+                  <div class="form-control" style="background: #f8f9fa; font-family: monospace;" id="detail-member-rdate">-</div>
+                </div>
+                <div class="form-group">
+                  <label>광고 수신 동의</label>
+                  <div class="form-control" style="background: #f8f9fa;" id="detail-ad-agree">-</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 연결 상태 정보 섹션 (조인 데이터) -->
+            <div class="search-form detail-search-form" style="margin-top: 30px;">
+              <h3 style="margin-bottom: 15px; color: #333;">🔗 연결 상태</h3>
+              <div class="form-row">
+                <div class="form-group" style="grid-column: 1 / -1;">
+                  <label>현재 연결 상태</label>
+                  <div class="form-control" style="background: #f8f9fa;" id="detail-connect-status">-</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 액션 버튼 -->
+            <div class="search-buttons" style="margin-top: 30px;">
+              <button class="btn btn-primary" onclick="updateMember()">💾 회원 정보 수정</button>
+              <button class="btn btn-secondary" onclick="closeDetail()">← 목록으로</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let now_page = 1;
+      let currentMemberUuid = null; // 현재 선택된 회원의 UUID
+      
+      // Thymeleaf에서 전달받는 변수들
+      let context_path = /*[[@{/}]]*/ '';
+      let current_user = /*[[${session.user_id}]]*/ '';
+
+      window.onload = () => {
+        search();
+      }
+
+      function switchTab(event, tabName) {
+        // 이벤트 버블링 방지
+        if (event) {
+          event.stopPropagation();
+        }
+        
+        // 탭 전환 시 탭 검색 폼만 숨기고, 상세 정보 폼은 유지
+        document.querySelectorAll('.tab-search-form').forEach(form => {
+          form.classList.add('hidden');
+        });
+        
+        // 탭 버튼 스타일 변경
+        document.querySelectorAll('.search-tab').forEach(tab => {
+          tab.classList.remove('active');
+        });
+        event.target.classList.add('active');
+
+        const targetForm = document.getElementById(tabName + '-search');
+        targetForm.classList.remove('hidden');
+        targetForm.classList.add('fade-in');
+      }
+
+      function search() {
+        console.log('회원 검색 실행');
+        
+        let record_per_page = document.getElementById("page-size").value;
+        const params = {};
+        
+        // 현재 활성화된 탭에 따라 파라미터 수집
+        const activeTab = document.querySelector('.search-tab.active').textContent;
+
+        if (activeTab === '통합 검색') {
+          params.word = document.getElementById('word').value;
+        } else if (activeTab === '상세 검색') {
+          params.member_id = document.getElementById('member_id').value;
+          params.nickname = document.getElementById('nickname').value;
+          params.email = document.getElementById('email').value;
+          params.phone_num = document.getElementById('phone_num').value;
+        } else if (activeTab === '가입일 검색') {
+          params.rdate_start = document.getElementById('rdate_start').value;
+          params.rdate_end = document.getElementById('rdate_end').value;
+        }
+
+        params.list_type = 5;
+        params.record_per_page = parseInt(record_per_page);
+        params.now_page = now_page;
+
+        console.log('검색 파라미터:', params);
+
+        fetch('/staff/list_ajax', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(params)
+        })
+        .then(response => response.json())
+        .then(data => {
+          updateList(data["list"]);
+          updateTotalCount(data["search_count"]);
+          updatePagination(data["paging"]);
+        })
+        .catch(error => console.error('검색 오류:', error));
+      }
+
+      function reset() {
+        // 모든 입력 필드 초기화
+        document.querySelectorAll('[name="select_input"]').forEach(input => {
+          input.value = '';
+        });
+        
+        console.log('검색 조건 초기화');
+      }
+
+      function reset_and_search() {
+        // 모든 입력 필드 초기화
+        document.querySelectorAll('[name="select_input"]').forEach(input => {
+          input.value = '';
+        });
+        now_page = 1;
+        search();
+      }
+
+      function changePageSize() {
+        now_page = 1;
+        search();
+      }
+
+      function updateList(list) {
+        const tbody = document.getElementById('results-tbody');
+        tbody.innerHTML = ''; // 초기화
+        
+        list.forEach((memberVO, index) => {
+          const row = document.createElement('tr');
+          
+          row.innerHTML = `
+            <td class="td_left">${index + 1}</td>
+            <td class="td_left">${memberVO.member_id || '-'}</td>
+            <td class="td_left">${memberVO.nickname || '-'}</td>
+            <td class="td_left">${memberVO.email || '-'}</td>
+            <td class="td_left">${memberVO.phone_num || '-'}</td>
+            <td class="td_left">${memberVO.member_rdate || '-'}</td>
+          `;
+          
+          row.style.cursor = 'pointer';
+          row.onclick = function() {
+            // 회원 상세 정보 표시
+            showMemberDetail(memberVO);
+          };
+          
+          tbody.appendChild(row);
+        });
+      }
+
+      function updateTotalCount(count) {
+        document.getElementById('total-count').textContent = count;
+      }
+
+      function updatePagination(html) {
+        document.querySelector('.pagination').innerHTML = html;
+      }
+
+      function changeNowPage(now_page_num) {
+        now_page = now_page_num;
+        search();
+      }
+
+      // 회원 상세 정보를 표시하는 함수
+      function showMemberDetail(memberVO) {
+        // 현재 선택된 회원 UUID 저장
+        currentMemberUuid = memberVO.member_uuid;
+        
+        // 기본 정보 (읽기 전용)
+        document.getElementById('detail-member-uuid').textContent = memberVO.member_uuid || '-';
+        document.getElementById('detail-member-id').textContent = memberVO.member_id || '-';
+        
+        // 수정 가능한 정보
+        document.getElementById('edit-nickname').value = memberVO.nickname || '';
+        document.getElementById('edit-email').value = memberVO.email || '';
+        document.getElementById('edit-phone-num').value = memberVO.phone_num || '';
+        
+        // 가입 정보 (읽기 전용)
+        document.getElementById('detail-member-rdate').textContent = memberVO.member_rdate || '-';
+        document.getElementById('detail-ad-agree').textContent = memberVO.ad_agree === 'Y' ? '동의' : '미동의';
+        
+        // 연결 상태 정보
+        document.getElementById('detail-connect-status').textContent = memberVO.MEMBER_CONNECT_STATUS || '정보 없음';
+        
+        // Fragment 표시
+        document.getElementById('member-detail-fragment').classList.remove('hidden');
+        
+        // 스크롤을 Fragment로 이동
+        document.getElementById('member-detail-fragment').scrollIntoView({ 
+          behavior: 'smooth' 
+        });
+      }
+
+      function closeDetail() {
+        document.getElementById('member-detail-fragment').classList.add('hidden');
+        currentMemberUuid = null;
+      }
+
+      // 회원 정보 수정 함수
+      function updateMember() {
+        if (!currentMemberUuid) {
+          alert('수정할 회원 정보가 선택되지 않았습니다.');
+          return;
+        }
+
+        const updateParams = {
+          vo_name: "MEMBERVO", 
+          member_uuid: currentMemberUuid,
+          nickname: document.getElementById('edit-nickname').value,
+          email: document.getElementById('edit-email').value,
+          phone_num: document.getElementById('edit-phone-num').value
+        };
+
+        // 유효성 검사
+        if (!updateParams.nickname.trim()) {
+          alert('닉네임을 입력해주세요.');
+          document.getElementById('edit-nickname').focus();
+          return;
+        }
+
+        if (!updateParams.email.trim()) {
+          alert('이메일을 입력해주세요.');
+          document.getElementById('edit-email').focus();
+          return;
+        }
+
+        // 이메일 형식 검사
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(updateParams.email)) {
+          alert('올바른 이메일 형식을 입력해주세요.');
+          document.getElementById('edit-email').focus();
+          return;
+        }
+
+        console.log('회원 정보 수정 파라미터:', updateParams);
+
+        if (confirm('회원 정보를 수정하시겠습니까?')) {
+          fetch('/staff/update_detail', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(updateParams)
+          })
+          .then(response => response.json())
+          .then(memberVO => {
+            if (memberVO) { 
+              alert('회원 정보가 성공적으로 수정되었습니다.');
+              search(); // 목록 새로고침
+              showMemberDetail(memberVO); // 업데이트된 VO로 화면 갱신
+            } else {
+              alert('회원 정보 수정에 실패했습니다: ' + (data.message || '알 수 없는 오류'));
+            }
+          })
+          .catch(error => {
+            console.error('수정 오류:', error);
+            alert('회원 정보 수정 중 오류가 발생했습니다.');
+          });
+        }
+      }
+
+    </script>
+    
+  </div>
+</div>
+
+</html>

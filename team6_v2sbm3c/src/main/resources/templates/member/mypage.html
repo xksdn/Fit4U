@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout}">
+<head>
+  <title>FIT4U - 마이페이지</title>
+</head>
+<body>
+<div layout:fragment="content" class="mypage">
+  <div class="container">
+    <div class="header">
+      <div class="logo">FIT4U</div>
+      <div class="welcome-text">건강한 삶을 위한 당신의 파트너</div>
+      <div class="myprofile-section">
+        <div class="profile-avatar" th:text="${#strings.substring(memberVO.nickname, 0, 1)}">김</div>
+        <div class="profile-info">
+          <h3 th:text="${memberVO.nickname}">김헬스님</h3>
+          <p th:text="${#strings.substring(memberVO.member_rdate, 0, 10)} + ' 부터 저희와 함께 해주셨어요!'">프리미엄 회원 • 가입일: 2024.01.15</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-grid">
+      <div class="menu-card personal-info" onclick="goToPersonalInfo()">
+        <div class="menu-icon">👤</div>
+        <div class="menu-title">개인정보 수정</div>
+        <div class="menu-description">
+          프로필, 연락처, 건강 정보 등 개인정보를 관리하세요
+        </div>
+        <div class="menu-stats">
+          <div class="stat-item">
+            <div class="stat-number">완료</div>
+            <div class="stat-label">프로필 상태</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">92%</div>
+            <div class="stat-label">정보 완성도</div>
+          </div>
+        </div>
+        <div class="quick-actions">
+          <button class="action-btn" th:onclick="|location.href='@{/member/update}'|">정보 수정</button>
+        </div>
+      </div>
+
+      <div class="menu-card diet-management" onclick="goToDietManagement()">
+        <div class="menu-icon">🥗</div>
+        <div class="menu-title">식단 관리</div>
+        <div class="menu-description">
+          맞춤형 식단 계획과 칼로리 관리로 건강한 식습관을 만들어보세요
+        </div>
+        <div class="menu-stats">
+          <div class="stat-item">
+            <div class="stat-number" th:text="${kcalGoal}">1,847</div>
+            <div class="stat-label">최근 목표 칼로리</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number" 
+                 th:text="${foodDate != null} ? ${#dates.format(foodDate, 'yyyy-MM-dd')} : '-'">
+            </div>
+            <div class="stat-label">최근 생성일</div>
+          </div>
+        </div>
+        <div class="quick-actions">
+          <button class="action-btn" th:onclick="|location.href='@{/food/list}'|">식단 기록</button>
+          <button class="action-btn2" th:onclick="|location.href='@{/food/create}'|">식단 생성</button>
+        </div>
+      </div>
+
+      <div class="menu-card health-plan" onclick="goToHealthPlan()">
+        <div class="menu-icon">💪</div>
+        <div class="menu-title">헬스 플랜</div>
+        <div class="menu-description">
+          개인 맞춤형 운동 계획과 진행 상황을 확인하세요
+        </div>
+        <div class="menu-stats">
+          <div class="stat-item">
+            <div class="stat-number" th:text="${routineCount}">4/5</div>
+            <div class="stat-label">루틴 목록</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number" 
+                 th:text="${recentDate != null} ? ${#dates.format(recentDate, 'yyyy-MM-dd')} : '-'">
+            </div>
+            <div class="stat-label">최근 생성일</div>
+          </div>
+        </div>
+        <div class="quick-actions">
+          <button class="action-btn" th:onclick="|location.href='@{/exercise/create}'|">루틴 생성</button>
+          <button class="action-btn2" th:onclick="|location.href='@{/exercise/list}'|">루틴 목록</button>
+        </div>
+      </div>
+
+      <div class="menu-card subscription" onclick="goToSubscription()">
+        <div class="menu-icon">⭐</div>
+        <div class="menu-title">구독 관리</div>
+        <div class="menu-description">
+          구독 플랜 변경, 결제 내역 확인 및 혜택을 관리하세요
+        </div>
+        <div class="menu-stats">
+          <div class="stat-item">
+            <div class="stat-number">프리미엄</div>
+            <div class="stat-label">현재 플랜</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">23일</div>
+            <div class="stat-label">남은 기간</div>
+          </div>
+        </div>
+        <div class="quick-actions">
+          <button class="action-btn">플랜 변경</button>
+          <button class="action-btn2">결제 내역</button>
+        </div>
+      </div>
+
+      <div class="menu-card my-posts" onclick="goToMyPosts()">
+        <div class="menu-icon">📝</div>
+        <div class="menu-title">주간 리포트</div>
+        <div class="menu-description">
+          AI 기반 분석으로 내 건강/운동 목표 달성률과 주요 피드백을 확인하세요!
+        </div>
+        <div class="menu-stats">
+          <div class="stat-item">
+            <div class="stat-number" th:text="${reportScore}">78</div>
+            <div class="stat-label">최근 점수</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number" th:text="${#dates.format(re_Date, 'yyyy-MM-dd')}">2025-07-07</div>
+            <div class="stat-label">최근 리포트</div>
+          </div>
+        </div>
+        <div class="quick-actions">
+          <button class="action-btn" th:onclick="|location.href='@{/report/create}'|">새 리포트</button>
+          <button class="action-btn2" th:onclick="|location.href='@{/report/list}'|">리포트 보기</button>
+        </div>
+      </div>
+
+      <div class="menu-card AI-trainer" onclick="goToAIchat()">
+        <div class="menu-icon">🤖</div>
+        <div class="menu-title">AI 트레이너</div>
+        <div class="menu-description">
+          AI 트레이너와 나눈 건강/운동 상담을 확인하고, 맞춤형 피드백을 받아보세요!
+        </div>
+        <div class="menu-stats">
+          <div class="stat-item">
+            <div class="stat-number">12</div>
+            <div class="stat-label">누적 상담</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">2025-07-07</div>
+            <div class="stat-label">마지막 상담일</div>
+          </div>
+        </div>
+        <div class="quick-actions">
+          <button class="action-btn" th:onclick="|location.href='@{/chat/ai_chat}'|">대화 시작하기</button>
+        </div>
+      </div>
+      
+      <div class="menu-card gym-finder" onclick="goToFindGym()">
+        <div class="menu-icon">🏋️‍♂️</div>
+        <div class="menu-title">근처 헬스장 찾기</div>
+        <div class="menu-description">
+          현재 위치를 기준으로 주변 헬스장을 검색해보세요.
+        </div>
+        <div class="quick-actions">
+          <button class="action-btn2" onclick="goToFindGym()">헬스장 찾기</button>
+        </div>
+      </div>
+
+
+    </div>
+  </div> <!-- container 종료 -->
+
+  <script>
+    function goToPersonalInfo() {
+      window.location.href = '/member/update';
+    }
+
+    function goToDietManagement() {
+      window.location.href = '/food/list';
+    }
+
+    function goToHealthPlan() {
+      window.location.href = '/exercise/list';
+    }
+
+    function goToSubscription() {
+    }
+
+    function goToMyPosts() {
+      window.location.href = '/report/list';
+    }
+
+    function goToAIchat() {
+      window.location.href = '/chat/ai_chat';
+    }
+    
+    function goToFindGym(distance) {
+      const url = 'http://121.78.128.122:3000/findGym';
+      window.location.href = url; 
+    }
+
+    // 카드 클릭 효과
+    document.querySelectorAll(".mypage .menu-card").forEach((card) => {
+      card.addEventListener("click", function (e) {
+        if (!e.target.classList.contains("action-btn")) {
+          this.style.transform = "scale(0.98)";
+          setTimeout(() => {
+            this.style.transform = "";
+          }, 150);
+        }
+      });
+    });
+
+    // 액션 버튼 클릭 이벤트
+    document.querySelectorAll(".mypage .action-btn").forEach((btn) => {
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        this.style.transform = "scale(0.95)";
+        setTimeout(() => {
+          this.style.transform = "";
+        }, 100);
+      });
+    });
+  </script>
+</div> <!-- fragment="content" 종료 -->
+</body>
+</html>

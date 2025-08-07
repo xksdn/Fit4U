@@ -1,0 +1,357 @@
+<html layout:decorate="~{layout}">
+<div layout:fragment="content">
+
+  <div class="navbar-padding-wrapper">
+    <div class="ip-container">
+      <div class="ip-header">
+        <h1>🔗 IP 연결 관리 시스템</h1>
+        <p>IP 연결 상태 정보를 효율적으로 관리하고 검색하세요</p>
+      </div>
+
+      <!-- 검색 영역 -->
+      <div class="ip-search-section">
+        <div class="search-tabs">
+          <button class="search-tab active" onclick="switchTab(event, 'general')">통합 검색</button>
+          <button class="search-tab" onclick="switchTab(event, 'detailed')">상세 검색</button>
+          <button class="search-tab" onclick="switchTab(event, 'date')">날짜 검색</button>
+        </div>
+
+        <div class="search-content">
+          <!-- 통합 검색 -->
+          <div id="general-search" class="search-form tab-search-form">
+            <div class="form-group">
+              <label for="word">통합 검색어</label>
+              <input type="text" id="word" name="select_input" class="form-control" placeholder="IP ID, IP, 상태 등 검색">
+            </div>
+            <div class="search-buttons">
+              <button class="btn btn-primary" onclick="search()">🔍 검색</button>
+              <button class="btn btn-secondary" onclick="reset()">🔄 검색어 초기화</button>
+              <button class="btn btn-secondary" onclick="reset_and_search()">🔄 검색어 초기화 후 검색</button>
+            </div>
+          </div>
+
+          <!-- 상세 검색 -->
+          <div id="detailed-search" class="search-form tab-search-form hidden">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="ip_address">아이피 주소</label>
+                <input type="text" id="ip_address" name="select_input" class="form-control" placeholder="예: 192.168.1.1">
+              </div>
+              <div class="form-group">
+                <label for="ip_is_connected">연결 상태</label>
+                <select id="ip_is_connected" name="select_input" class="form-control">
+                  <option value="">전체</option>
+                  <option value="Y">연결됨</option>
+                  <option value="N">연결 안됨</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="ip_connect_fail">연결 실패 사유</label>
+                <input type="text" id="ip_connect_fail" name="select_input" class="form-control" placeholder="예: 타임아웃, 연결 거부">
+              </div>
+            </div>
+            <div class="search-buttons">
+              <button class="btn btn-primary" onclick="search()">🔍 상세 검색</button>
+              <button class="btn btn-secondary" onclick="reset()">🔄 검색어 초기화</button>
+              <button class="btn btn-secondary" onclick="reset_and_search()">🔄 검색어 초기화 후 검색</button>
+            </div>
+          </div>
+
+          <!-- 날짜 검색 -->
+          <div id="date-search" class="search-form tab-search-form hidden">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="rdate_start">연결일 시작</label>
+                <input type="date" id="rdate_start" name="select_input" class="form-control">
+              </div>
+              <div class="form-group">
+                <label for="rdate_end">연결일 종료</label>
+                <input type="date" id="rdate_end" name="select_input" class="form-control">
+              </div>
+            </div>
+            <div class="search-buttons">
+              <button class="btn btn-primary" onclick="search()">📅 날짜 검색</button>
+              <button class="btn btn-secondary" onclick="reset()">🔄 검색어 초기화</button>
+              <button class="btn btn-secondary" onclick="reset_and_search()">🔄 검색어 초기화 후 검색</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 결과 영역 -->
+      <div class="ip-results-section">
+        <div class="results-header">
+          <div class="results-info">
+            <span class="status-indicator"></span>
+            총 <strong id="total-count" th:text="${search_count}">0</strong>개의 IP 연결 정보
+          </div>
+          <div class="page-size-selector">
+            <label for="page-size">페이지당 표시:</label>
+            <select id="page-size" class="form-control" onchange="changePageSize()">
+              <option value=10 selected>10개</option>
+              <option value=20>20개</option>
+              <option value=30>30개</option>
+              <option value=50>50개</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table class="table_basic">
+            <thead>
+              <tr>
+                <th class="th_left">순서</th>
+                <th class="th_left">아이피 주소</th>
+                <th class="th_left">연결일</th>
+                <th class="th_left">연결 상태</th>
+                <th class="th_left">연결 실패 사유</th>
+              </tr>
+            </thead>
+            <tbody id="results-tbody">
+              
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination" th:utext="${paging}"></div>
+      </div>
+    </div>
+
+    <!-- IP 연결 상세 정보 Fragment -->
+    <div id="ip-connect-detail-fragment" class="hidden">
+      <div class="ip-container">
+        <div class="ip-header">
+          <h1>🔍 IP 연결 상세 정보</h1>
+          <div class="search-buttons">
+            <button class="btn btn-secondary" onclick="closeDetail()">✕ 닫기</button>
+          </div>
+        </div>
+
+        <div class="ip-search-section">
+          <div class="search-content">
+            <!-- 기본 정보 섹션 -->
+            <div class="search-form detail-search-form">
+              <h3 style="margin-bottom: 15px; color: #333;">📍 연결 정보</h3>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>IP 주소</label>
+                  <div class="form-control" style="background: #f8f9fa; font-family: monospace; font-weight: bold; color: #667eea;" id="detail-ip-address">-</div>
+                </div>
+                <div class="form-group">
+                  <label>연결 상태</label>
+                  <div class="form-control" style="background: #f8f9fa;" id="detail-ip-connected">-</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 연결 실패 정보 섹션 -->
+            <div class="search-form detail-search-form" style="margin-top: 30px;">
+              <h3 style="margin-bottom: 15px; color: #333;">⚠️ 연결 실패 정보</h3>
+              <div class="form-row">
+                <div class="form-group" style="grid-column: 1 / -1;">
+                  <label>실패 사유</label>
+                  <div class="form-control" style="background: #f8f9fa; min-height: 60px; padding: 15px;" id="detail-connect-fail">-</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 관리 정보 섹션 -->
+            <div class="search-form detail-search-form" style="margin-top: 30px;">
+              <h3 style="margin-bottom: 15px; color: #333;">📅 관리 정보</h3>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>연결일</label>
+                  <div class="form-control" style="background: #f8f9fa; font-family: monospace;" id="detail-rdate">-</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 액션 버튼 -->
+            <div class="search-buttons" style="margin-top: 30px;">
+              <button class="btn btn-secondary" onclick="closeDetail()">← 목록으로</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let now_page = 1;
+      
+      // Thymeleaf에서 전달받는 변수들 (필요한 경우 추가)
+      let context_path = /*[[@{/}]]*/ '';
+      let current_user = /*[[${session.user_id}]]*/ '';
+
+      window.onload = () => {
+        search();
+      }
+
+      function switchTab(event, tabName) {
+        // 이벤트 버블링 방지
+        if (event) {
+          event.stopPropagation();
+        }
+        
+        // 탭 전환 시 탭 검색 폼만 숨기고, 상세 정보 폼은 유지
+        document.querySelectorAll('.tab-search-form').forEach(form => {
+          form.classList.add('hidden');
+        });
+        
+        // 탭 버튼 스타일 변경
+        document.querySelectorAll('.search-tab').forEach(tab => {
+          tab.classList.remove('active');
+        });
+        event.target.classList.add('active');
+
+        const targetForm = document.getElementById(tabName + '-search');
+        targetForm.classList.remove('hidden');
+        targetForm.classList.add('fade-in');
+      }
+
+      function search() {
+        console.log('검색 실행');
+        
+        let record_per_page = document.getElementById("page-size").value;
+        const params = {};
+        
+        // 현재 활성화된 탭에 따라 파라미터 수집
+        const activeTab = document.querySelector('.search-tab.active').textContent;
+
+        if (activeTab === '통합 검색') {
+          params.word = document.getElementById('word').value;
+        } else if (activeTab === '상세 검색') {
+          params.ip_address = document.getElementById('ip_address').value;
+          params.ip_is_connected = document.getElementById('ip_is_connected').value;
+          params.ip_connect_fail = document.getElementById('ip_connect_fail').value;
+        } else if (activeTab === '날짜 검색') {
+          params.rdate_start = document.getElementById('rdate_start').value;
+          params.rdate_end = document.getElementById('rdate_end').value;
+        }
+
+        params.list_type = 1;
+        params.record_per_page = parseInt(record_per_page);
+        params.now_page = now_page;
+
+        console.log('검색 파라미터:', params);
+
+        fetch('/ip/list_ajax', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(params)
+        })
+        .then(response => response.json())
+        .then(data => {
+          updateList(data["list"]);
+          updateTotalCount(data["search_count"]);
+          updatePagination(data["paging"]);
+        })
+        .catch(error => console.error('검색 오류:', error));
+      }
+
+      function reset() {
+        // 모든 입력 필드 초기화
+        document.querySelectorAll('[name="select_input"]').forEach(input => {
+          input.value = '';
+        });
+        
+        console.log('검색 조건 초기화');
+      }
+
+      function reset_and_search() {
+        // 모든 입력 필드 초기화
+        document.querySelectorAll('[name="select_input"]').forEach(input => {
+          input.value = '';
+        });
+        now_page = 1;
+        search();
+      }
+
+      function changePageSize() {
+        now_page = 1;
+        search();
+      }
+
+      function updateList(list) {
+        const tbody = document.getElementById('results-tbody');
+        tbody.innerHTML = ''; // 초기화
+        
+        list.forEach((ipConnectVO, index) => {
+          const row = document.createElement('tr');
+          
+          row.innerHTML = `
+            <td class="td_left">${index + 1}</td>
+            <td class="td_left">${ipConnectVO.ip_address || '-'}</td>
+            <td class="td_left">${ipConnectVO.ip_connect_rdate || '-'}</td>
+            <td class="td_left">
+              ${ipConnectVO.ip_is_connected === 'Y' ? 
+                '<span class="status-badge status-success">연결됨</span>' : 
+                '<span class="status-badge status-danger">연결 안됨</span>'}
+            </td>
+            <td class="td_left">${ipConnectVO.ip_connect_fail || '-'}</td>
+          `;
+          
+          row.style.cursor = 'pointer';
+          row.onclick = function() {
+            // IP 연결 상세 정보 표시
+            showIPConnectDetail(ipConnectVO);
+          };
+          
+          tbody.appendChild(row);
+        });
+      }
+
+      function updateTotalCount(count) {
+        document.getElementById('total-count').textContent = count;
+      }
+
+      function updatePagination(html) {
+        document.querySelector('.pagination').innerHTML = html;
+      }
+
+      function changeNowPage(now_page_num) {
+        now_page = now_page_num;
+        search();
+      }
+
+      // IP 연결 상세 정보를 표시하는 함수
+      function showIPConnectDetail(ipConnectVO) {
+        // 기본 정보
+        document.getElementById('detail-ip-address').textContent = ipConnectVO.ip_address || '-';
+        
+        // 연결 상태
+        const connectElement = document.getElementById('detail-ip-connected');
+        if (ipConnectVO.ip_is_connected === 'Y') {
+          connectElement.innerHTML = '<span class="status-badge status-success">연결됨</span>';
+        } else if (ipConnectVO.ip_is_connected === 'N') {
+          connectElement.innerHTML = '<span class="status-badge status-danger">연결 안됨</span>';
+        } else {
+          connectElement.textContent = '-';
+        }
+        
+        // 연결 실패 정보
+        document.getElementById('detail-connect-fail').textContent = ipConnectVO.ip_connect_fail || '-';
+        
+        // 관리 정보
+        document.getElementById('detail-rdate').textContent = ipConnectVO.ip_connect_rdate || '-';
+        
+        // Fragment 표시
+        document.getElementById('ip-connect-detail-fragment').classList.remove('hidden');
+        
+        // 스크롤을 Fragment로 이동
+        document.getElementById('ip-connect-detail-fragment').scrollIntoView({ 
+          behavior: 'smooth' 
+        });
+      }
+
+      function closeDetail() {
+        document.getElementById('ip-connect-detail-fragment').classList.add('hidden');
+      }
+
+    </script>
+    
+  </div>
+</div>
+
+</html>

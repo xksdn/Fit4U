@@ -1,0 +1,728 @@
+<?xml version="1.0" encoding="UTF-8"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ 
+<mapper namespace="dev.mvc.ip.IpDAOInter">
+
+ <!-- JOIN_IP 레코드 INSERT -->
+  <insert id="create" parameterType="dev.mvc.ip.IpVO">
+  
+  <selectKey keyProperty="ip_id" resultType="int" order="BEFORE">
+    SELECT join_ip_seq.NEXTVAL FROM dual
+  </selectKey>
+  
+  INSERT INTO JOIN_IP (
+    ip_id, ip_address, ip_country_name, ip_country_code,
+    ip_region_name, ip_region_code, ip_city_name, ip_isp,
+    ip_rdate, ip_mdate
+  ) VALUES (
+    #{ip_id}, #{ip_address}, #{ip_country_name}, #{ip_country_code},
+    #{ip_region_name}, #{ip_region_code}, #{ip_city_name}, #{ip_isp},
+    SYSDATE, SYSDATE
+  )
+  </insert>
+  
+  <!-- JOIN_IP 테이블에서 아이피 들어온 아이피 조회(기존에 들어왔었는지 확인) 1번 실행 -->
+  <select id="check_ip_exists" resultType="int" parameterType = "String">
+    SELECT count(*)
+    FROM JOIN_IP
+    WHERE ip_address = #{ip_address}
+  </select>
+  
+  <!-- JOIN_IP 테이블에서 ip_id를 통해 레코드를 읽어옴-->
+  <select id="read_record_from_JOIN_IP" resultType="dev.mvc.ip.IpVO" parameterType = "int">
+    SELECT ip_id, ip_address, ip_country_name, ip_country_code,
+                             ip_region_name, ip_region_code, ip_city_name, ip_isp,
+                             ip_rdate, ip_mdate
+    FROM JOIN_IP
+    WHERE ip_id = #{ip_id}
+  </select>
+  
+  <!-- MEMBER_CONNECT 테이블에서 ip_id를 통해 레코드를 읽어옴-->
+  <select id="read_record_from_MEMBER_CONNECT" resultType="dev.mvc.ip.MemberConnectVO" parameterType = "int">
+    SELECT member_connect_id, member_uuid, ip_id, connection_date, certification, member_connect_status
+    FROM member_connect
+    WHERE member_connect_id = #{member_connect_id} 
+  </select>
+  
+  <!-- JOIN_IP 아이피가 block 처리 되어 있는 확인 2번 실행 ip_is_block ==> (Y/N)-->
+  <select id="ip_is_block" resultType="String" parameterType = "int">
+    SELECT ip_is_block
+    FROM JOIN_IP
+    WHERE ip_id = #{ip_id}
+  </select>
+  
+   <select id="ip_address_to_ip_id" resultType="int" parameterType= "String">
+    SELECT ip_id
+    FROM JOIN_IP
+    WHERE ip_address = #{ip_address}
+  </select>
+  
+  <update id="update_ip_enable_to_blocked" parameterType= "int">
+    UPDATE JOIN_IP 
+    SET ip_is_block = 'Y' , ip_mdate = SYSDATE
+    WHERE ip_id = #{ip_id}
+  </update>
+  
+  <update id="join_ip_record_update" parameterType="dev.mvc.ip.IpVO">
+    UPDATE JOIN_IP 
+    SET 
+        ip_address = #{ip_address},
+        ip_country_name = #{ip_country_name},
+        ip_country_code = #{ip_country_code},
+        ip_region_name = #{ip_region_name},
+        ip_region_code = #{ip_region_code},
+        ip_city_name = #{ip_city_name},
+        ip_isp = #{ip_isp},
+        ip_is_block = #{ip_is_block},
+        ip_is_mobile = #{ip_is_mobile},
+        ip_mdate = SYSDATE
+    WHERE ip_id = #{ip_id}
+</update>
+
+<update id="member_connect_record_update" parameterType="dev.mvc.ip.MemberConnectVO">
+    UPDATE MEMBER_CONNECT
+    SET
+        certification = #{certification},
+        member_connect_status = #{member_connect_status}
+    WHERE
+        member_connect_id = #{member_connect_id}
+</update>
+  
+  <update id="update_ip_blocked_to_enable" parameterType= "int">
+    UPDATE JOIN_IP 
+    SET ip_is_block = 'N' , ip_mdate = SYSDATE
+    WHERE ip_id = #{ip_id}
+  </update>
+  
+  <!-- JOIN_IP 아이피가 block 처리 되어 있는 확인 2번 실행 ip_is_block ==> (Y/N)-->
+  <insert id="ip_connect_log_create" parameterType="dev.mvc.ip.IpConnectVO">
+     INSERT INTO ip_connect_log (ip_connect_id,              ip_id,            ip_connect_rdate, ip_is_connected , ip_connect_fail) 
+                      VALUES (ip_connect_log_seq.NEXTVAL,  #{ip_id},           SYSDATE,           #{ip_is_connected} , #{ip_connect_fail})
+  </insert>
+  
+  
+  <select id="count_ip_connect_in_limit_time" parameterType="HashMap">
+    SELECT COUNT(*)
+    FROM ip_connect_log
+    WHERE ip_id = #{ip_id}
+      AND ip_connect_rdate >= SYSDATE - (#{limit_time}/1440)
+   </select>
+   
+   
+   
+   <!-- 유저 접속 테이블에 기록이 있는지(인증 되었는지) 확인  -->
+   <select id="check_member_connect_exists" resultType="int" parameterType= "HashMap">
+    SELECT count(*)
+    FROM member_connect
+    WHERE member_uuid = #{member_uuid} AND  ip_id = #{ip_id}
+  </select>
+   
+   <!-- 이메일 인증 통과 시 해당 아이피와 아이디를 유저 접속 테이블에 삽입  -->
+   <insert id="create_member_connect" parameterType="dev.mvc.ip.MemberConnectVO">
+    INSERT INTO member_connect (member_connect_id, member_uuid, ip_id, connection_date, certification, member_connect_status) 
+                               VALUES  (member_connect_seq.NEXTVAL, #{member_uuid}, #{ip_id}, SYSDATE, #{certification}, #{member_connect_status})    
+   </insert>
+   
+   <!-- 로그인 아이디로 uuid를 가져옴  -->
+  <select id="member_id_to_member_uuid" resultType="int" parameterType="String">
+    SELECT member_uuid
+    FROM member
+    WHERE member_id = #{member_id}
+  </select>
+  
+  <!-- JOIN_IP(IP테이블) 리스트 조회 -->
+  <select id = "list_all_JOIN_IP" resultType = "dev.mvc.ip.IpVO">
+    SELECT   ip_id, ip_address, ip_country_name, ip_country_code,
+               ip_region_name, ip_region_code, ip_city_name, ip_isp,
+               ip_rdate, ip_mdate
+               
+    FROM JOIN_IP
+    ORDER BY DESC 
+  </select>
+  
+   
+  <!-- 검색으로 ip 테이블  조회 -->
+<select id="ip_search_paging" resultType="dev.mvc.ip.IpVO" parameterType="Map">
+  SELECT ip_id, ip_address, ip_country_name, ip_country_code,
+         ip_region_name, ip_region_code, ip_city_name, ip_isp,
+         ip_rdate, ip_mdate, ip_is_block, ip_is_mobile, r
+  FROM (
+    SELECT ip_id, ip_address, ip_country_name, ip_country_code,
+           ip_region_name, ip_region_code, ip_city_name, ip_isp,
+           ip_rdate, ip_mdate, ip_is_block, ip_is_mobile, ROWNUM AS r
+    FROM (
+      SELECT ip_id, ip_address, ip_country_name, ip_country_code,
+             ip_region_name, ip_region_code, ip_city_name, ip_isp,
+             ip_rdate, ip_mdate, ip_is_block, ip_is_mobile
+      FROM JOIN_IP
+      <where>
+        <!-- 전체 검색어: 모든 컬럼에 대해 OR 조건 -->
+        <if test="word != null and word != ''">
+          (
+            UPPER(ip_address) LIKE '%' || UPPER(#{word}) || '%' OR
+            UPPER(ip_country_name) LIKE '%' || UPPER(#{word}) || '%' OR
+            UPPER(ip_country_code) LIKE '%' || UPPER(#{word}) || '%' OR
+            UPPER(ip_region_name) LIKE '%' || UPPER(#{word}) || '%' OR
+            UPPER(ip_region_code) LIKE '%' || UPPER(#{word}) || '%' OR
+            UPPER(ip_city_name) LIKE '%' || UPPER(#{word}) || '%' OR
+            UPPER(ip_isp) LIKE '%' || UPPER(#{word}) || '%'
+          )
+        </if>
+
+        <!-- 개별 조건 검색 -->
+        <if test="ip_address != null and ip_address != ''">
+          AND UPPER(ip_address) LIKE '%' || UPPER(#{ip_address}) || '%'
+        </if>
+        <if test="ip_country_name != null and ip_country_name != ''">
+          AND UPPER(ip_country_name) LIKE '%' || UPPER(#{ip_country_name}) || '%'
+        </if>
+        <if test="ip_country_code != null and ip_country_code != ''">
+          AND UPPER(ip_country_code) LIKE '%' || UPPER(#{ip_country_code}) || '%'
+        </if>
+        <if test="ip_region_name != null and ip_region_name != ''">
+          AND UPPER(ip_region_name) LIKE '%' || UPPER(#{ip_region_name}) || '%'
+        </if>
+        <if test="ip_region_code != null and ip_region_code != ''">
+          AND UPPER(ip_region_code) LIKE '%' || UPPER(#{ip_region_code}) || '%'
+        </if>
+        <if test="ip_city_name != null and ip_city_name != ''">
+          AND UPPER(ip_city_name) LIKE '%' || UPPER(#{ip_city_name}) || '%'
+        </if>
+        <if test="ip_isp != null and ip_isp != ''">
+          AND UPPER(ip_isp) LIKE '%' || UPPER(#{ip_isp}) || '%'
+        </if>
+
+        <!-- 날짜 범위 조건 -->
+        <if test="rdate_start != null and rdate_start != ''">
+          AND ip_rdate &gt;= TO_DATE(#{rdate_start}, 'YYYY-MM-DD')
+        </if>
+        <if test="rdate_end != null and rdate_end != ''">
+          AND ip_rdate &lt;= TO_DATE(#{rdate_end}, 'YYYY-MM-DD')
+        </if>
+        <if test="mdate_start != null and mdate_start != ''">
+          AND ip_mdate &gt;= TO_DATE(#{mdate_start}, 'YYYY-MM-DD')
+        </if>
+        <if test="mdate_end != null and mdate_end != ''">
+          AND ip_mdate &lt;= TO_DATE(#{mdate_end}, 'YYYY-MM-DD')
+        </if>
+
+        <!-- 차단 여부 조건 -->
+        <if test="ip_is_block != null and ip_is_block != ''">
+          AND ip_is_block = #{ip_is_block}
+        </if>
+        <!-- 모바일 여부 조건 -->
+        <if test="ip_is_mobile != null and ip_is_mobile != ''">
+          AND ip_is_mobile = #{ip_is_mobile}
+        </if>
+      </where>
+
+      <!-- 동적 정렬 조건 -->
+      <choose>
+        <when test="orderColumns != null and orderColumns.size() > 0">
+          ORDER BY
+          <foreach collection="orderColumns" item="col" separator=",">
+            ${col}
+          </foreach>
+        </when>
+        <otherwise>
+          ORDER BY ip_id ASC
+        </otherwise>
+      </choose>
+    )
+  )
+  WHERE r &gt;= #{start_num} AND r &lt;= #{end_num}
+</select>
+
+<select id="count_JOIN_IP_RECORD" resultType = "int" parameterType = "Map">
+  SELECT COUNT(*)
+  FROM JOIN_IP
+        <where>
+          <if test="word != null and word != ''">
+          (
+            UPPER(ip_address) LIKE '%' || UPPER(#{word}) || '%' OR
+            UPPER(ip_country_name) LIKE '%' || UPPER(#{word}) || '%' OR
+            UPPER(ip_country_code) LIKE '%' || UPPER(#{word}) || '%' OR
+            UPPER(ip_region_name) LIKE '%' || UPPER(#{word}) || '%' OR
+            UPPER(ip_region_code) LIKE '%' || UPPER(#{word}) || '%' OR
+            UPPER(ip_city_name) LIKE '%' || UPPER(#{word}) || '%' OR
+            UPPER(ip_isp) LIKE '%' || UPPER(#{word}) || '%'
+          )
+        </if>
+
+        <!-- 개별 조건 검색 -->
+        <if test="ip_address != null and ip_address != ''">
+          AND UPPER(ip_address) LIKE '%' || UPPER(#{ip_address}) || '%'
+        </if>
+        <if test="ip_country_name != null and ip_country_name != ''">
+          AND UPPER(ip_country_name) LIKE '%' || UPPER(#{ip_country_name}) || '%'
+        </if>
+        <if test="ip_country_code != null and ip_country_code != ''">
+          AND UPPER(ip_country_code) LIKE '%' || UPPER(#{ip_country_code}) || '%'
+        </if>
+        <if test="ip_region_name != null and ip_region_name != ''">
+          AND UPPER(ip_region_name) LIKE '%' || UPPER(#{ip_region_name}) || '%'
+        </if>
+        <if test="ip_region_code != null and ip_region_code != ''">
+          AND UPPER(ip_region_code) LIKE '%' || UPPER(#{ip_region_code}) || '%'
+        </if>
+        <if test="ip_city_name != null and ip_city_name != ''">
+          AND UPPER(ip_city_name) LIKE '%' || UPPER(#{ip_city_name}) || '%'
+        </if>
+        <if test="ip_isp != null and ip_isp != ''">
+          AND UPPER(ip_isp) LIKE '%' || UPPER(#{ip_isp}) || '%'
+        </if>
+
+        <!-- 날짜 범위 조건 -->
+        <if test="rdate_start != null and rdate_start != ''">
+          AND ip_rdate &gt;= TO_DATE(#{rdate_start}, 'YYYY-MM-DD')
+        </if>
+        <if test="rdate_end != null and rdate_end != ''">
+          AND ip_rdate &lt;= TO_DATE(#{rdate_end}, 'YYYY-MM-DD')
+        </if>
+        <if test="mdate_start != null and mdate_start != ''">
+          AND ip_mdate &gt;= TO_DATE(#{mdate_start}, 'YYYY-MM-DD')
+        </if>
+        <if test="mdate_end != null and mdate_end != ''">
+          AND ip_mdate &lt;= TO_DATE(#{mdate_end}, 'YYYY-MM-DD')
+        </if>
+        
+        <!-- 차단 여부 조건 -->
+        <if test="ip_is_block != null and ip_is_block != ''">
+          AND ip_is_block = #{ip_is_block}
+        </if>
+        <!-- 모바일 여부 조건 -->
+        <if test="ip_is_mobile != null and ip_is_mobile != ''">
+          AND ip_is_mobile = #{ip_is_mobile}
+        </if>
+        
+      </where>
+</select>
+
+<!-- ip_connect + ip 조인 후 검색 페이징 -->
+<select id="ip_connect_search_paging" resultType="dev.mvc.ip.IpConnectVO" parameterType="Map">
+  SELECT ip_id, ip_address, ip_connect_rdate, ip_is_connected, ip_connect_fail, r
+  FROM (
+    SELECT ip_id, ip_address, ip_connect_rdate, ip_is_connected, ip_connect_fail, ROWNUM AS r
+    FROM (
+      SELECT ip_c.ip_id, ip.ip_address, ip_connect_rdate, ip_is_connected, ip_connect_fail
+      FROM IP_CONNECT_LOG ip_c
+      INNER JOIN JOIN_IP ip ON ip_c.ip_id = ip.ip_id
+
+      <where>
+        <!-- 전체 검색어: ip_id, ip_address, ip_connect_rdate, ip_is_connected, ip_connect_fail만 검색 -->
+        <if test="word != null and word != ''">
+          (
+            TO_CHAR(ip_c.ip_id) LIKE '%' || #{word} || '%' OR
+            UPPER(ip.ip_address) LIKE '%' || UPPER(#{word}) || '%' OR
+            TO_CHAR(ip_connect_rdate, 'YYYY-MM-DD') LIKE '%' || #{word} || '%' OR
+            UPPER(ip_is_connected) LIKE '%' || UPPER(#{word}) || '%' OR
+            UPPER(ip_connect_fail) LIKE '%' || UPPER(#{word}) || '%'
+          )
+        </if>
+
+        <!-- 개별 조건 검색 -->
+        <if test="ip_id != null">
+          AND ip_c.ip_id = #{ip_id}
+        </if>
+        <if test="ip_address != null and ip_address != ''">
+          AND UPPER(ip.ip_address) LIKE '%' || UPPER(#{ip_address}) || '%'
+        </if>
+        <if test="ip_is_connected != null and ip_is_connected != ''">
+          AND ip_is_connected = #{ip_is_connected}
+        </if>
+        <if test="ip_connect_fail != null and ip_connect_fail != ''">
+          AND UPPER(ip_connect_fail) LIKE '%' || UPPER(#{ip_connect_fail}) || '%'
+        </if>
+
+        <!-- 날짜 범위 조건 -->
+        <if test="rdate_start != null and rdate_start != ''">
+          AND ip_connect_rdate &gt;= TO_DATE(#{rdate_start}, 'YYYY-MM-DD')
+        </if>
+        <if test="rdate_end != null and rdate_end != ''">
+          AND ip_connect_rdate &lt;= TO_DATE(#{rdate_end}, 'YYYY-MM-DD')
+        </if>
+      </where>
+
+      <!-- 동적 정렬 -->
+      <choose>
+        <when test="orderColumns != null and orderColumns.size() > 0">
+          ORDER BY
+          <foreach collection="orderColumns" item="col" separator=",">
+            ${col}
+          </foreach>
+        </when>
+        <otherwise>
+          ORDER BY ip_connect_rdate DESC
+        </otherwise>
+      </choose>
+    )
+  )
+  WHERE r &gt;= #{start_num} AND r &lt;= #{end_num}
+</select>
+
+<select id="count_ip_connect_record" resultType="int" parameterType="Map">
+  SELECT COUNT(*)
+  FROM IP_CONNECT_LOG ip_c
+  INNER JOIN JOIN_IP ip ON ip_c.ip_id = ip.ip_id
+  <where>
+    <!-- 전체 검색어: ip_id, ip_address, ip_connect_rdate, ip_is_connected, ip_connect_fail만 검색 -->
+    <if test="word != null and word != ''">
+      (
+        TO_CHAR(ip_c.ip_id) LIKE '%' || #{word} || '%' OR
+        UPPER(ip.ip_address) LIKE '%' || UPPER(#{word}) || '%' OR
+        TO_CHAR(ip_connect_rdate, 'YYYY-MM-DD') LIKE '%' || #{word} || '%' OR
+        UPPER(ip_is_connected) LIKE '%' || UPPER(#{word}) || '%' OR
+        UPPER(ip_connect_fail) LIKE '%' || UPPER(#{word}) || '%'
+      )
+    </if>
+
+    <!-- 개별 조건 검색 -->
+    <if test="ip_id != null">
+      AND ip_c.ip_id = #{ip_id}
+    </if>
+    <if test="ip_address != null and ip_address != ''">
+      AND UPPER(ip.ip_address) LIKE '%' || UPPER(#{ip_address}) || '%'
+    </if>
+    <if test="ip_is_connected != null and ip_is_connected != ''">
+      AND ip_is_connected = #{ip_is_connected}
+    </if>
+    <if test="ip_connect_fail != null and ip_connect_fail != ''">
+      AND UPPER(ip_connect_fail) LIKE '%' || UPPER(#{ip_connect_fail}) || '%'
+    </if>
+
+    <!-- 날짜 범위 조건 -->
+    <if test="rdate_start != null and rdate_start != ''">
+      AND ip_connect_rdate <![CDATA[>=]]> TO_DATE(#{rdate_start}, 'YYYY-MM-DD')
+    </if>
+    <if test="rdate_end != null and rdate_end != ''">
+      AND ip_connect_rdate <![CDATA[<=]]> TO_DATE(#{rdate_end}, 'YYYY-MM-DD')
+    </if>
+  </where>
+</select>
+
+
+<!-- 회원 로그인 & 아이피 확인 테이블 조회 -->
+
+<select id="member_connect_search_paging"
+        resultType="dev.mvc.ip.MemberConnectVO"
+        parameterType="Map">
+  SELECT member_connect_id,
+         member_uuid,
+         ip_id,
+         connection_date,
+         certification,
+         member_connect_status,
+         member_id,
+         ip_address,
+         r
+  FROM (
+    SELECT member_connect_id,
+           member_uuid,
+           ip_id,
+           connection_date,
+           certification,
+           member_connect_status,
+           member_id,
+           ip_address,
+           ROWNUM AS r
+    FROM (
+      SELECT mc.member_connect_id,
+             mc.member_uuid,
+             mc.ip_id,
+             mc.connection_date,
+             mc.certification,
+             mc.member_connect_status,
+             m.member_id,
+             ji.ip_address
+      FROM member_connect mc
+      INNER JOIN member m ON mc.member_uuid = m.member_uuid
+      INNER JOIN join_ip ji ON mc.ip_id = ji.ip_id
+      
+      <where>
+        <!-- 전체 검색어 검색 -->
+        <if test="word != null and word != ''">
+          (
+            TO_CHAR(mc.member_connect_id) LIKE '%' || #{word} || '%' OR
+            TO_CHAR(mc.member_uuid) LIKE '%' || #{word} || '%' OR
+            TO_CHAR(mc.ip_id) LIKE '%' || #{word} || '%' OR
+            TO_CHAR(mc.connection_date, 'YYYY-MM-DD') LIKE '%' || #{word} || '%' OR
+            UPPER(mc.certification) LIKE '%' || UPPER(#{word}) || '%' OR
+            UPPER(mc.member_connect_status) LIKE '%' || UPPER(#{word}) || '%' OR
+            UPPER(m.member_id) LIKE '%' || UPPER(#{word}) || '%' OR
+            UPPER(ji.ip_address) LIKE '%' || UPPER(#{word}) || '%'
+          )
+        </if>
+        
+        <!-- 개별 조건 검색 -->
+        <if test="member_uuid != null">
+          AND mc.member_uuid = #{member_uuid}
+        </if>
+        <if test="ip_id != null">
+          AND mc.ip_id = #{ip_id}
+        </if>
+        <if test="member_id != null and member_id != ''">
+          AND UPPER(m.member_id) LIKE '%' || UPPER(#{member_id}) || '%'
+        </if>
+        <if test="ip_address != null and ip_address != ''">
+          AND UPPER(ji.ip_address) LIKE '%' || UPPER(#{ip_address}) || '%'
+        </if>
+        <if test="certification != null and certification != ''">
+          AND UPPER(mc.certification) = UPPER(#{certification})
+        </if>
+        <if test="member_connect_status != null and member_connect_status != ''">
+          AND UPPER(mc.member_connect_status) = UPPER(#{member_connect_status})
+        </if>
+
+        <!-- 날짜 범위 검색 -->
+        <if test="rdate_start != null and rdate_start != ''">
+          AND mc.connection_date <![CDATA[>=]]> TO_DATE(#{rdate_start}, 'YYYY-MM-DD')
+        </if>
+        <if test="rdate_end != null and rdate_end != ''">
+          AND mc.connection_date <![CDATA[<=]]> TO_DATE(#{rdate_end}, 'YYYY-MM-DD')
+        </if>
+      </where>
+
+      <!-- 동적 정렬 -->
+      <choose>
+        <when test="orderColumns != null and orderColumns.size() > 0">
+          ORDER BY
+          <foreach collection="orderColumns" item="col" separator=",">
+            ${col}
+          </foreach>
+        </when>
+        <otherwise>
+          ORDER BY mc.connection_date DESC
+        </otherwise>
+      </choose>
+    )
+  )
+  WHERE r <![CDATA[>=]]> #{start_num} AND r <![CDATA[<=]]> #{end_num}
+</select>
+
+<select id="count_member_connect_record"
+        resultType="int"
+        parameterType="Map">
+  SELECT COUNT(*)
+  FROM member_connect mc
+  INNER JOIN member m ON mc.member_uuid = m.member_uuid
+  INNER JOIN join_ip ji ON mc.ip_id = ji.ip_id
+  <where>
+    <!-- 전체 검색어 검색 -->
+    <if test="word != null and word != ''">
+      (
+        TO_CHAR(mc.member_connect_id) LIKE '%' || #{word} || '%' OR
+        TO_CHAR(mc.member_uuid) LIKE '%' || #{word} || '%' OR
+        TO_CHAR(mc.ip_id) LIKE '%' || #{word} || '%' OR
+        TO_CHAR(mc.connection_date, 'YYYY-MM-DD') LIKE '%' || #{word} || '%' OR
+        UPPER(mc.certification) LIKE '%' || UPPER(#{word}) || '%' OR
+        UPPER(mc.member_connect_status) LIKE '%' || UPPER(#{word}) || '%' OR
+        UPPER(m.member_id) LIKE '%' || UPPER(#{word}) || '%' OR
+        UPPER(ji.ip_address) LIKE '%' || UPPER(#{word}) || '%'
+      )
+    </if>
+
+    <!-- 개별 조건 검색 -->
+    <if test="member_uuid != null">
+      AND mc.member_uuid = #{member_uuid}
+    </if>
+    <if test="ip_id != null">
+      AND mc.ip_id = #{ip_id}
+    </if>
+    <if test="member_id != null and member_id != ''">
+      AND UPPER(m.member_id) LIKE '%' || UPPER(#{member_id}) || '%'
+    </if>
+    <if test="ip_address != null and ip_address != ''">
+      AND UPPER(ji.ip_address) LIKE '%' || UPPER(#{ip_address}) || '%'
+    </if>
+    <if test="certification != null and certification != ''">
+      AND UPPER(mc.certification) = UPPER(#{certification})
+    </if>
+    <if test="member_connect_status != null and member_connect_status != ''">
+      AND UPPER(mc.member_connect_status) = UPPER(#{member_connect_status})
+    </if>
+
+    <!-- 날짜 범위 검색 -->
+    <if test="rdate_start != null and rdate_start != ''">
+      AND mc.connection_date <![CDATA[>=]]> TO_DATE(#{rdate_start}, 'YYYY-MM-DD')
+    </if>
+    <if test="rdate_end != null and rdate_end != ''">
+      AND mc.connection_date <![CDATA[<=]]> TO_DATE(#{rdate_end}, 'YYYY-MM-DD')
+    </if>
+  </where>
+</select>
+
+  <select id="login_log_search_paging"
+        resultType="dev.mvc.log.LoginLogVO"
+        parameterType="Map">
+  SELECT login_log_id,
+         member_connect_id,
+         login_log_date,
+         logout_log_date,
+         member_id,
+         ip_address,
+         r
+  FROM (
+    SELECT login_log_id,
+           member_connect_id,
+           TO_CHAR(login_log_date, 'YYYY-MM-DD HH24:MI:SS') AS login_log_date,
+           TO_CHAR(logout_log_date, 'YYYY-MM-DD HH24:MI:SS') AS logout_log_date,
+           member_id,
+           ip_address,
+           ROWNUM AS r
+    FROM (
+      SELECT ll.login_log_id,
+             ll.member_connect_id,
+             ll.login_log_date,
+             ll.logout_log_date,
+             m.member_id,
+             ji.ip_address
+      FROM member_login_log ll
+      INNER JOIN member_connect mc ON ll.member_connect_id = mc.member_connect_id
+      INNER JOIN member m ON mc.member_uuid = m.member_uuid
+      INNER JOIN join_ip ji ON mc.ip_id = ji.ip_id
+      
+      <where>
+        <!-- 전체 검색 -->
+        <if test="word != null and word != ''">
+          (
+            TO_CHAR(ll.login_log_id) LIKE '%' || #{word} || '%' OR
+            TO_CHAR(ll.member_connect_id) LIKE '%' || #{word} || '%' OR
+            TO_CHAR(ll.login_log_date, 'YYYY-MM-DD HH24:MI:SS') LIKE '%' || #{word} || '%' OR
+            TO_CHAR(ll.logout_log_date, 'YYYY-MM-DD HH24:MI:SS') LIKE '%' || #{word} || '%' OR
+            UPPER(m.member_id) LIKE '%' || UPPER(#{word}) || '%' OR
+            UPPER(ji.ip_address) LIKE '%' || UPPER(#{word}) || '%'
+          )
+        </if>
+
+        <!-- 개별 조건 검색 -->
+        <if test="member_connect_id != null">
+          AND ll.member_connect_id = #{member_connect_id}
+        </if>
+        <if test="member_id != null and member_id != ''">
+          AND UPPER(m.member_id) LIKE '%' || UPPER(#{member_id}) || '%'
+        </if>
+        <if test="ip_address != null and ip_address != ''">
+          AND UPPER(ji.ip_address) LIKE '%' || UPPER(#{ip_address}) || '%'
+        </if>
+
+        <!-- 로그인 일시 범위 -->
+        <if test="rdate_start != null and rdate_start != ''">
+          AND ll.login_log_date <![CDATA[>=]]> TO_DATE(#{rdate_start}, 'YYYY-MM-DD')
+        </if>
+        <if test="rdate_end != null and rdate_end != ''">
+          AND ll.login_log_date <![CDATA[<=]]> TO_DATE(#{rdate_end}, 'YYYY-MM-DD')
+        </if>
+      </where>
+
+      <!-- 동적 정렬 -->
+      <choose>
+        <when test="orderColumns != null and orderColumns.size() > 0">
+          ORDER BY
+          <foreach collection="orderColumns" item="col" separator=",">
+            ${col}
+          </foreach>
+        </when>
+        <otherwise>
+          ORDER BY ll.login_log_date DESC
+        </otherwise>
+      </choose>
+    )
+  )
+  WHERE r <![CDATA[>=]]> #{start_num} AND r <![CDATA[<=]]> #{end_num}
+</select>
+
+
+<select id="count_login_log_record"
+        resultType="int"
+        parameterType="Map">
+  SELECT COUNT(*)
+  FROM member_login_log ll
+  INNER JOIN member_connect mc ON ll.member_connect_id = mc.member_connect_id
+  INNER JOIN member m ON mc.member_uuid = m.member_uuid
+  INNER JOIN join_ip ji ON mc.ip_id = ji.ip_id
+  <where>
+    <!-- 전체 검색어 검색 -->
+    <if test="word != null and word != ''">
+      (
+        TO_CHAR(ll.login_log_id) LIKE '%' || #{word} || '%' OR
+        TO_CHAR(ll.member_connect_id) LIKE '%' || #{word} || '%' OR
+        TO_CHAR(ll.login_log_date, 'YYYY-MM-DD HH24:MI:SS') LIKE '%' || #{word} || '%' OR
+        TO_CHAR(ll.logout_log_date, 'YYYY-MM-DD HH24:MI:SS') LIKE '%' || #{word} || '%' OR
+        UPPER(m.member_id) LIKE '%' || UPPER(#{word}) || '%' OR
+        UPPER(ji.ip_address) LIKE '%' || UPPER(#{word}) || '%'
+      )
+    </if>
+
+    <!-- 개별 조건 검색 -->
+    <if test="member_connect_id != null">
+      AND ll.member_connect_id = #{member_connect_id}
+    </if>
+    <if test="member_id != null and member_id != ''">
+      AND UPPER(m.member_id) LIKE '%' || UPPER(#{member_id}) || '%'
+    </if>
+    <if test="ip_address != null and ip_address != ''">
+      AND UPPER(ji.ip_address) LIKE '%' || UPPER(#{ip_address}) || '%'
+    </if>
+
+    <!-- 날짜 범위 검색: login_log_date 기준 -->
+    <if test="rdate_start != null and rdate_start != ''">
+      AND ll.login_log_date <![CDATA[>=]]> TO_DATE(#{rdate_start}, 'YYYY-MM-DD')
+    </if>
+    <if test="rdate_end != null and rdate_end != ''">
+      AND ll.login_log_date <![CDATA[<=]]> TO_DATE(#{rdate_end}, 'YYYY-MM-DD')
+    </if>
+  </where>
+</select>
+
+
+
+  <!-- 관리자 대시보드에 사용 할 SQL 문 -->
+  <!-- 전체 접속 아이피 갯수 -->
+  <select id="countAllJoinIPRecord" resultType ="int">
+    SELECT count(ip_id) 
+    FROM  JOIN_IP
+  </select>
+  
+  <!-- 전체 블락 아이피 갯수 -->
+  <select id="countALLBlockedIPRecord" resultType ="int">
+    SELECT count(ip_id) 
+    FROM  JOIN_IP
+    WHERE ip_is_block = 'Y'
+  </select>
+  
+  <select id="countALLIpConnectLog" resultType = "int">
+    SELECT count(ip_connect_id)
+    FROM  ip_connect_log
+  </select>
+  
+  <select id="countALLSuccessIpConnectLog" resultType = "int">
+    SELECT count(ip_connect_id)
+    FROM  ip_connect_log
+    WHERE ip_is_connected = 'Y'
+  </select>
+  
+  <select id="countALLFailedIpConnectLog" resultType = "int">
+    SELECT count(ip_connect_id)
+    FROM  ip_connect_log
+    WHERE ip_is_connected = 'N'
+  </select>
+  
+  <select id="countALLMemberConnect" resultType = "int">
+    SELECT count(member_connect_id)
+    FROM  member_connect
+  </select>
+  
+  <select id="countALLStatusIsNFromMemberConnect" resultType = "int">
+    SELECT count(member_connect_id)
+    FROM  member_connect
+    WHERE member_connect_status = 'inactive'
+  </select>
+  
+  
+  
+  
+  
+</mapper>
+
+

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.mvc.food.FoodDetailDAOInter">
+
+    <!--  식단 생성 저장  -->
+    <insert id="create" parameterType="dev.mvc.food.FoodDetailVO">
+        <selectKey keyProperty="fdetail_id" resultType="int" order="BEFORE">
+            SELECT food_detail_seq.nextval FROM dual
+        </selectKey>
+        INSERT INTO food_detail(fdetail_id, food_id, fday, food_type, food_list, meal_calorie, meal_carb, meal_protein, meal_fat)
+        VALUES (#{fdetail_id}, #{food_id}, #{fday}, #{food_type}, #{food_list}, #{meal_calorie}, #{meal_carb}, #{meal_protein}, #{meal_fat})
+    </insert>
+
+
+    <select id="list_all_week" resultType="dev.mvc.food.FoodDetailVO" parameterType="int">
+        SELECT fdetail_id, food_id, fday, food_type, food_list, meal_calorie, meal_carb, meal_protein, meal_fat
+        FROM food_detail
+        WHERE food_id = #{food_id}
+    </select>
+
+
+    <select id="list_all_day" resultType="dev.mvc.food.FoodDetailVO" parameterType="int">
+        SELECT fdetail_id, food_id, fday, food_type, food_list, meal_calorie, meal_carb, meal_protein, meal_fat
+        FROM food_detail
+        WHERE food_id = #{food_id} and fday = #{fday}
+    </select>
+
+
+    <update id="update_day_one_meal" parameterType="dev.mvc.food.FoodDetailVO">
+        UPDATE food_detail
+        SET food_type=#{food_type}, food_list=#{food_list}, meal_calorie=#{meal_calorie}, meal_carb=#{meal_carb}, meal_protein=#{meal_protein}, meal_fat=#{meal_fat}
+        WHERE fdetail_id=#{fdetail_id}
+    </update>
+
+
+    <delete id="delete" parameterType="int">
+        DELETE FROM food_detail
+        WHERE food_id = #{food_id}
+    </delete>
+
+</mapper>

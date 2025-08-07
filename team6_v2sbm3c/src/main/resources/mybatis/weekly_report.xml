@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.mvc.report.ReportDAOInter">
+
+    <insert id="create" parameterType="dev.mvc.report.ReportVO">
+        INSERT INTO weekly_report (report_id, member_uuid, report_name, period_start, period_end, summary_text, goal_score, kcal_goal, kcal_actual,
+                                   protein_goal, protein_actual, fat_goal, fat_actual, carb_goal, carb_actual,
+                                   exercise_goal, exercise_actual, feedback_json, raw_result_json, created_at)
+        VALUES (weekly_report_seq.nextval, #{member_uuid}, #{report_name}, #{period_start}, #{period_end}, #{summary_text}, #{goal_score}, #{kcal_goal}, #{kcal_actual}
+               , #{protein_goal}, #{protein_actual}, #{fat_goal}, #{fat_actual}, #{carb_goal}, #{carb_actual}
+               , #{exercise_goal}, #{exercise_actual}, #{feedback_json}, #{raw_result_json}, sysdate)
+    </insert>
+
+
+    <select id="list_all" parameterType="int" resultType="dev.mvc.report.ReportVO">
+        SELECT report_name, period_start, period_end, summary_text, goal_score, kcal_goal, kcal_actual,
+               protein_goal, protein_actual, fat_goal, fat_actual, carb_goal, carb_actual,
+               exercise_goal, exercise_actual, feedback_json, raw_result_json, created_at
+        FROM weekly_report
+        WHERE member_uuid = #{member_uuid}
+        ORDER BY created_at ASC
+    </select>
+
+
+    <select id="read" parameterType="int" resultType="dev.mvc.report.ReportVO">
+        SELECT report_name, period_start, period_end, summary_text, goal_score, kcal_goal, kcal_actual,
+               protein_goal, protein_actual, fat_goal, fat_actual, carb_goal, carb_actual,
+               exercise_goal, exercise_actual, feedback_json, raw_result_json, created_at
+        FROM weekly_report
+        WHERE report_id = #{report_id}
+    </select>
+
+    <select id="searchPaging" parameterType="map" resultType="dev.mvc.report.ReportVO">
+        SELECT * FROM (
+        SELECT ROWNUM AS rnum, A.*
+        FROM (
+                SELECT report_id, member_uuid, report_name, period_start, period_end, summary_text, goal_score, kcal_goal, kcal_actual,
+                protein_goal, protein_actual, fat_goal, fat_actual, carb_goal, carb_actual,
+                exercise_goal, exercise_actual, feedback_json, raw_result_json, created_at
+                FROM weekly_report
+                WHERE member_uuid = #{member_uuid}
+                <if test="keyword != null and keyword != ''">
+                    AND (report_name LIKE '%' || #{keyword} || '%' OR summary_text LIKE '%' || #{keyword} || '%')
+                </if>
+                ORDER BY created_at DESC
+            ) A
+            WHERE ROWNUM &lt;= #{endRow}
+            )
+        WHERE rnum &gt;= #{startRow}
+    </select>
+
+
+    <select id="count" parameterType="map" resultType="int">
+        SELECT COUNT(*)
+        FROM weekly_report
+        WHERE member_uuid = #{member_uuid}
+        <if test="keyword != null and keyword != ''">
+            AND (report_name LIKE '%' || #{keyword} || '%' OR summary_text LIKE '%' || #{keyword} || '%')
+        </if>
+    </select>
+
+
+    <update id="update" parameterType="dev.mvc.report.ReportVO">
+        UPDATE weekly_report
+        SET report_name = #{report_name}
+        WHERE report_id = #{report_id}
+    </update>
+
+
+    <delete id="delete" parameterType="int">
+        DELETE FROM weekly_report
+        WHERE report_id = #{report_id}
+    </delete>
+
+    <select id="report_summary" parameterType="int" resultType="dev.mvc.report.ReportVO">
+        SELECT 
+            goal_score, 
+            created_at AS create_at
+        FROM weekly_report
+        WHERE created_at = (
+            SELECT MAX(created_at)
+            FROM weekly_report
+            WHERE member_uuid = #{member_uuid}
+        )
+    </select>
+    
+    <select id="isReportExist" parameterType= "int" resultType ="int">
+      SELECT count(report_id)
+      FROM  weekly_report    
+      WHERE member_uuid = #{member_uuid}
+     </select>
+</mapper>

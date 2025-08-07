@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.mvc.tracking.TrackingDAOInter">
+
+
+  <!-- 메뉴 테이블 ******************************************************************** -->
+  <!-- 수정 필요 seq.nextval로 추가 시 passive_seq_create -->
+  <insert id="create_menu_record" parameterType="dev.mvc.tracking.MenuVO">
+    INSERT INTO MENU ( menu_id, menu_name, menu_path, parent_menu_id, menu_rdate) 
+                   VALUES ( menu_seq.NEXTVAL, #{menu_name}, #{menu_path}, #{parent_menu_id}, SYSDATE)
+  </insert>
+  
+  <select id="read_menu_record" parameterType="int">
+    SELECT menu_id, menu_name, menu_path, parent_menu_id, menu_rdate
+    FROM MENU
+   </select>
+   
+  
+  
+  
+  
+
+ 
+</mapper>

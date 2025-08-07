@@ -1,0 +1,288 @@
+<html layout:decorate="~{layout}" xmlns:layout="http://www.w3.org/1999/xhtml">
+<div layout:fragment="content">
+  <style>
+    .week-nav {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 24px;
+      background: #f8f9fa;
+      padding: 12px;
+      border-radius: 12px;
+    }
+
+    .week-btn {
+      flex: 1;
+      min-width: 80px;
+      padding: 12px 8px;
+      border: 1px solid #ccc;
+      background: transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: #666;
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    .week-btn.active {
+      background: linear-gradient(135deg, #00d2d3, #54a0ff);
+      color: white;
+      box-shadow: 0 2px 8px rgba(102, 187, 106, 0.3);
+    }
+
+    .exercise-schedule {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .day-card {
+      width: 100%;
+      max-width: 1140px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 0;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      overflow: hidden;
+    }
+
+    .day-header {
+      background-image: linear-gradient(135deg, #6366f1, #4f46e5);
+      color: white;
+      font-size: 18px;
+      font-weight: bold;
+      text-align: center;
+      padding: 12px 0;
+    }
+
+    .exercise-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .exercise-table th, .exercise-table td {
+      border: 1px solid #ccc;
+      padding: 12px;
+      font-size: 14px;
+      text-align: center;
+      word-break: keep-all;
+    }
+
+    .template {
+      display: none !important;
+    }
+
+    body, table, th, td {
+      font-family: 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    }
+    
+    .day-total {
+      background-color: #f7f9fa;
+      padding: 16px;
+      text-align: center;
+      font-weight: bold;
+      font-size: 16px;
+      color: #2d3748;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #ccc;
+    }
+
+    .fresult-container {
+      max-width: 1200px;
+      margin: 20px auto;
+      padding: 20px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .fresult-header {
+      background: linear-gradient(135deg, #00d2d3, #54a0ff);
+      color: white;
+      padding: 24px;
+      border-radius: 12px;
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .fresult-header h1 {
+      font-size: 24px;
+      font-weight: 600;
+      margin-top: 12px;
+      margin-bottom: 8px;
+    }
+
+    .fresult-header p {
+      font-size: 16px;
+      opacity: 0.9;
+    }
+
+    .summary-section {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: white;
+      padding: 25px;
+      border-radius: 12px;
+      margin-bottom: 30px;
+    }
+    
+    .summary-title {
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 20px;
+      opacity: 0.95;
+    }
+    
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 20px;
+    }
+    
+    .summary-card {
+      text-align: center;
+      background: rgba(255,255,255,0.15);
+      padding: 20px;
+      border-radius: 8px;
+      backdrop-filter: blur(10px);
+    }
+    
+    .summary-number {
+      font-size: 24px;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+    
+    .summary-label {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .info-value {
+      font-size: 16px;
+      font-weight: 600;
+      color: #4caf50;
+    }
+  </style>
+
+  <script th:inline="javascript">
+    document.addEventListener("DOMContentLoaded", function() {
+      const btns = document.querySelectorAll('.week-btn');
+      const cards = document.querySelectorAll('.day-card');
+      btns.forEach((btn, idx) => {
+        btn.addEventListener('click', () => {
+          btns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          cards.forEach((card, cidx) => {
+            card.style.display = cidx === idx ? '' : 'none';
+          });
+        });
+      });
+      if (btns.length) btns[0].click();
+    });
+  </script>
+
+  <div class="food-padding-wrapper">
+    <div class="fresult-container">
+      <div class="fresult-header">
+        <h1 th:text="${exerciseVO.routine_name}">루틴 상세</h1>
+        <p th:text="'목표 : ' + ${exerciseVO.goal} + ' / 목표 체중 : ' + ${exerciseVO.goal_weight} + 'kg'"></p>
+      </div>
+
+      <div class="user-info">
+        <h2>개인 정보</h2>
+        <div class="info-grid">
+          <div class="info-item"><div class="info-label">키</div><div class="info-value" th:text="${member_infoVO.height}"></div></div>
+          <div class="info-item"><div class="info-label">몸무게</div><div class="info-value" th:text="${member_infoVO.weight}"></div></div>
+          <div class="info-item"><div class="info-label">나이</div><div class="info-value" th:text="${member_infoVO.age}"></div></div>
+          <div class="info-item"><div class="info-label">성별</div>
+            <div class="info-value" th:text="${member_infoVO.gender == 'male' or member_infoVO.gender == '남성' ? '남성' : '여성'}"></div>
+          </div>
+          <div class="info-item">
+            <div class="info-label">운동량</div>
+            <div class="info-value" th:switch="${exerciseVO.activity_level}">
+              <span th:case="'sedentary'">거의 안함</span>
+              <span th:case="'light'">가벼운 활동</span>
+              <span th:case="'moderate'">보통 활동</span>
+              <span th:case="'active'">활발한 활동</span>
+              <span th:case="'very_active'">매우 활발</span>
+            </div>
+          </div>
+          <div class="info-item"><div class="info-label">난이도</div><div class="info-value" th:text="${exerciseVO.diff}"></div></div>
+          <div class="info-item"><div class="info-label">기구 사용</div><div class="info-value" th:text="${exerciseVO.can}"></div></div>
+          <div class="info-item"><div class="info-label">목표 기간</div><div class="info-value" th:text="${exerciseVO.period} + '주'">7주</div></div>
+        </div>
+      </div>
+
+      <div class="week-nav">
+        <button class="week-btn"
+                th:each="day,iterStat : ${daysKor}"
+                th:text="${day}"
+                th:classappend="${iterStat.index == 0} ? 'active' : ''"></button>
+      </div>
+
+      <div class="exercise-schedule">
+        <div class="day-card" th:each="day, dayStat : ${daysKor}">
+          <div class="day-header" th:text="${day}"></div>
+          <table class="exercise-table">
+            <thead>
+              <tr>
+                <th>운동명</th>
+                <th>세트 수</th>
+                <th>반복 수</th>
+                <th>단위</th>
+                <th>소모 칼로리</th>
+              </tr>
+            </thead>
+            <tbody class="exercise-list">
+              <tr th:each="item : ${routineMap[dayStat.index+1]}">
+                <td th:text="${item.exercise_name}"></td>
+                <td th:text="${item.set_cnt}"></td>
+                <td th:text="${item.cnt}"></td>
+                <td th:text="${item.unit}"></td>
+                <td th:text="${item.kcal} + ' kcal'"></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="day-total">
+            일일 총 칼로리 :&nbsp;<span class="total-calories" th:text="${dailyKcalMap[dayStat.index+1]} + 'kcal'"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="summary-section">
+        <div class="summary-title">주간 루틴 요약</div>
+        <div class="summary-grid">
+          <div class="summary-card">
+            <div class="summary-number" th:text="${T(java.lang.String).format('%,d kcal', T(java.lang.Math).round(exerciseVO.tdee))}"></div>
+            <div class="summary-label">기초 대사량</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-number" th:text="${weeklyAvg} + 'kcal'"></div>
+            <div class="summary-label">평균 추가 소모 칼로리</div>
+          </div>
+          <div class="summary-card">
+            <div class="summary-number"
+                th:text="${weeklyTotal >= 0} ? '- ' + ${#numbers.formatDecimal(weeklyTotal / 7700.0, 1, 2)} + 'kg' : '+ ' + ${#numbers.formatDecimal((weeklyTotal * -1) / 7700.0, 1, 2)} + 'kg'">
+            </div>
+            <div class="summary-label">예상 변동 몸무게</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:32px; text-align:center;">
+        <a th:href="@{/exercise/list}" class="action-btn edit-btn">목록으로</a>
+      </div>
+
+    </div>
+  </div>
+</div>
+</html>

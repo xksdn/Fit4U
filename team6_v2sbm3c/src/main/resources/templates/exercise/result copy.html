@@ -1,0 +1,606 @@
+<html layout:decorate="~{layout}" xmlns:layout="http://www.w3.org/1999/xhtml"> <!-- layout.html 상속-->
+<div layout:fragment="content">
+
+  <style>
+      /* 모달 배경 */
+      .diet-name-modal {
+          display: none;
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background-color: rgba(0, 0, 0, 0.5);
+          z-index: 1000;
+          backdrop-filter: blur(4px);
+      }
+
+      /* 모달 컨테이너 */
+      .diet-name-modal-content {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          background: white;
+          border-radius: 16px;
+          padding: 32px;
+          width: 90%;
+          max-width: 400px;
+          box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+          animation: modalSlideUp 0.3s ease-out;
+      }
+
+      @keyframes modalSlideUp {
+          from {
+              opacity: 0;
+              transform: translate(-50%, -40%);
+          }
+          to {
+              opacity: 1;
+              transform: translate(-50%, -50%);
+          }
+      }
+
+      /* 모달 헤더 */
+      .diet-name-modal-header {
+          text-align: center;
+          margin-bottom: 24px;
+      }
+
+      .diet-name-modal-title {
+          font-size: 20px;
+          font-weight: 600;
+          color: #2d3748;
+          margin-bottom: 8px;
+      }
+
+      .diet-name-modal-subtitle {
+          font-size: 14px;
+          color: #718096;
+          line-height: 1.4;
+      }
+
+      /* 입력 섹션 */
+      .diet-name-input-section {
+          margin-bottom: 24px;
+      }
+
+      .diet-name-input-label {
+          display: block;
+          font-size: 14px;
+          font-weight: 500;
+          color: #4a5568;
+          margin-bottom: 8px;
+      }
+
+      .diet-name-input {
+          width: 100%;
+          padding: 12px 16px;
+          border: 2px solid #e2e8f0;
+          border-radius: 8px;
+          font-size: 16px;
+          transition: all 0.2s ease;
+          box-sizing: border-box;
+      }
+
+      .diet-name-input:focus {
+          outline: none;
+          border-color: #68d391;
+          box-shadow: 0 0 0 3px rgba(104, 211, 145, 0.1);
+      }
+
+      .diet-name-input::placeholder {
+          color: #a0aec0;
+      }
+
+      /* 버튼 섹션 */
+      .diet-name-modal-buttons {
+          display: flex;
+          gap: 12px;
+      }
+
+      .diet-name-modal-btn {
+          flex: 1;
+          padding: 12px 20px;
+          border: none;
+          border-radius: 8px;
+          font-size: 14px;
+          font-weight: 500;
+          cursor: pointer;
+          transition: all 0.2s ease;
+      }
+
+      .diet-name-cancel-btn {
+          background-color: #f7fafc;
+          color: #4a5568;
+          border: 1px solid #e2e8f0;
+      }
+
+      .diet-name-cancel-btn:hover {
+          background-color: #edf2f7;
+      }
+
+      .diet-name-save-btn {
+          background-color: #68d391;
+          color: white;
+      }
+
+      .diet-name-save-btn:hover {
+          background-color: #48bb78;
+      }
+
+      .diet-name-save-btn:disabled {
+          background-color: #cbd5e0;
+          cursor: not-allowed;
+      }
+
+      .exercise-info-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr); /* 정확히 5열 */
+        grid-template-rows: repeat(2, auto);   /* 2행 (높이 자동) */
+        gap: 16px;
+      }
+
+          .week-nav {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin: 24px 0;
+      flex-wrap: wrap;
+    }
+
+    .week-btn {
+      padding: 10px 16px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      background-color: #f0f0f0;
+      cursor: pointer;
+    }
+
+    .week-btn.active {
+      background-color: #68d391;
+      color: white;
+      border-color: #68d391;
+    }
+
+    .exercise-schedule {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .day-card {
+      width: 100%;
+      max-width: 800px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 0;
+      margin-bottom: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      overflow: hidden;
+    }
+
+    .day-header {
+      background-color: #48bb78;
+      color: white;
+      font-size: 18px;
+      font-weight: bold;
+      text-align: center;
+      padding: 12px 0;
+    }
+
+    .exercise-table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+    }
+
+    .exercise-table th, .exercise-table td {
+      border: 1px solid #ccc;
+      padding: 12px;
+      font-size: 14px;
+      text-align: center;
+      word-break: keep-all;
+    }
+
+    .template {
+      display: none !important;
+    }
+
+    body, table, th, td {
+      font-family: 'Noto Sans KR', 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif;
+    }
+
+      /* 반응형 */
+      @media (max-width: 480px) {
+          .diet-name-modal-content {
+              margin: 20px;
+              width: calc(100% - 40px);
+              padding: 24px;
+          }
+
+          .diet-name-modal-buttons {
+              flex-direction: column;
+          }
+      }
+  </style>
+
+  <script th:inline="javascript">
+    document.addEventListener("DOMContentLoaded", () => {
+      const korDays = {
+        1: "월요일", 2: "화요일", 3: "수요일",
+        4: "목요일", 5: "금요일", 6: "토요일", 7: "일요일"
+      };
+
+      const routine = JSON.parse(sessionStorage.getItem("routine") || "[]");
+      const tdee = parseInt(sessionStorage.getItem("tdee") || "0");
+
+      const weekNav = document.querySelector('.week-nav');
+      weekNav.innerHTML = routine.map((d, i) =>
+        `<button class="week-btn${i === 0 ? ' active' : ''}">${korDays[d.day]}</button>`
+      ).join('');
+
+      const container = document.querySelector('.exercise-schedule');
+      const template = container.querySelector('.day-card.template');
+      container.innerHTML = ""; // 초기화
+
+      routine.forEach(d => {
+        const card = template.cloneNode(true);
+        card.classList.remove('template');
+        card.style.display = 'none';
+
+        card.querySelector('.day-header').innerText = korDays[d.day];
+
+        const tbody = card.querySelector('.exercise-list');
+        tbody.innerHTML = d.exercises.map(ex => `
+          <tr>
+            <td>${ex.exercise_name}</td>
+            <td>${ex.set_cnt}</td>
+            <td>${ex.cnt}</td>
+            <td>${ex.unit}</td>
+            <td>${ex.kcal}</td>
+          </tr>
+        `).join("");
+
+        // ✅ 일일 총 칼로리 + 탄단지 요약 (kcal만 있는 경우에도 확장 가능)
+        const totalKcal = d.exercises.reduce((sum, ex) => sum + parseInt(ex.kcal || "0"), 0);
+
+        const dayTotalDiv = card.querySelector('.day-total');
+        if (dayTotalDiv) {
+          dayTotalDiv.innerHTML = `
+            <span class="total-calories">${totalKcal} kcal</span>
+          `;
+        }
+
+        container.appendChild(card);
+      });
+
+      // ✅ 각 카드에 총 칼로리 출력
+      dailyTotals.forEach(t => {
+        const card = Array.from(document.querySelectorAll(".day-card"))
+          .find(c => c.querySelector(".day-header")?.innerText === korDays[t.day]);
+        if (card) {
+          const kcalTag = card.querySelector(".total-calories");
+          if (kcalTag) kcalTag.innerText = t.totalKcal + " kcal";
+        }
+      });
+
+      // ✅ 주간 요약 통계 계산
+      const totalWeek = dailyTotals.reduce((sum, d) => sum + d.totalKcal, 0);
+      const avgPerDay = totalWeek / 7;
+
+      const totalTag = document.getElementById("stat-weekly-total");
+      const avgTag = document.getElementById("stat-daily-avg");
+      const tdeeTag = document.getElementById("stat-tdee");
+
+      if (totalTag) totalTag.innerText = totalWeek.toLocaleString() + " kcal";
+      if (avgTag) avgTag.innerText = avgPerDay.toFixed(2) + " kcal";
+      if (tdeeTag) tdeeTag.innerText = tdee.toLocaleString() + " kcal";
+
+        const btns = weekNav.querySelectorAll('.week-btn');
+        btns.forEach(btn => {
+          btn.addEventListener('click', () => {
+            btns.forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const sel = btn.innerText;
+            document.querySelectorAll('.day-card').forEach(card => {
+              card.style.display = card.querySelector('.day-header').innerText === sel ? 'block' : 'none';
+            });
+          });
+        });
+
+      btns[0]?.click(); // 첫 번째 표시
+
+    // 🛠 일일 카드에 총 칼로리 출력
+    dailyTotals.forEach(t => {
+      const card = Array.from(document.querySelectorAll(".day-card"))
+        .find(c => c.querySelector(".day-header")?.innerText === korDays[t.day]);
+      if (card) {
+        const kcalTag = card.querySelector(".total-calories");
+        if (kcalTag) kcalTag.innerText = t.totalKcal + " kcal";
+      }
+    });
+
+    // 구분선
+    const modal = document.getElementById('dietNameModal');
+    const input = document.getElementById('dietNameInput');
+    const saveBtn = document.getElementById('confirmSave');
+    const cancelBtn = document.getElementById('cancelSave');
+    const demoBtn = document.getElementById('send');
+
+    if (!modal || !demoBtn || !input || !saveBtn || !cancelBtn) {
+    console.warn("모달 요소 중 일부가 DOM에 존재하지 않습니다.");
+    return;
+    }
+
+      // 모달 열기 (데모용)
+      demoBtn.addEventListener('click', openDietNameModal);
+
+      // 모달 열기 함수
+      function openDietNameModal() {
+        modal.style.display = 'block';
+        input.focus();
+        input.value = '';
+        saveBtn.disabled = true;
+      }
+
+      // 모달 닫기 함수
+      function closeDietNameModal() {
+        modal.style.display = 'none';
+        input.value = '';
+      }
+
+      // 입력값 검증
+      input.addEventListener('input', () => {
+        const value = input.value.trim();
+        saveBtn.disabled = value.length === 0;
+      });
+
+      // Enter 키로 저장
+      input.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter' && !saveBtn.disabled) {
+          confirmSave();
+        }
+      });
+
+    });
+
+
+
+
+
+      // 취소 버튼
+      cancelBtn.addEventListener('click', closeDietNameModal);
+
+      // 저장 확인
+      saveBtn.addEventListener('click', confirmSave);
+
+      function confirmSave() {
+        const dietName = input.value.trim();
+        if (!dietName) return;
+
+
+        const food_goal = /*[[${session.goal}]]*/ '체중유지';
+        const daily_calorie_goal = avgDay;
+
+        const payload = {
+          food_name: dietName,
+          food_goal: food_goal,
+          daily_calorie_goal: daily_calorie_goal,
+          food_details: []
+        };
+
+        const dayOrder = ['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
+        dayOrder.forEach((dayKey, idx) => {
+          const meals = weeklyMenu[dayKey] || {};
+          ['breakfast','lunch','dinner'].forEach(food_type => {
+            const items = meals[food_type] || {};
+            const food_list = Object.entries(items)
+                .map(([n,a]) => `${n} ${a}`).join(', ');
+            // 탄단지/칼로리 합계 계산
+            let meal_calorie = 0, meal_carb = 0, meal_protein = 0, meal_fat = 0;
+            Object.entries(items).forEach(([n, a]) => {
+              const key = `${n} ${a}`;
+              const nut = (foodCalories[dayKey]||{})[key] || {calorie:0, carbohydrate:0, protein:0, fat:0};
+              console.log(key, nut);  // 여기서 각 값이 실제로 뭔지 확인
+              meal_calorie += nut.calorie || 0;
+              meal_carb    += Number(nut.carbohydrate) || 0;
+              meal_protein += Number(nut.protein) || 0;
+              meal_fat     += Number(nut.fat) || 0;
+            });
+
+            payload.food_details.push({
+              fday: idx+1,
+              food_type: food_type,
+              food_list: food_list,
+              meal_calorie: Math.round(meal_calorie),
+              meal_carb: Math.round(meal_carb),
+              meal_protein: Math.round(meal_protein),
+              meal_fat: Math.round(meal_fat)
+            });
+          });
+        });
+
+        fetch('/exercise/result', {
+          method: 'POST',
+          headers: { 'Content-Type':'application/json' },
+          body: JSON.stringify(payload)
+        })
+            .then(r => r.json())
+            .then(_=> {
+              alert(`"${dietName}" 루틴이 저장되었습니다!`);
+              window.location.href = '/member/mypage';
+            })
+            .catch(err => {
+              console.error(err);
+              alert("저장 중 오류가 발생했습니다.");
+            });
+
+        closeDietNameModal();
+      }
+
+      
+      card.querySelector('.total-calories').innerText = (dailyCalories[day] || 0) + 'kcal';
+
+      // 모달 배경 클릭시 닫기
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          closeDietNameModal();
+        }
+      });
+
+      // ESC 키로 닫기
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && modal.style.display === 'block') {
+          closeDietNameModal();
+        }
+      });
+  </script>
+  <div class="food-padding-wrapper">
+  <div class="fresult-container">
+
+    <div class="fresult-header">
+      <h1>맞춤 루틴 결과</h1>
+      <p>당신을 위한 개인 맞춤 일주일 루틴을 확인하세요</p>
+    </div>
+
+
+    <!-- 개인정보 -->
+    <div class="user-info">
+      <h2> 개인 정보</h2>
+      <div class="exercise-info-grid">
+        <div class="info-item">
+          <div class="info-label">키</div>
+          <div class="info-value" th:text="${session.height}"></div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">몸무게</div>
+          <div class="info-value" th:text="${session.weight}"></div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">나이</div>
+          <div class="info-value" th:text="${session.age}"></div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">성별</div>
+          <div class="info-value" th:text="${session.gender == 'male' ? '남성' : '여성'}"></div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">목표</div>
+          <div class="info-value" th:text="${session.goal}"></div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">목표 몸무게</div>
+          <div class="info-value" th:text="${session.goal_weight}"></div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">운동량</div>
+          <div class="info-value" th:switch="${session.activity_level}">
+            <span th:case="'sedentary'">거의 안함</span>
+            <span th:case="'light'">가벼운 활동</span>
+            <span th:case="'moderate'">보통 활동</span>
+            <span th:case="'active'">활발한 활동</span>
+            <span th:case="'very_active'">매우 활발</span>
+          </div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">기간</div>
+          <div class="info-value" th:text="${session.period}"></div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">난이도</div>
+          <div class="info-value" th:text="${session.diff}"></div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">기구 사용 가능 여부</div>
+          <div class="info-value" th:text="${session.can}"></div>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- 주간 네비게이션 -->
+    <div class="week-nav"></div>
+
+    <!-- 루틴 카드 -->
+    <div class="exercise-schedule">
+      <div class="day-card template">
+        <div class="day-header"></div>
+        <table class="exercise-table">
+          <thead>
+            <tr>
+              <th>운동명</th>
+              <th>세트 수</th>
+              <th>반복 회수</th>
+              <th>단위</th>
+              <th>소모 칼로리</th>
+            </tr>
+          </thead>
+          <tbody class="exercise-list"></tbody>
+        </table>
+        <div class="day-total">
+          일일 총 칼로리: <span class="total-calories"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 주간 요약 -->
+    <div class="summary-card">
+      <div class="summary-title">주간 루틴 요약</div>
+      <div class="summary-stats">
+        <div class="state-item">
+          <div class="state-value" id="stat-tdee"></div>
+          <div class="state-label">기초 대사량</div>
+        </div>
+        <div class="state-item">
+          <div class="state-value" id="stat-daily-avg"></div>
+          <div class="state-label">일 평균 칼로리</div>
+        </div>
+        <div class="state-item">
+          <div class="state-value" id="stat-meal-count"></div>
+          <div class="state-label">총 식사 횟수</div>
+        </div>
+      </div>
+    </div>
+
+
+
+    <div class="food-submit-section">
+      <button type="button" id="send" name="send" class="food-submit-btn">
+        루틴 저장하기
+      </button>
+    </div>
+
+    <div id="dietNameModal" class="diet-name-modal">
+      <div class="diet-name-modal-content">
+        <div class="diet-name-modal-header">
+          <h3 class="diet-name-modal-title">루틴 이름 정하기</h3>
+          <p class="diet-name-modal-subtitle">나만의 맞춤 루틴에 이름을 지어주세요</p>
+        </div>
+
+        <div class="diet-name-input-section">
+          <label for="dietNameInput" class="diet-name-input-label">루틴 이름</label>
+          <input
+                  type="text"
+                  id="dietNameInput"
+                  class="diet-name-input"
+                  placeholder="예: 무릎을 생각한 운동 루틴"
+                  maxlength="30"
+          >
+        </div>
+
+        <div class="diet-name-modal-buttons">
+          <button type="button" class="diet-name-modal-btn diet-name-cancel-btn" id="cancelSave">
+            취소
+          </button>
+          <button type="button" class="diet-name-modal-btn diet-name-save-btn" id="confirmSave" disabled>
+            저장하기
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="dev.mvc.exercise.ExerciseDetailDAOInter">
+
+  <!-- 운동 디테일 생성 -->
+  <insert id="create" parameterType="dev.mvc.exercise.ExerciseDetailVO">
+    <selectKey keyProperty="exercise_id" resultType="int" order="BEFORE">
+      SELECT exercise_detail_seq.nextval FROM dual
+    </selectKey>
+    INSERT INTO exercise_detail (
+      exercise_id,
+      routine_id,
+      exercise_name,
+      set_cnt,
+      cnt,
+      unit,
+      kcal,
+      ex_youtube,
+      ex_days
+    )
+    VALUES (
+      #{exercise_id},
+      #{routine_id},
+      #{exercise_name},
+      #{set_cnt},
+      #{cnt},
+      #{unit},
+      #{kcal},
+      #{ex_youtube},
+      #{ex_days}
+    )
+  </insert>
+
+  <!-- 특정 루틴의 모든 운동 불러오기 -->
+  <select id="list_by_routine_id" resultType="dev.mvc.exercise.ExerciseDetailVO" parameterType="int">
+    SELECT
+      exercise_id,
+      routine_id,
+      exercise_name,
+      set_cnt,
+      cnt,
+      unit,
+      kcal,
+      ex_youtube,
+      ex_days
+    FROM
+      exercise_detail
+    WHERE
+      routine_id = #{routine_id}
+    ORDER BY
+      ex_days ASC, exercise_id ASC
+  </select>
+
+  <!-- 운동 디테일 수정 -->
+  <update id="update" parameterType="dev.mvc.exercise.ExerciseDetailVO">
+    UPDATE exercise_detail
+    SET
+      exercise_name = #{exercise_name},
+      cnt = #{cnt},
+      unit = #{unit},
+      ex_youtube = #{ex_youtube},
+      ex_days = #{ex_days}
+    WHERE
+      exercise_id = #{exercise_id}
+  </update>
+
+  <!-- 운동 디테일 삭제 -->
+  <delete id="delete" parameterType="int">
+    DELETE FROM exercise_detail
+    WHERE routine_id = #{routine_id}
+  </delete>
+
+</mapper>

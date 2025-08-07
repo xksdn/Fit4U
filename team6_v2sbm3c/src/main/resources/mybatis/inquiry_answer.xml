@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.mvc.inquiry.InquiryAnswerDAOInter">
+
+    <insert id="create" parameterType="dev.mvc.inquiry.InquiryAnswerVO">
+        <selectKey keyProperty="answer_id" resultType="int" order="BEFORE">
+            SELECT inquiry_answer_seq.nextval FROM dual
+        </selectKey>
+        INSERT INTO inquiry_answer(answer_id, inquiry_id, staff_uuid, answer, answered_at, is_deleted)
+        VALUES (#{answer_id}, #{inquiry_id}, #{staff_uuid}, #{answer}, sysdate, 'N')
+    </insert>
+
+
+    <select id="read" resultType="dev.mvc.inquiry.InquiryAnswerVO" parameterType="int">
+        SELECT *
+        FROM inquiry_answer
+        WHERE answer_id = #{answer_id}
+          AND is_deleted = 'N'
+    </select>
+
+    <select id="readByInquiryId" resultType="dev.mvc.inquiry.InquiryAnswerVO" parameterType="int">
+        SELECT *
+        FROM inquiry_answer
+        WHERE inquiry_id = #{inquiry_id}
+          AND is_deleted = 'N'
+    </select>
+
+
+    <update id="update" parameterType="dev.mvc.inquiry.InquiryAnswerVO">
+        UPDATE inquiry_answer
+        SET answer = #{answer}
+        WHERE answer_id = #{answer_id}
+          AND is_deleted = 'N'
+    </update>
+
+
+    <update id="delete" parameterType="int">
+        UPDATE inquiry_answer
+        SET is_deleted = 'Y'
+        WHERE inquiry_id = #{inquiry_id}
+    </update>
+
+
+    <select id="listByStaffUuid" resultType="dev.mvc.inquiry.InquiryAnswerVO" parameterType="int">
+        SELECT *
+        FROM inquiry_answer
+        WHERE staff_uuid = #{staff_uuid}
+          AND is_deleted = 'N'
+        ORDER BY answered_at DESC
+    </select>
+
+
+</mapper>

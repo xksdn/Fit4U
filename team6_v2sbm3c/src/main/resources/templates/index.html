@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html layout:decorate="~{layout}">
+  <div layout:fragment="content">
+  
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+
+        .hero-section {
+            background: white;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            align-items: center;
+        }
+
+        .hero-text {
+            color: #000; /* 또는 #333, #111 등 어두운 색상 */
+            animation: slideInLeft 1s ease-out;
+        }
+
+        .hero-text h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .hero-text .highlight {
+            color: #000;
+            background: none;
+            -webkit-background-clip: unset;
+            -webkit-text-fill-color: unset;
+        }
+
+        .hero-text p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+            line-height: 1.8;
+        }
+
+        .cta-button {
+            background: linear-gradient(135deg, #96fbc4 0%, #f9f586 100%);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .cta-button:hover {
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.2);
+        }
+
+        .hero-visual {
+            position: relative;
+            animation: slideInRight 1s ease-out;
+        }
+
+        .demo-container {
+            background: linear-gradient(135deg, #84fab0 0%, #8fd3f4 100%);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .ai-avatar {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, #10b981, #34d399);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            animation: pulse 2s infinite;
+        }
+
+        .ai-avatar::before {
+            content: '🤖';
+            font-size: 2rem;
+        }
+
+        .chat-demo {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .chat-message {
+            margin-bottom: 15px;
+            padding: 10px 15px;
+            border-radius: 20px;
+            max-width: 80%;
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        .ai-message {
+            background: #f1f3f4;
+            color: black;
+            margin-right: auto;
+            text-align: left;
+        }
+
+        .user-message {
+            background: #f1f3f4;
+            margin-left: auto;
+            color: #333;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            text-align: center;
+            color: white;
+            margin-top: 20px;
+        }
+
+        .stat-item {
+            animation: fadeIn 1s ease-out 0.5s both;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .features-section {
+            padding: 80px 0;
+            background: #f8f9fa;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 40px;
+            margin-top: 50px;
+        }
+
+        .feature-card {
+            background: white;
+            padding: 40px 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(16, 185, 129, 0.08);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .feature-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #96fbc4 0%, #f9f586 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 1.5rem;
+        }
+
+        .feature-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .feature-card p {
+            color: #666;
+            line-height: 1.8;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            font-size: 1.2rem;
+            color: #666;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .navbar {
+            font-family: "IBM Plex Sans KR", sans-serif;
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            .container {
+                padding: 0 15px;
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        .team-section {
+            padding: 80px 0;
+            background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 40px;
+            margin-top: 50px;
+        }
+
+        .team-card {
+            background: white;
+            padding: 40px 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(16, 185, 129, 0.06);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .team-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: linear-gradient(45deg, #10b981, #34d399);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .team-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .team-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.12);
+        }
+
+        .team-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            background: linear-gradient(45deg, #a7f3d0, #86efac);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .team-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 700;
+        }
+
+        .team-role {
+            color: #10b981;
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 1rem;
+        }
+
+        .team-card p {
+            color: #666;
+            line-height: 1.7;
+            font-size: 0.95rem;
+        }
+            .hero-content {
+                grid-template-columns: 1fr;
+                gap: 40px;
+                text-align: center;
+            }
+
+            .hero-text h1 {
+                font-size: 2.5rem;
+            }
+
+            .features-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+
+            .team-grid {
+                grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+                gap: 30px;
+            }
+        }
+
+        /* 소개 섹션 스타일 */
+        .steam-section {
+            font-family: 'Apple SD Gothic Neo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #f8f9fa;
+            min-height: 100vh;
+        }
+        
+        .mission-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .shero-section {
+            background: #f8f9fa;
+            padding: 30px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+        }
+        
+        .shero-content {
+            position: relative;
+            z-index: 2;
+        }
+        
+        .shero-title {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 24px;
+            line-height: 1.2;
+            text-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .shero-subtitle {
+            font-size: 1.1em;
+            color: #333;
+            line-height: 1.6;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .sphilosophy-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            margin: 0 auto 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(19, 202, 44, 0.856);
+        }
+        
+        .service-section {
+            padding: 30px 60px;
+            background: #f8f9fa;
+        }
+        
+        .mission-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+            margin-bottom: 80px;
+        }
+        
+        .mission-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            border-left: 6px solid #A8E6CF;
+            position: relative;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .mission-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(92, 206, 64, 0.15);
+        }
+        
+        .mission-card h3 {
+            font-size: 1.5em;
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        .mission-card p {
+            color: #4a5568;
+            line-height: 1.8;
+            font-size: 1.1em;
+        }
+        
+        .sphilosophy-statement {
+            background: linear-gradient(135deg, #E4F0D0 0%, #C2D8B9 100%);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            color: #4b6b03;
+            margin-bottom: 60px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .sphilosophy-text {
+            font-size: 1.8em;
+            font-weight: 500;
+            line-height: 1.5;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .sphilosophy-subtext {
+            font-size: 1.1em;
+            opacity: 0.9;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .values-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+        }
+        
+        .value-card {
+            text-align: center;
+            padding: 30px 20px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .value-card:hover {
+            border-color: #42cf42;
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(79, 172, 254, 0.1);
+        }
+        
+        .value-icon {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #F5FFFA 0%, #C8F2C8 100%);
+            border-radius: 50%;
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+        }
+        
+        .value-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #2d3748;
+            margin-bottom: 12px;
+        }
+        
+        .value-desc {
+            color: #4a5568;
+            line-height: 1.6;
+            font-size: 0.95em;
+        }
+        
+        @media (max-width: 768px) {
+            .shero-section {
+                padding: 60px 30px;
+            }
+            
+            .shero-title {
+                font-size: 2.2em;
+            }
+            
+            .service-section {
+                padding: 60px 30px;
+            }
+            
+            .mission-grid {
+                grid-template-columns: 1fr;
+                gap: 30px;
+            }
+            
+            .values-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+            }
+            
+            .sphilosophy-statement {
+                padding: 40px 30px;
+            }
+            
+            .sphilosophy-text {
+                font-size: 1.4em;
+            }
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .content_body {
+            padding: 0;
+        }
+    </style>
+
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h1>당신만의 <br><span class="highlight">AI 헬스 트레이너</span></h1>
+                    <p>개인 맞춤형 운동 계획부터 실시간 자세 교정까지, 인공지능이 <br>제공하는 전문적인 헬스 트레이닝을 경험하세요. 언제 어디서나 <br>당신의 건강한 라이프스타일을 지원합니다.</p>
+                    <a href="#" class="cta-button">체험 시작하기</a>
+                </div>
+                
+                <div class="hero-visual">
+                    <div class="demo-container">
+                        <div class="chat-demo">
+                            <div class="chat-message user-message">
+                                오늘 어떤 운동을 하면 좋을까요?
+                            </div>
+                            <div class="chat-message ai-message">
+                                어제 상체 운동을 하셨으니, 오늘은 하체 <br>집중 운동을 추천드려요! 스쿼트 3세트로<br>시작해보세요 💪
+                            </div>
+                        </div>
+                        <div class="stats">
+                            <div class="stat-item">
+                                <span class="stat-number">-30만</span>
+                                <span class="stat-label">비용 절감</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number">1000+</span>
+                                <span class="stat-label">운동 프로그램</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number">95%</span>
+                                <span class="stat-label">만족도</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section">
+        <div class="container">
+            <h2 class="section-title">AI 헬스 트레이너만의 특별한 기능</h2>
+            <p class="section-subtitle">최첨단 인공지능 기술로 당신의 건강한 삶을 완벽하게 지원합니다</p>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <h3>개인 맞춤 운동 계획</h3>
+                    <p>체력 수준, 목표, 선호도를 분석하여 당신만을 위한 최적의 운동 프로그램을 제공합니다.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">🍎</div>
+                    <h3>개인 맞춤 식단 계획</h3>
+                    <p>개인의 건강 상태와 운동 목표에 맞는 영양 균형잡힌 식단을 AI가 추천해드립니다.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">🤖</div>
+                    <h3>24시간 AI 코칭</h3>
+                    <p>언제든지 질문하고 조언을 받을 수 있는 전문 AI 트레이너가 항상 함께합니다.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3>레포트 생성</h3>
+                    <p>운동 진행률과 건강 데이터를 분석한 상세한 리포트로 목표 달성을 체계적으로 관리합니다.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">🏆</div>
+                    <h3>동기부여 시스템</h3>
+                    <p>성취 배지, 챌린지, 커뮤니티 기능으로 꾸준한 운동 습관을 만들어갑니다.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">📅</div>
+                    <h3>일일 운동 알림</h3>
+                    <p>맞춤형 알림으로 운동 루틴을 잊지 않고 꾸준히 실천할 수 있도록 도와드립니다.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team Section -->
+    <section class="steam-section">
+        <div class="mission-container">
+            <!-- Hero Section -->
+            <div class="shero-section">
+                <div class="shero-content">
+                    <div class="sphilosophy-icon pulse-animation">
+                        <span style="font-size: 2em;">💪</span>
+                    </div>
+                    <h1 class="shero-title">우리가 이 서비스를<br>만든 이유</h1>
+                    <p class="shero-subtitle">
+                        건강한 삶은 선택이 아닌 권리입니다.<br>
+                        모든 사람이 자신만의 건강한 라이프스타일을 찾을 수 있도록 돕고 싶었습니다.
+                    </p>
+                </div>
+            </div>
+            
+            <!-- Service Section -->
+            <div class="service-section">
+                <!-- Philosophy Statement -->
+                <div class="sphilosophy-statement">
+                    <div class="sphilosophy-text">모두가 건강할 권리가 있습니다</div>
+                    <div class="sphilosophy-subtext">
+                        바쁜 일상 속에서도 누구나 쉽게 접근할 수 있는<br>
+                        개인 맞춤형 건강 솔루션을 제공합니다
+                    </div>
+                </div>
+                
+                <!-- Mission Cards -->
+                <div class="mission-grid">
+                    <div class="mission-card">
+                        <h3>🎯 우리의 미션</h3>
+                        <p>
+                            현대인들의 바쁜 라이프스타일에 맞춰 언제 어디서나 접근 가능한 AI 헬스 트레이너를 제공합니다. 
+                            개인의 체력 수준과 목표에 따른 맞춤형 운동 프로그램으로 건강한 습관 형성을 돕습니다.
+                        </p>
+                    </div>
+                    
+                    <div class="mission-card">
+                        <h3>🌟 우리의 비전</h3>
+                        <p>
+                            건강 관리의 문턱을 낮춰 모든 사람이 쉽게 시작할 수 있는 환경을 만듭니다. 
+                            AI 기술을 통해 개인 트레이너 수준의 전문적인 케어를 누구나 받을 수 있는 세상을 꿈꿉니다.
+                        </p>
+                    </div>
+                </div>
+                
+                <!-- Core Values -->
+                <div class="values-grid">
+                    <div class="value-card">
+                        <div class="value-icon">🤝</div>
+                        <div class="value-title">접근성</div>
+                        <div class="value-desc">
+                            시간과 장소의 제약 없이<br>
+                            누구나 쉽게 이용할 수 있는<br>
+                            서비스를 만듭니다
+                        </div>
+                    </div>
+                    
+                    <div class="value-card">
+                        <div class="value-icon">🎯</div>
+                        <div class="value-title">개인화</div>
+                        <div class="value-desc">
+                            각자의 체력과 목표에 맞는<br>
+                            개인 맞춤형 솔루션으로<br>
+                            최적의 결과를 제공합니다
+                        </div>
+                    </div>
+                    
+                    <div class="value-card">
+                        <div class="value-icon">💡</div>
+                        <div class="value-title">혁신</div>
+                        <div class="value-desc">
+                            최신 AI 기술을 활용해<br>
+                            기존의 한계를 뛰어넘는<br>
+                            새로운 경험을 선사합니다
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+
+  </div>
+</html>

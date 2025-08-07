@@ -1,0 +1,20 @@
+<div th:fragment="chatbotFragment">
+  <div id="chat-button">💬</div>
+  <div id="chat-box">
+    <div class="chat-header">
+      AI 상담 챗봇
+      <span id="chat-close">×</span>
+    </div>
+    <div class="chat-body">
+      <div class="chat-messages">
+        <div class="chat-message bot">무엇을 도와드릴까요?</div>
+      </div>
+    </div>
+    <div class="chat-input-container">
+      <input type="text" id="chat-input" class="chat-input" placeholder="메시지를 입력하세요..." />
+      <button id="chat-send">전송</button>
+    </div>
+  </div>
+
+  <script src="/js/chatbot.js"></script>
+</div>

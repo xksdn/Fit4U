@@ -1,0 +1,347 @@
+<html layout:decorate="~{layout}"> <!-- layout.html 상속-->
+
+<div layout:fragment="content">
+    <script>
+        window.onload = () => {
+            const addEnterKeyListener = (elementId, nextElementId) => {
+                const element = document.querySelector(`#${elementId}`);
+                if (element) {
+                    element.addEventListener('keypress', (event) => {
+                        if (event.key === 'Enter') {
+                            const nextElement = document.getElementById(nextElementId);
+                            if (nextElement) {
+                                if (nextElement.type === 'submit' || nextElement.onclick) {
+                                    nextElement.click();
+                                } else {
+                                    nextElement.focus();
+                                }
+                            }
+                        }
+                    });
+                }
+            };
+
+            addEnterKeyListener('manager_name', 'manager_phone');
+            addEnterKeyListener('manager_phone', 'btn_identity_check');
+            addEnterKeyListener('auth_code', 'btn_verify_auth');
+        }
+        
+        let identity_check_flag = 0;
+        let auth_check_flag = 0;
+        
+        
+        function check_identity() {
+            let manager_name_tag = document.getElementById("manager_name");
+            let manager_phone_tag = document.getElementById("manager_phone");
+            let manager_name = manager_name_tag.value;
+            let manager_phone = manager_phone_tag.value;
+            let identity_msg_tag = document.getElementById("identity_msg"); 
+            
+            let btn_identity_check_tag = document.getElementById('btn_identity_check');
+            btn_identity_check_tag.disabled = true; 
+            
+            if(manager_name.trim() === '') {
+                identity_msg_tag.innerHTML = '이름을 입력해주세요.';
+                identity_msg_tag.classList.add('span_warning');
+                identity_msg_tag.classList.remove('span_success');
+                btn_identity_check_tag.disabled = false;
+                return false;
+            }
+            
+            if(manager_phone.trim() === '') {
+                identity_msg_tag.innerHTML = '전화번호를 입력해주세요.';
+                identity_msg_tag.classList.add('span_warning');
+                identity_msg_tag.classList.remove('span_success');
+                btn_identity_check_tag.disabled = false;
+                return false;
+            }
+            
+            fetch("/staff/manager_check", {
+                "method": "POST",
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({manager_name, manager_phone}) 
+            })
+            .then(response => response.json())
+            .then(rdata => {
+                if (rdata["identity_check_flag"] == 1) {
+                    identity_msg_tag.innerHTML = '✓ 본인 확인이 완료 되었습니다.';
+                    identity_check_flag = 1;
+                    identity_msg_tag.classList.add('span_success');
+                    identity_msg_tag.classList.remove('span_warning');
+                    
+                    // 인증 섹션 활성화
+                    document.getElementById('auth_section').style.display = 'block';
+                    document.getElementById('btn_send_email_auth').disabled = false;
+                    document.getElementById('btn_send_phone_auth').disabled = false;
+                    document.getElementById('manager_email').disabled = false;
+                    
+                    // 이메일 자동 설정 (서버에서 받은 이메일 정보가 있다면)
+                    if(rdata["manager_email"]) {
+                        document.getElementById('manager_email').value = rdata["manager_email"];
+                    }
+                    
+                    // 전화번호 표시용 필드에 입력된 전화번호 복사
+                    document.getElementById('manager_phone_display').value = manager_phone;
+                } else {
+                    btn_identity_check_tag.disabled = false;
+                    identity_msg_tag.innerHTML = '등록된 관리자 정보가 아닙니다. 이름과 전화번호를 확인해주세요.';
+                    identity_msg_tag.classList.add('span_warning');
+                    identity_msg_tag.classList.remove('span_success');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                identity_msg_tag.innerHTML = '서버 오류가 발생했습니다. 다시 시도해주세요.';
+                identity_msg_tag.classList.add('span_warning');
+                identity_msg_tag.classList.remove('span_success');
+                btn_identity_check_tag.disabled = false;
+            });
+        }
+        
+        function send_email_auth() {
+            let manager_email_tag = document.getElementById("manager_email");
+            let manager_email = manager_email_tag.value;
+            let auth_msg_tag = document.getElementById("auth_msg");
+            
+            let btn_send_email_auth_tag = document.getElementById('btn_send_email_auth');
+            btn_send_email_auth_tag.disabled = true;
+            
+            if(manager_email.trim() === '') {
+                auth_msg_tag.innerHTML = '이메일을 입력해주세요.';
+                auth_msg_tag.classList.add('span_warning');
+                auth_msg_tag.classList.remove('span_success');
+                btn_send_email_auth_tag.disabled = false;
+                return false;
+            }
+            
+            fetch("/staff/send_email_auth", {
+                "method": "POST",
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({manager_email}) 
+            })
+            .then(response => response.json())
+            .then(rdata => {
+                if (rdata["send_flag"] == 1) {
+                    auth_msg_tag.innerHTML = '✓ 이메일로 인증번호가 전송되었습니다.';
+                    auth_msg_tag.classList.add('span_success');
+                    auth_msg_tag.classList.remove('span_warning');
+                    
+                    // 인증번호 입력 필드 및 확인 버튼 활성화
+                    document.getElementById('auth_code').disabled = false;
+                    document.getElementById('btn_verify_auth').disabled = false;
+                    
+                    // 전화번호 인증 비활성화
+                    document.getElementById('btn_send_phone_auth').disabled = true;
+                    
+                    document.getElementById('auth_code').focus();
+                } else {
+                    btn_send_email_auth_tag.disabled = false;
+                    auth_msg_tag.innerHTML = '이메일 인증번호 전송에 실패했습니다.';
+                    auth_msg_tag.classList.add('span_warning');
+                    auth_msg_tag.classList.remove('span_success');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                auth_msg_tag.innerHTML = '서버 오류가 발생했습니다. 다시 시도해주세요.';
+                auth_msg_tag.classList.add('span_warning');
+                auth_msg_tag.classList.remove('span_success');
+                btn_send_email_auth_tag.disabled = false;
+            });
+        }
+        
+        function send_phone_auth() {
+            let manager_phone_tag = document.getElementById("manager_phone");
+            let manager_phone = manager_phone_tag.value;
+            let auth_msg_tag = document.getElementById("auth_msg");
+            
+            let btn_send_phone_auth_tag = document.getElementById('btn_send_phone_auth');
+            btn_send_phone_auth_tag.disabled = true;
+            
+            fetch("/staff/send_phone_auth", {
+                "method": "POST",
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({manager_phone}) 
+            })
+            .then(response => response.json())
+            .then(rdata => {
+                if (rdata["send_flag"] == 1) {
+                    auth_msg_tag.innerHTML = '✓ 전화번호로 인증번호가 전송되었습니다.';
+                    auth_msg_tag.classList.add('span_success');
+                    auth_msg_tag.classList.remove('span_warning');
+                    
+                    // 인증번호 입력 필드 및 확인 버튼 활성화
+                    document.getElementById('auth_code').disabled = false;
+                    document.getElementById('btn_verify_auth').disabled = false;
+                    
+                    // 이메일 인증 비활성화
+                    document.getElementById('btn_send_email_auth').disabled = true;
+                    
+                    document.getElementById('auth_code').focus();
+                } else {
+                    btn_send_phone_auth_tag.disabled = false;
+                    auth_msg_tag.innerHTML = '전화번호 인증번호 전송에 실패했습니다.';
+                    auth_msg_tag.classList.add('span_warning');
+                    auth_msg_tag.classList.remove('span_success');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                auth_msg_tag.innerHTML = '서버 오류가 발생했습니다. 다시 시도해주세요.';
+                auth_msg_tag.classList.add('span_warning');
+                auth_msg_tag.classList.remove('span_success');
+                btn_send_phone_auth_tag.disabled = false;
+            });
+        }
+        
+        function verify_auth() {
+            let auth_code_tag = document.getElementById("auth_code");
+            let auth_code = auth_code_tag.value;
+            let auth_verify_msg_tag = document.getElementById("auth_verify_msg");
+            
+            let btn_verify_auth_tag = document.getElementById('btn_verify_auth');
+            btn_verify_auth_tag.disabled = true;
+            
+            if(auth_code.trim() === '') {
+                auth_verify_msg_tag.innerHTML = '인증번호를 입력해주세요.';
+                auth_verify_msg_tag.classList.add('span_warning');
+                auth_verify_msg_tag.classList.remove('span_success');
+                btn_verify_auth_tag.disabled = false;
+                return false;
+            }
+            
+            // 세션에 저장된 인증코드와 비교하는 엔드포인트로 변경
+            fetch("/staff/verify_auth_code", {
+                "method": "POST",
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({auth_code}) 
+            })
+            .then(response => response.json())
+            .then(rdata => {
+                if (rdata["verify_flag"] == 1) {
+                    auth_verify_msg_tag.innerHTML = '✓ 인증이 완료 되었습니다.';
+                    auth_check_flag = 1;
+                    auth_verify_msg_tag.classList.add('span_success');
+                    auth_verify_msg_tag.classList.remove('span_warning');
+                    document.getElementById('btn_verify').focus();              
+                } else {
+                    btn_verify_auth_tag.disabled = false;
+                    auth_verify_msg_tag.innerHTML = '인증번호가 일치하지 않습니다.';
+                    auth_verify_msg_tag.classList.add('span_warning');
+                    auth_verify_msg_tag.classList.remove('span_success');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                auth_verify_msg_tag.innerHTML = '서버 오류가 발생했습니다. 다시 시도해주세요.';
+                auth_verify_msg_tag.classList.add('span_warning');
+                auth_verify_msg_tag.classList.remove('span_success');
+                btn_verify_auth_tag.disabled = false;
+            });
+        }
+
+        function check() {
+            let identity_msg_tag = document.getElementById("identity_msg");
+            let auth_verify_msg_tag = document.getElementById("auth_verify_msg");
+            
+            if(identity_check_flag == 0) {
+                identity_msg_tag.innerHTML = '본인 확인은 필수 입니다.';
+                identity_msg_tag.classList.add('span_warning');
+                identity_msg_tag.classList.remove('span_success');
+                return false;
+            }
+            
+            if(auth_check_flag == 0) {
+                auth_verify_msg_tag.innerHTML = '인증 확인은 필수 입니다.';
+                auth_verify_msg_tag.classList.add('span_warning');
+                auth_verify_msg_tag.classList.remove('span_success');
+                return false;
+            }
+            
+            document.getElementById("frm").submit();
+        }
+
+    </script>
+
+    <!-- Fixed navbar를 위한 상단 여백 -->
+    <div class="navbar-padding-wrapper">
+        <div class="signup-container">
+            <div class="form-header">
+                <h1>관리자 확인</h1>
+                <p>관리자 정보를 확인하여 인증하세요.</p>
+            </div>
+
+            <form name="frm" id="frm" method="post" action="/staff/verify">
+                <div class="form-group">
+                    <label for="manager_name">이름 <span class="required">*</span></label>
+                    <input type="text" name="manager_name" id="manager_name" value="" autofocus
+                           class="form-control" placeholder="관리자 이름을 입력하세요">
+                </div>
+
+                <div class="form-group">
+                    <label for="manager_phone">전화번호 <span class="required">*</span><span id="identity_msg" style="padding-left: 10px;"></span></label>
+                    <div class="input-container">
+                        <input type="tel" name="manager_phone" id="manager_phone" value=""
+                               class="form-control" placeholder="전화번호를 입력하세요 (예: 01012345678)">
+                        <button type="button" id="btn_identity_check" onclick="check_identity()" class="btn btn-primary btn-sm">본인 확인</button>        
+                    </div>
+                </div>
+                
+                <!-- 인증 섹션 (처음에는 숨김) -->
+                <div id="auth_section" style="display: none;">
+                    <div class="form-group">
+                        <div style="background-color: #f8f9fa; border: 1px solid #dee2e6; border-radius: 5px; padding: 15px; margin-bottom: 20px;">
+                            <h5 style="margin: 0 0 10px 0; color: #495057;">📱 인증 방법 선택</h5>
+                            <p style="margin: 0; color: #6c757d; font-size: 14px;">
+                                이메일 또는 전화번호 중 <strong>하나의 방법</strong>으로만 인증하시면 됩니다.<br>
+                                원하시는 방법을 선택하여 인증번호를 받아주세요.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="manager_email">이메일 <span id="auth_msg" style="padding-left: 10px;"></span></label>
+                        <div class="input-container">
+                            <input type="email" name="manager_email" id="manager_email" value="" disabled
+                                   placeholder="이메일을 입력하세요" class="form-control">
+                            <button type="button" id="btn_send_email_auth" onclick="send_email_auth()" class="btn btn-primary btn-sm" disabled>이메일 인증</button>       
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="manager_phone_auth">전화번호 인증</label>
+                        <div class="input-container">
+                            <input type="tel" name="manager_phone_display" id="manager_phone_display" value="" readonly
+                                   placeholder="전화번호" class="form-control">
+                            <button type="button" id="btn_send_phone_auth" onclick="send_phone_auth()" class="btn btn-primary btn-sm" disabled>SMS 인증</button>       
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="auth_code">인증번호 <span class="required">*</span><span id="auth_verify_msg" style="padding-left: 10px;"></span></label>
+                        <div class="input-container">
+                            <input type="text" name="auth_code" id="auth_code" value="" disabled
+                                   placeholder="인증번호를 입력하세요" class="form-control">
+                            <button type="button" id="btn_verify_auth" onclick="verify_auth()" class="btn btn-primary btn-sm" disabled>인증 확인</button>       
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" onclick="check();" id="btn_verify" class="btn btn-primary" style="width: 100%;">관리자 인증 완료</button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+</html>

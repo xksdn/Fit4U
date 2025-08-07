@@ -1,0 +1,265 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.mvc.member_contact.MemberContactDAOInter">
+
+<!-- insert  블록 시작 -->
+<insert id="insertContactDetailsFromVO" parameterType="dev.mvc.member_contact.ContactDetailsVO">
+
+    <selectKey keyProperty="contact_details_id" resultType="int" order="BEFORE">
+      SELECT contact_details_seq.nextval FROM dual
+    </selectKey>
+    
+  INSERT INTO contact_details (
+    contact_details_id,
+    contact_details_title,
+    contact_details_text_content,
+    contact_details_file_name,
+    contact_details_file_path,
+    contact_details_text_prompt,
+    contact_details_image_prompt,
+    contact_details_preview_url,
+    contact_details_rdate,
+    contact_details_mdate,
+    contact_details_tags
+  ) VALUES (
+    #{contact_details_id},
+    #{contact_details_title},
+    #{contact_details_text_content},
+    #{contact_details_file_name},
+    #{contact_details_file_path},
+    #{contact_details_text_prompt},
+    #{contact_details_image_prompt},
+    #{contact_details_preview_url},
+    SYSDATE,
+    SYSDATE,
+    #{contact_details_tags}
+  )
+</insert>
+
+<insert id="insertStaffSendFromVO" parameterType="dev.mvc.member_contact.StaffSendVO">
+  
+  <selectKey keyProperty="staff_send_id" resultType="int" order="BEFORE">
+    SELECT staff_send_seq.NEXTVAL FROM dual
+  </selectKey>
+
+  INSERT INTO staff_send (
+    staff_send_id,
+    member_uuid,
+    staff_uuid,
+    contact_details_id,
+    send_rdate,
+    contact_type
+  ) VALUES (
+    #{staff_send_id},
+    #{member_uuid},
+    #{staff_uuid},
+    #{contact_details_id},
+    SYSDATE,
+    #{contact_type}
+  )
+
+</insert>
+
+<!-- insert 블록 종료 -->
+
+<select id="selectContactDetailsVOFromContactDetailsID" 
+        resultType="dev.mvc.member_contact.ContactDetailsVO" 
+        parameterType="int">
+  SELECT 
+    contact_details_id,
+    contact_details_title,
+    contact_details_text_content,
+    contact_details_file_name,
+    contact_details_file_path,
+    contact_details_text_prompt,
+    contact_details_image_prompt,
+    contact_details_preview_url,
+    contact_details_rdate,
+    contact_details_mdate,
+    contact_details_tags
+  FROM contact_details
+  WHERE contact_details_id = #{contact_details_id}
+</select>
+
+<select id="selectStaffSendVOFromStaffSendID"  
+        resultType="dev.mvc.member_contact.StaffSendVO" 
+        parameterType="int">
+  SELECT 
+    staff_send_id,
+    member_uuid,
+    staff_uuid,
+    contact_details_id,
+    send_rdate,
+    contact_type
+  FROM staff_send
+  WHERE staff_send_id = #{staff_send_id}
+</select>
+
+<select id="countContactDetailsIDFromContactDetailsID" resultType ="int" parameterType = "int" >
+    SELECT count(contact_details_id)
+    FROM  contact_details
+    WHERE contact_details_id = #{contact_details_id}
+</select>
+
+<select id="countStaffSendIDFromStaffSendID" resultType ="int" parameterType = "int" >
+    SELECT count(staff_send_id)
+    FROM  staff_send
+    WHERE staff_send_id = #{staff_send_id}
+</select>
+
+
+<select id="selectStaffSendIDListFromStaffUUID" resultType= "int" parameterType = "int">
+  SELECT staff_send_id
+  FROM  staff_send
+  WHERE staff_uuid = #{staff_uuid}
+ </select>
+ 
+ <select id="selectContactDetailsIDListFromStaffSendID" resultType = "int" parameterType = "int">
+    SELECT contact_details_id
+    FROM  staff_send
+    WHERE staff_send_id = #{staff_send_id}
+ </select>
+ 
+ <select id="countTotalStaffSendRecord" resultType = "int">
+  SELECT count(staff_send_id)
+  FROM  staff_send
+ </select>
+ 
+ <select id="countTodayStaffSendRecord" resultType ="int">
+  SELECT count(staff_send_id)
+  FROM  staff_send
+  WHERE TRUNC(send_rdate) = TRUNC(SYSDATE)
+ </select>
+ 
+ 
+ <select id="staff_send_search_paging"
+        resultType="dev.mvc.member_contact.StaffSendVO"
+        parameterType="Map">
+  SELECT staff_send_id,
+         member_uuid,
+         staff_uuid,
+         contact_details_id,
+         contact_type,
+         send_rdate,
+         staff_id,
+         member_id,
+         r
+  FROM (
+    SELECT staff_send_id,
+           member_uuid,
+           staff_uuid,
+           contact_details_id,
+           contact_type,
+           TO_CHAR(send_rdate, 'YYYY-MM-DD HH24:MI:SS') AS send_rdate,
+           staff_id,
+           member_id,
+           ROWNUM AS r
+    FROM (
+      SELECT ss.staff_send_id,
+             ss.member_uuid,
+             ss.staff_uuid,
+             ss.contact_details_id,
+             ss.contact_type,
+             ss.send_rdate,
+             s.staff_id,
+             m.member_id
+      FROM staff_send ss
+      INNER JOIN staff s ON ss.staff_uuid = s.staff_uuid
+      INNER JOIN member m ON ss.member_uuid = m.member_uuid
+      
+      <where>
+        <!-- 전체 검색 -->
+        <if test="word != null and word != ''">
+          (
+            TO_CHAR(ss.staff_send_id) LIKE '%' || #{word} || '%' OR
+            TO_CHAR(ss.member_uuid) LIKE '%' || #{word} || '%' OR
+            TO_CHAR(ss.staff_uuid) LIKE '%' || #{word} || '%' OR
+            TO_CHAR(ss.send_rdate, 'YYYY-MM-DD HH24:MI:SS') LIKE '%' || #{word} || '%' OR
+            UPPER(s.staff_id) LIKE '%' || UPPER(#{word}) || '%' OR
+            UPPER(m.member_id) LIKE '%' || UPPER(#{word}) || '%' OR
+            UPPER(ss.contact_type) LIKE '%' || UPPER(#{word}) || '%'
+          )
+        </if>
+
+        <!-- 개별 조건 -->
+        <if test="staff_id != null and staff_id != ''">
+          AND UPPER(s.staff_id) LIKE '%' || UPPER(#{staff_id}) || '%'
+        </if>
+        <if test="member_id != null and member_id != ''">
+          AND UPPER(m.member_id) LIKE '%' || UPPER(#{member_id}) || '%'
+        </if>
+        <if test="contact_type != null and contact_type != ''">
+          AND UPPER(ss.contact_type) LIKE '%' || UPPER(#{contact_type}) || '%'
+        </if>
+
+        <!-- 전송일 범위 검색 -->
+        <if test="rdate_start != null and rdate_start != ''">
+          AND ss.send_rdate <![CDATA[>=]]> TO_DATE(#{rdate_start}, 'YYYY-MM-DD')
+        </if>
+        <if test="rdate_end != null and rdate_end != ''">
+          AND ss.send_rdate <![CDATA[<=]]> TO_DATE(#{rdate_end}, 'YYYY-MM-DD')
+        </if>
+      </where>
+
+      <!-- 정렬 -->
+      <choose>
+        <when test="orderColumns != null and orderColumns.size() > 0">
+          ORDER BY
+          <foreach collection="orderColumns" item="col" separator=",">
+            ${col}
+          </foreach>
+        </when>
+        <otherwise>
+          ORDER BY ss.send_rdate DESC
+        </otherwise>
+      </choose>
+    )
+  )
+  WHERE r <![CDATA[>=]]> #{start_num} AND r <![CDATA[<=]]> #{end_num}
+</select>
+
+<select id="count_staff_send_record"
+        resultType="int"
+        parameterType="Map">
+  SELECT COUNT(*)
+  FROM staff_send ss
+  INNER JOIN staff s ON ss.staff_uuid = s.staff_uuid
+  INNER JOIN member m ON ss.member_uuid = m.member_uuid
+  <where>
+    <!-- 전체 검색어 검색 -->
+    <if test="word != null and word != ''">
+      (
+        TO_CHAR(ss.staff_send_id) LIKE '%' || #{word} || '%' OR
+        TO_CHAR(ss.member_uuid) LIKE '%' || #{word} || '%' OR
+        TO_CHAR(ss.staff_uuid) LIKE '%' || #{word} || '%' OR
+        TO_CHAR(ss.send_rdate, 'YYYY-MM-DD HH24:MI:SS') LIKE '%' || #{word} || '%' OR
+        UPPER(s.staff_id) LIKE '%' || UPPER(#{word}) || '%' OR
+        UPPER(m.member_id) LIKE '%' || UPPER(#{word}) || '%' OR
+        UPPER(ss.contact_type) LIKE '%' || UPPER(#{word}) || '%'
+      )
+    </if>
+
+    <!-- 개별 조건 검색 -->
+    <if test="staff_id != null and staff_id != ''">
+      AND UPPER(s.staff_id) LIKE '%' || UPPER(#{staff_id}) || '%'
+    </if>
+    <if test="member_id != null and member_id != ''">
+      AND UPPER(m.member_id) LIKE '%' || UPPER(#{member_id}) || '%'
+    </if>
+    <if test="contact_type != null and contact_type != ''">
+      AND UPPER(ss.contact_type) LIKE '%' || UPPER(#{contact_type}) || '%'
+    </if>
+
+    <!-- 전송일 범위 -->
+    <if test="rdate_start != null and rdate_start != ''">
+      AND ss.send_rdate <![CDATA[>=]]> TO_DATE(#{rdate_start}, 'YYYY-MM-DD')
+    </if>
+    <if test="rdate_end != null and rdate_end != ''">
+      AND ss.send_rdate <![CDATA[<=]]> TO_DATE(#{rdate_end}, 'YYYY-MM-DD')
+    </if>
+  </where>
+</select>
+
+
+</mapper>

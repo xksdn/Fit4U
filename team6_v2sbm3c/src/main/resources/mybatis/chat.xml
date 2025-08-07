@@ -1,0 +1,296 @@
+<?xml version="1.0" encoding="UTF-8"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ 
+<mapper namespace="dev.mvc.chat.ChatDAOInter">
+<!-- Member_uuid를 통해 유저가 만들었던 트레이너 채팅방 id검색 -->
+  <select id="select_session_from_member_uuid" resultType="int" parameterType = "int">
+    SELECT trainer_chat_id
+    FROM trainer_chat_session
+    WHERE member_uuid = #{member_uuid}
+  </select>
+  
+  <!-- member_uuid를 통해 유저가 만들었던 트레이너 채팅방의 id, title, rdate(생성일), trainer_name 조회 -->
+  <select id="selectTrainerChatSessionByMemberUuid" parameterType="map" resultType="dev.mvc.chat.TrainerChatSessionVO">
+      SELECT 
+          tcs.trainer_chat_id, 
+          tcs.trainer_id, 
+          t.trainer_name,              -- 조인하여 트레이너 이름 추가
+          tcs.trainer_chat_title, 
+          tcs.trainer_chat_session_rdate, 
+          tcs.trainer_chat_count, 
+          tcs.trainer_chat_good, 
+          tcs.trainer_chat_visible
+      FROM 
+          trainer_chat_session tcs
+      JOIN 
+          trainer t
+          ON tcs.trainer_id = t.trainer_id
+      WHERE 
+          tcs.member_uuid = #{member_uuid}
+      <if test="trainer_id != null and trainer_id != 0">
+          AND tcs.trainer_id = #{trainer_id}
+      </if>
+      <if test="searchKeyword != null and searchKeyword != ''">
+          AND tcs.trainer_chat_title LIKE '%' || #{searchKeyword} || '%'
+      </if>
+      <if test="onlyFavorites != null and onlyFavorites != ''">
+          AND tcs.trainer_chat_good = 'Y'
+      </if>
+      AND tcs.trainer_chat_visible = 'Y'
+      ORDER BY 
+          tcs.trainer_chat_session_rdate ${dateOrder},
+          tcs.trainer_chat_title ${titleOrder}
+  </select>
+  
+  <update id="update_to_favorite_N_chat_session" parameterType= "int">
+    UPDATE trainer_chat_session 
+    SET TRAINER_CHAT_GOOD = 'N' , TRAINER_CHAT_MDATE = SYSDATE
+    WHERE TRAINER_CHAT_ID = #{TRAINER_CHAT_ID}
+  </update>
+  
+  <update id="update_to_favorite_Y_chat_session" parameterType= "int">
+    UPDATE trainer_chat_session 
+    SET TRAINER_CHAT_GOOD = 'Y' , TRAINER_CHAT_MDATE = SYSDATE
+    WHERE TRAINER_CHAT_ID = #{TRAINER_CHAT_ID}
+  </update>
+  
+  <!-- FK를 통해 현재 즐겨찾기 상태 확인 -->
+  <select id="selectFavoriteFromTrainerChatId" parameterType="int" resultType="String">
+    SELECT TRAINER_CHAT_GOOD
+    FROM trainer_chat_session
+    WHERE trainer_chat_id = #{trainer_chat_id}
+  </select>
+  
+  <!-- member_uuid 로 부터 사용 이력이 있는 트레이너 ID를 중복없이 가져옴 -->
+  <select id="selectTrainerIdListByMemberUuid" parameterType="int" resultType="int">
+    SELECT DISTINCT trainer_id
+    FROM trainer_chat_session
+    WHERE member_uuid = #{member_uuid} AND trainer_chat_visible = 'Y' 
+  </select>
+  
+  <select id="selectTrainerInfoFromTrainerID" parameterType="int" resultType="dev.mvc.chat.TrainerVO">
+    SELECT trainer_id, trainer_name, trainer_speech_type, trainer_language, trainer_image_path, 
+             trainer_tts, trainer_age, trainer_gender, trainer_token_limit
+    FROM trainer
+    WHERE trainer_id = #{trainer_id}
+  </select>  
+  
+  <select id="selectTrainerIdAndNameFromTrainerID" parameterType="int" resultType="map">
+    SELECT trainer_id, trainer_name
+    FROM trainer
+    WHERE trainer_id = #{trainer_id}
+  </select>   
+  
+ <select id="selectMessageHistoryFromTrainerChatId" parameterType="int" resultType="dev.mvc.chat.MessageHistoryDTO">
+    SELECT
+        ms.message_send_id,
+        m.message_id,
+        m.message_content,
+        m.message_content_type,
+        m.message_token_use,
+        ms.message_send_rdate,
+        ms.message_sender_type,
+        ms.trainer_chat_id
+    FROM
+        message_send ms
+    JOIN
+        message m ON ms.message_id = m.message_id
+    WHERE
+        ms.trainer_chat_id = #{trainer_chat_id}
+    ORDER BY
+        ms.message_send_rdate ASC
+</select>
+
+<insert id="insertMessageFromMemberInput" parameterType="dev.mvc.chat.MessageVO">
+  
+  <selectKey keyProperty="message_id" resultType="int" order="BEFORE">
+    SELECT message_seq.nextval FROM dual
+  </selectKey>
+
+  INSERT INTO MESSAGE 
+      (message_id, message_content, message_rdate, message_content_type, message_token_use)
+  VALUES 
+      (#{message_id}, #{message_content}, SYSDATE, #{message_content_type}, #{message_token_use})
+      
+</insert>
+
+<select id="selectTrainerIDFromTrainerChatID" parameterType = "int" resultType = "int">
+  select trainer_id
+  FROM trainer_chat_session
+  where trainer_chat_id = #{trainer_chat_id}
+ </select>
+ 
+ <insert id="insertMessageSendFromLangChainResponse" parameterType = "dev.mvc.chat.MessageSendVO">
+   INSERT INTO message_send (MESSAGE_SEND_ID, MESSAGE_ID, TRAINER_CHAT_ID, MESSAGE_SEND_RDATE, MESSAGE_SENDER_TYPE)
+          VALUES(message_send_seq.nextval, #{message_id}, #{trainer_chat_id}, SYSDATE, 'AI')
+ </insert>
+ 
+ <update id="increaseTrainerChatMessageCount" parameterType = "int">
+   UPDATE trainer_chat_session 
+    SET trainer_chat_count = trainer_chat_count + 1
+    WHERE TRAINER_CHAT_ID = #{TRAINER_CHAT_ID}
+ </update>
+ 
+ <update id="decreaseTrainerChatMessageCount" parameterType = "int">
+   UPDATE trainer_chat_session 
+    SET trainer_chat_count = trainer_chat_count - 1
+    WHERE TRAINER_CHAT_ID = #{TRAINER_CHAT_ID}
+ </update>
+  
+  <update id="updateTrainerIdFromTrainerChatIdAndTrainerId" parameterType = "map">
+    UPDATE   trainer_chat_session 
+    SET        trainer_id = #{trainer_id}
+    WHERE    trainer_chat_id = #{trainer_chat_id}
+ </update>
+ 
+ 
+ <!-- 채팅방 생성을 위한 SQL문, 해당 채팅방의 PK(trainer_chat_id)를 알기 위해 selectKey 사용 -->
+ <insert  id="insertNewTrainerChatSessionFrom"  parameterType="dev.mvc.chat.TrainerChatSessionVO">
+ 
+    <selectKey keyProperty="trainer_chat_id" resultType="int" order="BEFORE">
+      SELECT trainer_chat_session_seq.nextval FROM dual
+    </selectKey>
+    
+    INSERT INTO trainer_chat_session (trainer_chat_id, member_uuid, trainer_id, trainer_chat_title, trainer_chat_session_rdate,
+                                                      trainer_chat_count, trainer_chat_seq, trainer_chat_good, trainer_chat_visible)
+                                            VALUES(#{trainer_chat_id}, #{member_uuid}, #{trainer_id}, #{trainer_chat_title}, SYSDATE,
+                                                       0, #{trainer_chat_seq}, 'N', 'Y')
+    
+ </insert>
+ 
+ <!-- 회원이 몇개의 채팅 세션을 가지고 있는 지 확인 -->
+ <select id="countTrainerChatFromMemberUUID" parameterType="int" resultType="int">
+  SELECT count(trainer_chat_id)
+  FROM  trainer_chat_session
+  WHERE member_uuid = #{member_uuid} AND TRAINER_CHAT_VISIBLE = 'Y'
+ </select>
+ 
+ <!-- 회원이 해당 채팅 세션을 삭제 요청 -->
+ <update id="updateTrainerChatVisibleYtoNFromTrainerChatID" parameterType = "int">
+    UPDATE     trainer_chat_session 
+    SET          TRAINER_CHAT_VISIBLE = 'N'
+    WHERE      trainer_chat_id = #{trainer_chat_id}
+  </update>
+  
+ <select id="selectChooseableTrainerIDAndNameList" resultType ="map">
+   select trainer_id, trainer_name
+   FROM trainer
+   WHERE trainer_visible = 'Y'
+ </select>
+ 
+ <select id="selectQuickQuestionIDsFromTrainerChatID" parameterType = "int"  resultType="int">
+  SELECT QUICK_QUESTION_ID
+  FROM  TRAINER_QUICK_QUESTION
+  WHERE  TRAINER_CHAT_ID = #{TRAINER_CHAT_ID} AND IS_VISIBLE = 'Y'
+ </select>
+ 
+ <update id="updateQuickQuestionIsVisibleYtoN" parameterType = "int">
+    UPDATE     TRAINER_QUICK_QUESTION 
+    SET          IS_VISIBLE = 'N'
+    WHERE      QUICK_QUESTION_ID = #{QUICK_QUESTION_ID}
+  </update>
+  
+  <update id="updateQuickQuestionIsVisibleNtoY" parameterType = "int">
+    UPDATE     TRAINER_QUICK_QUESTION 
+    SET          IS_VISIBLE = 'Y'
+    WHERE      QUICK_QUESTION_ID = #{QUICK_QUESTION_ID}
+  </update>
+  
+  <update id="updateChatTitleFromTrainerChatIDAndNewChatTitle" parameterType = "map">
+    UPDATE     trainer_chat_session 
+    SET          trainer_chat_title = #{trainer_chat_title}
+    WHERE      trainer_chat_id = #{trainer_chat_id}
+  </update>
+  
+  <!-- 질의 응답 테이블 영역 -->
+  <!-- member_uuid 를 통해 해당 회원이 FAQ세션이 있는 지 검사(동일 한 회원은 동일한 FAQ 세션을 유지) -->
+  <select id="countFAQChatIDFromMemberUUID" parameterType = "int" resultType="int">
+      SELECT count(faq_chat_id) 
+      FROM  FAQ_CHAT_SESSION
+      WHERE member_uuid = #{member_uuid}
+  </select>
+  
+  <!-- ipid 를 통해 해당 비회원이 FAQ세션이 있는지 검사(비 회원에 대한 검사를 하기 위함-->
+  <select id="countFAQChatIDFromIPID" parameterType = "int" resultType="int">
+      SELECT count(faq_chat_id) 
+      FROM  FAQ_CHAT_SESSION
+      WHERE ip_id = #{ip_id} AND member_uuid IS NULL
+  </select>
+  
+  <!-- FAQChatSession 레코드 생성 -->
+  <insert id="insertFAQChatIDFromIpId" parameterType = "dev.mvc.chat.FaqChatSessionVO">
+      <selectKey keyProperty="faq_chat_id" resultType="int" order="BEFORE">
+          SELECT FAQ_chat_session_seq.nextval FROM dual
+      </selectKey>
+  
+    INSERT INTO FAQ_CHAT_SESSION(
+                  faq_chat_id,
+                  ip_id,
+                  faq_chat_rdate,
+                  faq_chat_count) 
+    VALUES(
+                  #{faq_chat_id},
+                  #{ip_id},
+                  SYSDATE,
+                  1)
+  </insert>
+  
+  <!-- FAQChatSession 레코드 생성 -->
+  <insert id="insertFAQChatIDFromMemberUUID" parameterType = "dev.mvc.chat.FaqChatSessionVO">
+      <selectKey keyProperty="faq_chat_id" resultType="int" order="BEFORE">
+          SELECT FAQ_chat_session_seq.nextval FROM dual
+      </selectKey>
+  
+    INSERT INTO FAQ_CHAT_SESSION(
+                  faq_chat_id,
+                  ip_id,
+                  member_uuid,
+                  faq_chat_rdate,
+                  faq_chat_count) 
+    VALUES(
+                  #{faq_chat_id},
+                  #{ip_id},
+                  #{member_uuid},
+                  SYSDATE,
+                  0)
+  </insert>
+  
+   <insert id="insertMessageSendFromLLAMAResponse" parameterType = "dev.mvc.chat.MessageSendVO">
+     INSERT INTO message_send (MESSAGE_SEND_ID, MESSAGE_ID, faq_chat_id, MESSAGE_SEND_RDATE, MESSAGE_SENDER_TYPE)
+            VALUES(message_send_seq.nextval, #{message_id}, #{faq_chat_id}, SYSDATE, 'AI')
+   </insert>
+  
+  
+  <select id="selectFAQChatIdFromIpID" parameterType="int" resultType = "int">
+      SELECT faq_chat_id
+      FROM  FAQ_CHAT_SESSION
+      WHERE ip_id = #{ip_id} AND member_uuid IS NULL
+  </select>
+  
+  <select id="selectFAQChatIdFromMemberUUID" parameterType="int" resultType = "int">
+      SELECT faq_chat_id
+      FROM  FAQ_CHAT_SESSION
+      WHERE member_uuid = #{member_uuid}
+  </select>
+  
+  <select id="selectMessageContentFromMessageID" parameterType="int" resultType = "String">
+      SELECT message_content
+      FROM  message
+      WHERE message_id = #{message_id}
+  </select>
+  
+  <update id="increaseFAQChatMessageCount" parameterType = "int">
+   UPDATE FAQ_CHAT_SESSION 
+    SET faq_chat_count = faq_chat_count + 1
+    WHERE faq_chat_id = #{faq_chat_id}
+ </update>
+   
+   
+  
+  
+  
+  
+  
+
+</mapper>

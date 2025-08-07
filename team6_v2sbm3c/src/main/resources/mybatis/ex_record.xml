@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.mvc.record.exercise.ExRecordDAOInter">
+
+    <insert id="create" parameterType="dev.mvc.record.exercise.ExRecordVO">
+        <selectKey keyProperty="exrecord_id" resultType="int" order="BEFORE">
+            SELECT ex_record_seq.nextval FROM dual
+        </selectKey>
+        INSERT INTO ex_record (exrecord_id, member_uuid, exrecord_date)
+        VALUES (#{exrecord_id}, #{member_uuid}, #{exrecord_date})
+    </insert>
+
+
+    <select id="list" resultType="dev.mvc.record.exercise.ExRecordVO" parameterType="int">
+        SELECT exrecord_id, member_uuid, exrecord_date
+        FROM ex_record
+        WHERE member_uuid = #{member_uuid}
+    </select>
+
+
+    <select id="read" resultType="dev.mvc.record.exercise.ExRecordVO" parameterType="int">
+        SELECT exrecord_id, member_uuid, exrecord_date
+        FROM ex_record
+        WHERE exrecord_id = #{exrecord_id}
+    </select>
+
+    <select id="findByMemberAndDate" resultType="dev.mvc.record.exercise.ExRecordVO" parameterType="map">
+        SELECT *
+        FROM ex_record
+        WHERE member_uuid = #{member_uuid}
+        AND TO_CHAR(exrecord_date, 'YY/MM/DD') = #{exrecord_date}
+    </select>
+
+    <update id="update" parameterType="dev.mvc.record.exercise.ExRecordVO">
+        UPDATE ex_record
+        SET exrecord_date = #{exrecord_date}
+        WHERE exrecord_id = #{exrecord_id}
+    </update>
+
+
+    <delete id="delete" parameterType="int">
+        DELETE FROM ex_record
+        WHERE exrecord_id = #{exrecord_id}
+    </delete>
+
+</mapper>

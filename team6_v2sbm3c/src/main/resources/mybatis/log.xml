@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="dev.mvc.log.LogDAOInter"> <!-- SB가 자동으로 구현하여 연동하는 interface -->
+
+  <insert id="LoggedIn" parameterType="dev.mvc.log.LoginLogVO" useGeneratedKeys="true" keyProperty="login_log_id" >
+  
+  
+    <!-- 조회 후 LoginLogVO에 login_log_id를 저장하는 것이 핵심인것같다 -->
+    <selectKey keyProperty="login_log_id" resultType="int" order="BEFORE">
+      SELECT login_log_seq.nextval FROM dual
+    </selectKey>
+
+    INSERT INTO member_login_log (
+      login_log_id,
+      member_connect_id,
+      login_log_date
+    ) VALUES (
+      #{login_log_id},
+      #{member_connect_id},
+      SYSDATE
+    )
+   </insert>
+  
+  <update id="LoggedOut" parameterType="Integer">
+    UPDATE member_login_log 
+    SET logout_log_date = SYSDATE
+    WHERE login_log_id = #{login_log_id}
+  </update>
+  
+  <insert id="staffLoggedIn" parameterType="dev.mvc.staff_log.Staff_logVO" useGeneratedKeys="true" keyProperty="staff_log_uuid" >
+  
+    <!-- 조회 후 LoginLogVO에 login_log_id를 저장하는 것이 핵심인것같다 -->
+    <selectKey keyProperty="staff_log_uuid" resultType="int" order="BEFORE">
+      SELECT staff_log_seq.nextval FROM dual
+    </selectKey>
+
+    INSERT INTO staff_log (
+      staff_log_uuid,
+      staff_uuid,
+      staff_login_date,
+      staff_login_ip
+    ) VALUES (
+      #{staff_log_uuid},
+      #{staff_uuid},
+      SYSDATE,
+      #{staff_login_ip}
+    )
+  </insert>
+  
+  <update id="staffLoggedOut" parameterType="Integer">
+    UPDATE staff_log 
+    SET logout_log_date = SYSDATE
+    WHERE login_log_id = #{login_log_id}
+  </update>
+  
+  <select id="find_memeber_connect_id_from_member_uuid_and_ip_id" resultType="int" parameterType = "HashMap">
+    SELECT member_connect_id
+    FROM MEMBER_CONNECT
+    WHERE ip_id = #{ip_id} AND member_uuid = #{member_uuid}
+  </select>
+  
+  <select id="login_log_search_paging"
+        resultType="dev.mvc.log.LoginLogVO"
+        parameterType="Map">
+  SELECT login_log_id,
+         member_connect_id,
+         login_log_date,
+         logout_log_date,
+         member_id,
+         ip_address,
+         r
+  FROM (
+    SELECT ll.login_log_id,
+           ll.member_connect_id,
+           TO_CHAR(ll.login_log_date, 'YYYY-MM-DD HH24:MI:SS') AS login_log_date,
+           TO_CHAR(ll.logout_log_date, 'YYYY-MM-DD HH24:MI:SS') AS logout_log_date,
+           m.member_id,
+           ji.ip_address,
+           ROWNUM AS r
+    FROM (
+      SELECT ll.login_log_id,
+             ll.member_connect_id,
+             ll.login_log_date,
+             ll.logout_log_date,
+             m.member_id,
+             ji.ip_address
+      FROM login_log ll
+      INNER JOIN member_connect mc ON ll.member_connect_id = mc.member_connect_id
+      INNER JOIN member m ON mc.member_uuid = m.member_uuid
+      INNER JOIN join_ip ji ON mc.ip_id = ji.ip_id
+      
+      <where>
+        <!-- 전체 검색 -->
+        <if test="word != null and word != ''">
+          (
+            TO_CHAR(ll.login_log_id) LIKE '%' || #{word} || '%' OR
+            TO_CHAR(ll.member_connect_id) LIKE '%' || #{word} || '%' OR
+            TO_CHAR(ll.login_log_date, 'YYYY-MM-DD HH24:MI:SS') LIKE '%' || #{word} || '%' OR
+            TO_CHAR(ll.logout_log_date, 'YYYY-MM-DD HH24:MI:SS') LIKE '%' || #{word} || '%' OR
+            UPPER(m.member_id) LIKE '%' || UPPER(#{word}) || '%' OR
+            UPPER(ji.ip_address) LIKE '%' || UPPER(#{word}) || '%'
+          )
+        </if>
+
+        <!-- 개별 조건 검색 -->
+        <if test="member_connect_id != null">
+          AND ll.member_connect_id = #{member_connect_id}
+        </if>
+        <if test="member_id != null and member_id != ''">
+          AND UPPER(m.member_id) LIKE '%' || UPPER(#{member_id}) || '%'
+        </if>
+        <if test="ip_address != null and ip_address != ''">
+          AND UPPER(ji.ip_address) LIKE '%' || UPPER(#{ip_address}) || '%'
+        </if>
+
+        <!-- 로그인 일시 범위 -->
+        <if test="rdate_start != null and rdate_start != ''">
+          AND ll.login_log_date <![CDATA[>=]]> TO_DATE(#{rdate_start}, 'YYYY-MM-DD')
+        </if>
+        <if test="rdate_end != null and rdate_end != ''">
+          AND ll.login_log_date <![CDATA[<=]]> TO_DATE(#{rdate_end}, 'YYYY-MM-DD')
+        </if>
+      </where>
+
+      <!-- 동적 정렬 -->
+      <choose>
+        <when test="orderColumns != null and orderColumns.size() > 0">
+          ORDER BY
+          <foreach collection="orderColumns" item="col" separator=",">
+            ${col}
+          </foreach>
+        </when>
+        <otherwise>
+          ORDER BY ll.login_log_date DESC
+        </otherwise>
+      </choose>
+    )
+  )
+  WHERE r <![CDATA[>=]]> #{start_num} AND r <![CDATA[<=]]> #{end_num}
+</select>
+
+
+<select id="count_login_log_record"
+        resultType="int"
+        parameterType="Map">
+  SELECT COUNT(*)
+  FROM login_log ll
+  INNER JOIN member_connect mc ON ll.member_connect_id = mc.member_connect_id
+  INNER JOIN member m ON mc.member_uuid = m.member_uuid
+  INNER JOIN join_ip ji ON mc.ip_id = ji.ip_id
+  <where>
+    <!-- 전체 검색어 검색 -->
+    <if test="word != null and word != ''">
+      (
+        TO_CHAR(ll.login_log_id) LIKE '%' || #{word} || '%' OR
+        TO_CHAR(ll.member_connect_id) LIKE '%' || #{word} || '%' OR
+        TO_CHAR(ll.login_log_date, 'YYYY-MM-DD HH24:MI:SS') LIKE '%' || #{word} || '%' OR
+        TO_CHAR(ll.logout_log_date, 'YYYY-MM-DD HH24:MI:SS') LIKE '%' || #{word} || '%' OR
+        UPPER(m.member_id) LIKE '%' || UPPER(#{word}) || '%' OR
+        UPPER(ji.ip_address) LIKE '%' || UPPER(#{word}) || '%'
+      )
+    </if>
+
+    <!-- 개별 조건 검색 -->
+    <if test="member_connect_id != null">
+      AND ll.member_connect_id = #{member_connect_id}
+    </if>
+    <if test="member_id != null and member_id != ''">
+      AND UPPER(m.member_id) LIKE '%' || UPPER(#{member_id}) || '%'
+    </if>
+    <if test="ip_address != null and ip_address != ''">
+      AND UPPER(ji.ip_address) LIKE '%' || UPPER(#{ip_address}) || '%'
+    </if>
+
+    <!-- 날짜 범위 검색: login_log_date 기준 -->
+    <if test="rdate_start != null and rdate_start != ''">
+      AND ll.login_log_date <![CDATA[>=]]> TO_DATE(#{rdate_start}, 'YYYY-MM-DD')
+    </if>
+    <if test="rdate_end != null and rdate_end != ''">
+      AND ll.login_log_date <![CDATA[<=]]> TO_DATE(#{rdate_end}, 'YYYY-MM-DD')
+    </if>
+  </where>
+</select>
+
+  <select id="countALLMemberLoginlog" resultType = "int">
+    SELECT count(login_log_id)
+    FROM  member_login_log
+  </select>
+  
+  <select id="countALLTodayMemberLoginlog" resultType="int">
+    SELECT COUNT(login_log_id)
+    FROM member_login_log
+    WHERE TRUNC(login_log_date) = TRUNC(SYSDATE)
+  </select>
+
+
+  
+
+</mapper>

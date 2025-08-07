@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.mvc.inquiry.InquiryDAOInter">
+
+    <insert id="create" parameterType="dev.mvc.inquiry.InquiryVO">
+        <selectKey keyProperty="inquiry_id" resultType="int" order="BEFORE">
+            SELECT inquiry_seq.nextval FROM dual
+        </selectKey>
+        INSERT INTO inquiry(inquiry_id, member_uuid, title, content, status, category, created_at, is_deleted)
+        VALUES (#{inquiry_id}, #{member_uuid}, #{title}, #{content}, #{status}, #{category}, sysdate, #{is_deleted})
+    </insert>
+
+
+    <select id="listAll" resultType="dev.mvc.inquiry.InquiryVO">
+        SELECT
+            i.*,        -- inquiry 테이블 전체 컬럼
+            m.nickname  -- member 테이블의 닉네임
+        FROM inquiry i
+                 JOIN member m ON i.member_uuid = m.member_uuid
+        WHERE i.is_deleted = 'N'
+        ORDER BY i.created_at DESC
+    </select>
+
+
+    <select id="list" resultType="dev.mvc.inquiry.InquiryVO" parameterType="int">
+        SELECT *
+        FROM inquiry
+        WHERE member_uuid = #{member_uuid}
+          AND is_deleted = 'N'
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="read" resultType="dev.mvc.inquiry.InquiryVO" parameterType="int">
+        SELECT *
+        FROM inquiry
+        WHERE inquiry_id = #{inquiry_id}
+          AND is_deleted = 'N'
+    </select>
+
+
+    <update id="update" parameterType="dev.mvc.inquiry.InquiryVO">
+        UPDATE inquiry
+        SET title = #{title}, content = #{content}, category = #{category}
+        WHERE inquiry_id = #{inquiry_id}
+    </update>
+
+    <update id="update_status" parameterType="dev.mvc.inquiry.InquiryVO">
+        UPDATE inquiry
+        SET status = #{status}
+        WHERE inquiry_id = #{inquiry_id}
+    </update>
+
+
+    <update id="updateStatus" parameterType="dev.mvc.inquiry.InquiryVO">
+        UPDATE inquiry
+        SET status = #{status}
+        WHERE inquiry_id = #{inquiry_id}
+    </update>
+
+
+    <update id="delete" parameterType="int">
+        UPDATE inquiry
+        SET is_deleted = 'Y'
+        WHERE inquiry_id = #{inquiry_id}
+    </update>
+
+
+</mapper>

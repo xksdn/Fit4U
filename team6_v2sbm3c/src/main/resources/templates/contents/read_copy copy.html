@@ -1,0 +1,1144 @@
+<html layout:decorate="~{layout}">
+    <section layout:fragment="content" style="margin-top: 70px;">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .header {
+            background-color: #fff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 1rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .navbar {
+            font-family: "IBM Plex Sans KR", sans-serif;
+        }
+
+        .nav-menu {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .nav-menu a {
+            text-decoration: none;
+            color: #666;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-menu a:hover {
+            color: #3498db;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .page-title {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .page-title h1 {
+            font-size: 2.5rem;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-title p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .content-wrapper {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .title_line {
+            height: 3px;
+            background: linear-gradient(90deg, #3498db, #2ecc71);
+            border-bottom: none;
+            margin: 0px;    
+        }
+
+        .aside_right {
+            background-color: #f8f9fa;
+            padding: 15px 20px;
+            border-bottom: 1px solid #e9ecef;
+            text-align: right;
+            float: none;
+            font-size: 14.4px;
+        }
+
+        .aside_right a {
+            color: #495057;
+            text-decoration: none;
+            font-size: 0.9rem;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        .aside_right a:hover {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .menu_divide {
+            color: #dee2e6;
+            margin: 0 5px;
+        }
+
+        .menu_line {
+            height: 1px;
+            background-color: #e9ecef;
+        }
+
+        .fieldset_basic {
+            border: none;
+            padding: 40px 50px;
+        }
+
+        .li_none {
+            list-style: none;
+            margin: 0 0 20px 0;
+            text-align: left;
+        }
+
+        .post-header {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f8f9fa;
+        }
+
+        .post-title {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            line-height: 1.3;
+        }
+
+        .post-info {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        .post-info-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .post-info-item .icon {
+            font-size: 1rem;
+        }
+
+        .post-image {
+            float: left;
+            margin: 0 20px 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            max-width: 50%;
+            height: auto;
+            background-color: white;
+        }
+
+        .emotion-summary {  
+            background: linear-gradient(135deg, #fff8dc, #f5f5dc);
+            border-left: 4px solid #f39c12;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .emotion-badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .emotion-positive {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .emotion-negative {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .summary-text {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #555;
+        }
+
+        .post-content {
+            font-size: 1.0rem;
+            line-height: 1.8;
+            color: #333;
+            white-space: pre-wrap;
+            margin-bottom: 40px;
+            padding: 0 20px;
+        }
+
+        .media-section {
+            text-align: center;
+            margin: 40px 0;
+            padding: 30px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .keywords-section {
+            background-color: #e3f2fd;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .keywords-label {
+            font-weight: bold;
+            color: #1976d2;
+        }
+
+        .file-download {
+            background-color: #f1f3f4;
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .file-download a {
+            color: #1976d2;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .file-download a:hover {
+            text-decoration: underline;
+        }
+
+        .engagement-section {
+            justify-content: flex-end; /* 우측 정렬 */
+            display: flex;
+            gap: 20px;
+            margin: 30px 0;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .like-btn, .recommend-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .like-btn {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        .like-btn:hover {
+            background-color: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        .recommend-btn {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .recommend-btn:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        /* 개선된 댓글 섹션 스타일 */
+        .comment-section {
+            background-color: #fff;
+            border-radius: 12px;
+            padding: 40px;
+            margin-top: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            border-top: 3px solid #3498db;
+        }
+
+        .comment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f8f9fa;
+        }
+
+        .comment-count {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .comment-form {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 35px;
+            border: 1px solid #e9ecef;
+        }
+
+        .comment-form-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #3498db, #2ecc71);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        .comment-user-info {
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        .comment-textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 20px;
+            border: 2px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 1.05rem;
+            resize: vertical;
+            transition: all 0.3s;
+            font-family: inherit;
+            background-color: white;
+        }
+
+        .comment-textarea:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .comment-textarea::placeholder {
+            color: #adb5bd;
+        }
+
+        .comment-form-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+        }
+
+        .comment-options {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .option-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .comment-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255,255,255,0.2);
+            border-radius: 50%;
+            transition: width 0.3s, height 0.3s;
+            transform: translate(-50%, -50%);
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #3498db, #2980b9);
+            color: white;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn-secondary {
+            background-color: #f8f9fa;
+            color: #6c757d;
+            border: 1px solid #dee2e6;
+        }
+
+        .btn-secondary:hover {
+            background-color: #e9ecef;
+            transform: translateY(-1px);
+        }
+
+        .btn-login {
+            padding: 10px 10px; /* 좌우 패딩을 16px에서 20px로 증가 */
+            font-size: 1.2rem;
+            height: 46px; /* form-control과 동일한 높이 */
+            line-height: 1.4;
+            display: flex; /* flexbox 사용 */
+            align-items: center; /* 수직 중앙 정렬 */
+            justify-content: center; /* 수평 중앙 정렬 */
+        }
+
+        .btn-login:hover {
+            text-decoration: none;
+        }
+
+        .comment-list {
+            margin-top: 20px;
+        }
+
+        .comment-item {
+            background-color: #fff;
+            border: 1px solid #f1f3f4;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .comment-item:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            transform: translateY(-2px);
+        }
+
+        .comment-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: linear-gradient(to bottom, #3498db, #2ecc71);
+            border-radius: 0 3px 3px 0;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .comment-item:hover::before {
+            opacity: 1;
+        }
+
+        .comment-header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .comment-author {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .comment-author-avatar {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #e74c3c, #f39c12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .comment-author-name {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .comment-date {
+            color: #adb5bd;
+            font-size: 0.85rem;
+        }
+
+        .comment-content {
+            color: #495057;
+            line-height: 1.7;
+            margin-bottom: 15px;
+            font-size: 1.05rem;
+        }
+
+        .comment-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .comment-action {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.85rem;
+            color: #6c757d;
+            background-color: #f8f9fa;
+        }
+
+        .comment-action:hover {
+            background-color: #e9ecef;
+            transform: translateY(-1px);
+        }
+
+        .comment-action.liked {
+            color: #e74c3c;
+            background-color: rgba(231, 76, 60, 0.1);
+        }
+
+        .load-more-comments {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border: 2px dashed #dee2e6;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            color: #6c757d;
+            font-weight: 500;
+            transition: all 0.3s;
+            margin-top: 20px;
+        }
+
+        .load-more-comments:hover {
+            background: linear-gradient(135deg, #e9ecef, #dee2e6);
+            border-color: #adb5bd;
+            transform: translateY(-1px);
+        }
+
+        .empty-comments {
+            text-align: center;
+            padding: 60px 20px;
+            color: #adb5bd;
+        }
+
+        .empty-comments-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .clear-both {
+            clear: both;
+        }
+        
+        .youtube-embed iframe {
+            width: 100% !important;
+            height: auto !important;
+            aspect-ratio: 16/9; /* 최신 브라우저 대응용 */
+        }
+
+        .icon {
+            width: 20px;
+        }
+
+    </style>
+    <div class="container">
+        <div class="board-header">
+            <h1 class="board-title">AI 헬스 트레이너 게시판</h1>
+        </div>
+        <div class="content-wrapper">
+            <div class='title_line'></div>
+            <aside class="aside_right">
+                <a href="javascript:location.reload();">새로고침</a>
+                <span class='menu_divide'>│</span>    
+                <a th:href="@{/contents/list_by_contentno(word=${word}, now_page=1)}">목록형</a>    
+                <span class='menu_divide'>│</span>
+                <a th:href="@{/contents/list_by_contentno_grid(word=${word}, now_page=1)}">갤러리형</a>
+                <span class='menu_divide'>│</span>
+                <a th:href="@{/contents/create}">등록</a>
+                <span class='menu_divide'>│</span>
+                <th:block th:if="${session.member_uuid == contentsVO.member_uuid || session.staff_uuid == contentsVO.member_uuid}">
+                    <a th:href="@{/contents/update_text(contentsno=${contentsVO.contentsno}, now_page=1, word=${word})}">글 수정</a>
+                    <span class='menu_divide'>│</span>
+                    <a th:href="@{/contents/update_file(contentsno=${contentsVO.contentsno}, word=${word}, now_page=1)}">파일 수정</a>
+                    <span class='menu_divide'>│</span>
+                    <a th:href="@{/contents/map(contentsno=${contentsVO.contentsno})}">지도</a>
+                    <span class='menu_divide'>│</span>
+                    <a th:href="@{/contents/youtube(contentsno=${contentsVO.contentsno}, word=${word}, now_page=1)}">Youtube</a>
+                    <span class='menu_divide'>│</span>
+                    <a th:href="@{/contents/delete(contentsno=${contentsVO.contentsno}, word=${word}, now_page=1)}">삭제</a>
+                </th:block>
+            </aside>
+
+            <fieldset class="fieldset_basic">
+                <input type="hidden" id='contentno' name="contentno" value="1">
+                <input type="hidden" name="search_word" th:value="${word}">
+                <input type="hidden" id='emotion' name="emotion" value="1">
+                <input type="hidden" id='summary' name="summary" value="이것은 예시 요약입니다.">
+                
+                <ul>
+                    <li class="li_none">
+                        <div class="post-header">
+                            <div class="post-title" th:text="${contentsVO.title}"></div>
+                            <div class="post-info">
+                                <div class="post-info-item">
+                                    <span class="icon">📅</span>
+                                    <span th:text="${#dates.format(contentsVO.rdate, 'MM-dd')}"></span>
+                                </div>
+                                <div class="post-info-item">
+                                    <span class="icon">👤</span>
+                                    <span th:text="${contentsVO.member_id}"></span>
+                                </div>
+                                <div class="post-info-item">
+                                    <span class="icon">👁️</span>
+                                    <span th:text="${contentsVO.cnt}"></span>
+                                </div>
+                                <div class="post-info-item">
+                                    <span class="icon">💬</span>
+                                    <span id="replycnt_panel" th:text="${contentsVO.replycnt != null ? contentsVO.replycnt : 0}"></span>
+                                </div>
+                                <div class="post-info-item">
+                                    <span class="icon">❤️</span>
+                                    <span id="recom_panel">[[${contentsVO.recom != null ? contentsVO.recom : 0}]]</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <!-- 이미지가 있는 경우 -->
+                            <div class="image-summary-container has-image" th:if="${contentsVO.file1saved != null and !contentsVO.file1saved.isEmpty()}">
+                                <div>
+                                    <img th:src="@{|/contents/storage/${contentsVO.file1saved}|}"
+                                    alt="업로드 이미지" 
+                                    class="post-image"
+                                    onerror="this.style.display='none'">
+                                </div>
+                                <div class="emotion-summary">
+                                    <div class="emotion-badge emotion-positive" th:if="${contentsVO.emotion == 1}" th:text="|긍정적인 내용입니다.|"></div>
+                                    <div class="emotion-badge emotion-negative" th:if="${contentsVO.emotion == 0}" th:text="|부정적인 내용입니다.|"></div>
+                                    <div class="summary-text" th:text="${contentsVO.summary}"></div>
+                                </div>
+                            </div>
+
+                            <!-- 이미지가 없는 경우 -->
+                            <div class="image-summary-container no-image" th:if="${contentsVO.file1saved == null or contentsVO.file1saved.isEmpty()}">                                
+                                <div class="emotion-summary">
+                                    <div class="emotion-badge emotion-positive" th:if="${contentsVO.emotion == 1}" th:text="|긍정적인 내용입니다.|"></div>
+                                    <div class="emotion-badge emotion-negative" th:if="${contentsVO.emotion == 0}" th:text="|부정적인 내용입니다.|"></div>
+                                    <div class="summary-text" th:text="${contentsVO.summary}"></div>
+                                </div>
+                            </div>
+                            <!-- 게시글 내용 -->
+                            <div class="post-content"  th:text="${contentsVO.content}"></div>
+
+                            <div class="clear-both"></div>
+                        </div>
+                    </li>
+
+                    <!-- 지도 영역 -->
+                    <li class="li_none media-section" th:if="${contentsVO.map.length() > 0}">
+                        <h3>장소</h3>
+                        <div style='text-align: center; width:800px; margin: 0px auto; background-color: #e3f2fd; padding: 30px; border-radius: 8px;'>
+                            <p th:utext = "${contentsVO.map }"></p>
+                            <p style="font-size: 1rem;">지도가 여기에 임베드됩니다.</p>
+                        </div>
+                    </li>
+
+                    <!-- 유튜브 영역 -->
+                    <li class="li_none media-section" th:if="${contentsVO.youtube.length() > 0}">
+                        <h3>영상</h3>
+                        <div style='text-align: center; width:640px; margin: 0px auto; background-color: #ffebee; padding: 20px; border-radius: 8px;'>
+                            <div class="youtube-embed" th:utext="${contentsVO.youtube}"></div>
+                            <p style="font-size: 1rem;">YouTube 영상이 여기에 임베드됩니다.</p>
+                        </div>
+                    </li>
+
+                    <!-- 검색어 -->
+                    <li class="li_none keywords-section">
+                        <span class="keywords-label">검색어(키워드):</span>
+                        <p th:text="${contentsVO.word}"></p>
+                    </li>
+                    
+                    <!-- 첨부파일 -->
+                    <li class="li_none file-download" th:if="${contentsVO.file1saved != null and !contentsVO.file1saved.isEmpty()}">
+                        <div>
+                            📎 첨부 파일: 
+                            <a th:href='@{|/download?dir=contents/storage&filename=${contentsVO.file1saved}&downname=${contentsVO.file1}|}' th:text='|${contentsVO.file1}|'></a> 
+                            <span th:text="|(${contentsVO.size1_label})|"></span>  
+                        </div>
+                    </li>
+
+                    <!-- 좋아요 및 추천 -->
+                    <li class="li_none">
+                        <div class="engagement-section">
+                            <span id="hart_panel"></span>
+                        </div>
+                    </li>
+
+                    <!-- 댓글 영역 -->
+                    <li class="li_none">
+                        <div class="comment-section">                            
+                            <form name='frm_reply' id='frm_reply' class="comment-form"> 
+                                <input type='hidden' name='contentsno' id='contentsno' value='${contentsno}'>
+                                <input type='hidden' name='member_uuid' id='member_uuid' th:value='${member_uuid}'>
+                                <input type='hidden' name='replyno' id='replyno' value='${replyno}'>
+
+                                <div class="comment-count">💬 댓글</div>
+                                <textarea name='content' id='content' class="comment-textarea" placeholder="댓글을 작성해주세요. 로그인이 필요합니다."></textarea>
+                                <div class="comment-form-footer">
+                                    <div class="comment-buttons"> 
+                                        <button type='button' id='btn_create' class="btn btn-primary">등록</button>
+                                        <button type='button' id='btn_save' class="btn btn-success" style='display: none;'>저장</button>
+                                        <button type='button' id='btn_cancel' class="btn btn-secondary" style='display: none;'>취소</button>
+                                    </div>       
+                                </div>
+                            </form>
+                            
+                            <!-- 댓글 목록 컨테이너 -->
+                            <div class="comment-list-container">
+                                <div id="reply_list" data-replypage="1">
+                                </div>
+                            </div>
+                            
+                            <div id='reply_list_btn' style='border: none; margin-top: 15px;'>
+                                <button type='button' id='btn_add' class="load-more-comments">더보기 ▽</button>
+                            </div>  
+                        </div>
+                    </li>
+                </ul>
+            </fieldset>
+        </div>
+    </div>
+
+    <script>
+        let member_uuid_tag =document.getElementById("member_uuid");  // 댓글 작성 회원 번호
+        window.onload = function() {
+            let content_tag = document.getElementById('content');
+            let btn_create_tag = document.getElementById('btn_create'); // 등록
+            let btn_add = document.getElementById('btn_add'); // 더보기
+            let reply_list = document.getElementById('reply_list'); // 목록 출력 panel
+            let btn_save_tag =document.getElementById("btn_save");      // 수정 저장
+            let replyno_tag =document.getElementById("replyno");         // 수정할 레코드 번호
+            let btn_cancel_tag =document.getElementById("btn_cancel"); // 수정/삭제 취소
+
+            btn_create_tag.addEventListener('click', () => {
+                let content = content_tag.value.trim();
+                let member_uuid = member_uuid_tag.value;
+
+                if (content.length == 0) {
+                    alert('내용이 없습니다. 내용을 입력해주세요.');
+                } else {
+                    fetch("/reply/create", {
+                    "method": "post", 
+                    "headers": {"Content-Type": "application/json"},
+                    body: JSON.stringify({"contentsno": "[[${contentsVO.contentsno}]]", "content": content, "member_uuid": "[[${member_uuid}]]"})
+                    })
+                    .then((response) => response.json())
+                    .then((data) => {
+                    if (data.result === "not_logged_in") {
+                        alert("로그인이 필요합니다.");
+                        window.location.href = "/member/login?url=" + encodeURIComponent(location.pathname + location.search);
+                        return;
+                    }
+                    list_by_contentsno_join(); // 목록 출력
+                    content_tag.value='';
+                    content_tag.focus();
+                    });
+                }
+            });
+
+            btn_cancel_tag.addEventListener('click', () => {
+                content_tag.value = '';
+                content_tag.focus();
+                // 버튼 상태 기본으로 되돌리기
+                btn_visible('default');
+            });
+
+            // 자바 스크립트는 변수명에 '-' 사용 못함.
+            btn_add.addEventListener('click', () => {
+
+                let replyList = document.getElementById("reply_list");
+                let start = reply_now_page * 5;
+                let end = start + 5;
+
+                if (start >= reply_data.length) {
+                    btn_add.style.display = "none";
+                    return;
+                }
+
+                for (let i = start; i < end && i < reply_data.length; i++) {
+                    let row = reply_data[i];
+                    let div = document.createElement('div');
+                    div.id = row.replyno;
+                    div.innerHTML = `
+                        <span>${row.id}</span> ${row.rdate}
+                        <a href='javascript:reply_update(${row.replyno})'><img src='/reply/images/update.png' style='width: 16px;'>수정</a>
+                        <a href='javascript:reply_delete(${row.replyno})'><img src='/reply/images/delete.png' style='width: 16px;'>삭제</a>
+                        <br>${row.content}
+                    `;
+                    replyList.appendChild(div);
+                }
+
+                reply_now_page++;
+
+                // 더 이상 출력할 댓글이 없으면 버튼 숨김
+                if (reply_now_page * 5 >= reply_data.length) {
+                    btn_add.style.display = "none";
+                }
+            });
+
+            // 수정 처리
+            btn_save_tag.addEventListener('click', () => {
+                let replyno = replyno_tag.value;
+                let content = content_tag.value.trim();
+                let member_uuid = member_uuid_tag.value;
+
+                if (content.length == 0) {
+                    alert('내용이 없습니다. 내용을 입력해주세요.');
+                } else {
+                    fetch("/reply/update", {
+                    "method": "post", 
+                    "headers": {"Content-Type": "application/json"},
+                    body: JSON.stringify({"replyno": replyno, "member_uuid": member_uuid, "content": content})
+                    })
+                    .then((response) => response.json())
+                    .then((data) => {
+                    if (data['res'] == 0) {
+                        alert('댓글 수정에 실패 했습니다.\n 잠시후 다시 시도해 주세요');
+                    } else {
+                        list_by_contentsno_join(); // 목록 출력
+                        content_tag.value='';
+                        content_tag.focus();
+                    }
+                    });
+
+                    // result_animation_tag.innerHTML = '<img src="/static/images/progress.gif" style="width: 15%; margin-top: 0px;">';
+
+                }
+            });
+
+            let hartCnt = '[[${hartCnt}]]'; //  javascript -> Thymeleaf -> session
+            console.log("hartCnt:", hartCnt);
+            let tag='';
+            let hartPanel = document.querySelector('#hart_panel');
+            let recomPanel = document.querySelector('#recom_panel');
+
+            if (hartCnt == 1) {
+                tag = '<a href="javascript:good([[${contentsVO.contentsno}]])"><img src="/contents/images/hart_on_50.png" style="width: 22px" title="추천"></a>';
+            } else {
+                tag = '<a href="javascript:good([[${contentsVO.contentsno}]])"><img src="/contents/images/hart_off_50.png" style="width: 22px" title="추천"></a>';
+            }
+            if (hartPanel) hartPanel.innerHTML = tag;
+            if (recomPanel) recomPanel.innerHTML = '[[${contentsVO.recom}]]';
+        }
+
+        let reply_data; // 댓글 500건 저장
+        let reply_now_page=1; // 댓글 현재 페이지
+
+        function good(contentsno) {
+            fetch("/contents/good", {
+                "method": "post",
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({contentsno}) // {"contentsno":contentsno}, JSON 형식으로 전송
+            })
+            .then((response) => response.json()) // 응답 문자열 추출
+            .then((data) => {
+                if (data.result === "not_logged_in") {
+                    alert("로그인이 필요합니다.");
+                    window.location.href = "/member/login_msg?url=" + encodeURIComponent(location.pathname + location.search);
+                    return;
+                }
+                // if (data.isUser == 1) { 
+                let hartCnt = data.hartCnt; //  javascript -> Thymeleaf -> session
+                let tag='';
+
+                if (hartCnt == "1") {
+                    tag = '<a href="javascript:good([[${contentsVO.contentsno}]])"><img src="/contents/images/hart_on_50.png" style="width: 22px" title="추천"></a>';
+                    document.querySelector('#hart_panel').innerHTML = tag; 
+                } else {
+                    tag = '<a href="javascript:good([[${contentsVO.contentsno}]])"><img src="/contents/images/hart_off_50.png" style="width: 22px" title="추천"></a>';
+                    document.querySelector('#hart_panel').innerHTML = tag; 
+                }   
+                document.querySelector('#recom_panel').innerText = data.recom;
+                }
+            );
+        }
+
+        function list_by_contentsno_join() {
+            fetch("/reply/list_by_contentsno_join?contentsno=[[${contentsVO.contentsno}]]", {
+                method: "get"
+            })
+            .then((response) => response.json())
+            .then((data) => {
+                reply_data = data['res'];
+                reply_now_page = 0;
+
+                let replyList = document.getElementById("reply_list");
+                let btn_add = document.getElementById("btn_add");
+                replyList.innerHTML = '';
+                document.getElementById("replycnt_panel").innerText = reply_data.length;
+
+                let isExpanded = false; // 현재 상태 저장
+
+                function renderReplies(start, end) {
+                    replyList.innerHTML = '';
+                    for (let i = start; i < end && i < reply_data.length; i++) {
+                        let row = reply_data[i];
+                        console.log("댓글 작성자 UUID:", row.member_uuid, "현재 사용자 UUID:", member_uuid_tag.value);
+                        let actionsHTML = '';
+                            if (row.member_uuid == member_uuid_tag.value) {
+                                actionsHTML = `
+                                    <a href="javascript:reply_update(${row.replyno})">
+                                        <img src="/reply/images/update.png" style="width: 16px;">
+                                    </a>
+                                    <a href="javascript:reply_delete(${row.replyno})">
+                                        <img src="/reply/images/delete.png" style="width: 16px;">
+                                    </a>
+                                `;
+                            }
+
+                        let commentHTML = `
+                            <div class="comment-item" data-comment-id="${row.replyno}">
+                                <div class="comment-header-info">
+                                    <div class="comment-author">
+                                        <div class="comment-author-avatar">${row.id.charAt(0)}</div>
+                                        <div>
+                                            <div class="comment-author-name">${row.id}</div>
+                                            <div class="comment-date">${row.rdate}</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="comment-content">${row.content}</div>
+                                ${actionsHTML}
+                            </div>
+                        `;
+                        replyList.insertAdjacentHTML('beforeend', commentHTML);
+                    }
+                }
+
+                function loadMore() {
+                    reply_now_page++;
+                    let end = reply_now_page * 5;
+
+                    renderReplies(0, end);
+
+                    if (end >= reply_data.length) {
+                        btn_add.innerText = "접기";
+                        isExpanded = true;
+                        btn_add.style.display = "block";
+                    }
+                }
+
+                function collapse() {
+                    reply_now_page = 1;
+                    renderReplies(0, 5);
+                    btn_add.innerText = "더보기";
+                    isExpanded = false;
+                    btn_add.style.display = "block";
+                }
+
+                // 초기 5개 출력
+                if (reply_data.length === 0) {
+                    replyList.innerHTML = `
+                        <div class="empty-comments" id="empty-comments">
+                            <div class="empty-comments-icon">💬</div>
+                            <div>등록된 댓글이 없습니다.</div>
+                            <div style="font-size: 0.9rem; margin-top: 10px; color: #adb5bd;">
+                                첫 번째 댓글을 남겨보세요!
+                            </div>
+                        </div>
+                    `;
+                    btn_add.style.display = "none";
+                } else {
+                    reply_now_page = 1;
+                    renderReplies(0, 5);
+                    isExpanded = false;
+                    btn_add.innerText = reply_data.length > 5 ? "더보기" : "";
+                    btn_add.style.display = reply_data.length > 5 ? "block" : "none";
+                }
+
+                // 더보기/접기 버튼 핸들러
+                btn_add.removeEventListener("click", btn_add._listener);
+                btn_add._listener = function () {
+                    if (isExpanded) {
+                        collapse();
+                    } else {
+                        loadMore();
+                    }
+                };
+                btn_add.addEventListener("click", btn_add._listener);
+            });
+        }
+
+        // 수정 폼 
+        function reply_update(replyno) {
+            let replyno_tag = document.getElementById('replyno')
+            let member_uuid_tag = document.getElementById('member_uuid')
+            let content_tag = document.getElementById('content')
+            
+            // fetch로 데이터 읽어 오기
+            fetch("/reply/read?replyno=" + replyno, {
+                "method": "get", 
+                "headers": {"Content-Type": "application/json"},
+                // body: JSON.stringify({"contentsno": "[[${contentsVO.contentsno}]]"})
+            })
+            .then((response) => response.json())
+            .then((data) => {
+                // alert(data['res']['content']);
+                replyno_tag.value = data['res']['replyno'];
+                member_uuid_tag.value = data['res']['member_uuid'];
+                content_tag.value = data['res']['content'];
+                content_tag.focus();
+                btn_visible('update');              
+            });
+        }
+
+                // 삭제 폼 + 삭제 처리
+        function reply_delete(replyno) {
+            let content_tag = document.getElementById('content');
+            
+            // fetch로 데이터 읽어 오기
+            fetch("/reply/read?replyno=" + replyno, {
+                "method": "get", 
+                "headers": {"Content-Type": "application/json"},
+                // body: JSON.stringify({"contentsno": "[[${contentsVO.contentsno}]]"})
+            })
+            .then((response) => response.json())
+            .then((data) => {
+                let sw = confirm("「" + data['res']['content'] + "」 삭제하시려면 확인 버튼을 누르세요. 삭제후 복구 할 수 없습니다." );
+                if (sw == true) {
+                // alert('삭제를 진행합니다.');
+                fetch("/reply/delete", {
+                    "method": "post", 
+                    "headers": {"Content-Type": "application/json"},
+                    body: JSON.stringify({"replyno": replyno, "member_uuid": data['res']['member_uuid'], "contentsno": data['res']['contentsno']})
+                })
+                .then((response) => response.json())
+                .then((data) => {
+                    if (data['res'] == 1) {
+                    list_by_contentsno_join(); // 목록 출력
+                    content_tag.value='';
+                    content_tag.focus();
+                    alert('댓글을 삭제했습니다.');
+                    } else {
+                    alert('댓글 삭제에 실패했습니다. 잠시후 다시 시도해주세요.');
+                    }
+                });
+                } else {
+                alert('삭제를 취소 했습니다.');
+                }
+                btn_visible('delete');  
+            });
+        }
+        
+        // 버튼 출력
+        function btn_visible(sw) {
+            let btn_create =document.getElementById("btn_create");
+            let btn_save =document.getElementById("btn_save");
+            let btn_cancel =document.getElementById("btn_cancel");
+            
+            if (sw == 'update') {
+                btn_create.style.display='none'; // hidden
+                btn_save.style.display=''; // show
+                btn_cancel.style.display='';
+            } else if (sw == 'delete') {
+                btn_create.style.display='';
+                btn_save.style.display='none';
+                btn_cancel.style.display='none';
+            } else if (sw == 'default') {
+                btn_create.style.display=''; 
+                btn_save.style.display='none';
+                btn_cancel.style.display='none';
+            }
+        }
+        // 페이지 로드 시 초기화
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('게시글 내용 페이지가 로드되었습니다.');
+            list_by_contentsno_join(); // 목록 출력
+        });
+    </script>
+    </section>
+</html>

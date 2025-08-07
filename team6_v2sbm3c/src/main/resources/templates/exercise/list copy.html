@@ -1,0 +1,426 @@
+<html layout:decorate="~{layout}" xmlns:layout="http://www.w3.org/1999/xhtml"> <!-- layout.html 상속-->
+<div layout:fragment="content">
+
+  <style>
+  /* 모달 배경 */
+  .exercise-name-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      backdrop-filter: blur(4px);
+  }
+
+  .fresult-header {
+    background: linear-gradient(135deg, #00d2d3, #54a0ff);
+    color: white;
+    padding: 24px;
+    border-radius: 12px;
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  /* 모달 컨테이너 */
+  .exercise-name-modal-content {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      border-radius: 16px;
+      padding: 32px;
+      width: 90%;
+      max-width: 400px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+      animation: modalSlideUp 0.3s ease-out;
+  }
+
+  @keyframes modalSlideUp {
+      from {
+          opacity: 0;
+          transform: translate(-50%, -40%);
+      }
+      to {
+          opacity: 1;
+          transform: translate(-50%, -50%);
+      }
+  }
+
+  /* 모달 헤더 */
+  .exercise-name-modal-header {
+      text-align: center;
+      margin-bottom: 24px;
+  }
+
+  .exercise-name-modal-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #2d3748;
+      margin-bottom: 8px;
+  }
+
+  .exercise-name-modal-subtitle {
+      font-size: 14px;
+      color: #718096;
+      line-height: 1.4;
+  }
+
+  .search-section {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+  }
+
+  .search-row {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+      flex-wrap: wrap;
+  }
+
+  .search-box {
+      flex: 1;
+      min-width: 200px;
+      position: relative;
+  }
+
+  .search-input {
+      width: 100%;
+      padding: 12px 16px 12px 40px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease;
+  }
+
+  .search-input:focus {
+      border-color: #54a0ff;
+  }
+
+  .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #999;
+      font-size: 16px;
+  }
+
+  .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+  }
+
+  .filter-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: #555;
+  }
+
+  .filter-select {
+      padding: 8px 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease;
+  }
+
+  .filter-select:focus {
+      border-color: #54a0ff;
+  }
+
+  .diet-list {
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+  }
+
+  .diet-item {
+      display: flex;
+      align-items: center;
+      padding: 20px;
+      border-bottom: 1px solid #f0f0f0;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+  }
+
+  .diet-item:last-child {
+      border-bottom: none;
+  }
+
+  .diet-item:hover {
+      background: #f8f9fa;
+      transform: translateX(4px);
+  }
+
+  .diet-info {
+      flex: 1;
+  }
+
+  .diet-name {
+      font-size: 18px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 6px;
+  }
+
+  .diet-meta {
+      display: flex;
+      gap: 20px;
+      align-items: center;
+      font-size: 14px;
+      color: #666;
+  }
+
+  .diet-date {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+  }
+
+  .diet-calories {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+  }
+
+  .calories-number {
+      color: #000000;
+      font-weight: 600;
+  }
+  .diet-actions {
+      display: flex;
+      gap: 8px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+  }
+
+  .diet-item:hover .diet-actions {
+      opacity: 1;
+  }
+
+  .action-btn {
+      padding: 6px 12px;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+  }
+
+  .edit-btn {
+      background: #f0f0f0;
+      color: #666;
+  }
+
+  .edit-btn:hover {
+      background: #e0e0e0;
+  }
+
+  .delete-btn {
+      background: #ffebee;
+      color: #d32f2f;
+  }
+
+  .delete-btn:hover {
+      background: #ffcdd2;
+  }
+
+  .arrow-icon {
+      color: #ccc;
+      font-size: 18px;
+      margin-left: 10px;
+  }
+
+  </style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  function handleEditClick(button, event) {
+    const routineId = button.getAttribute('data-id');
+    const routineName = button.getAttribute('data-name');
+    openRoutineModal(routineId, routineName, event);
+  }
+
+  function openRoutineModal(routineId, routineName, event) {
+    event.stopPropagation();
+    document.getElementById("edit-routine-id").value = routineId;
+    document.getElementById("edit-routine-name").value = routineName;
+    document.getElementById("routine-edit-modal").style.display = "flex";
+  }
+
+  function closeRoutineModal() {
+    document.getElementById("routine-edit-modal").style.display = "none";
+  }
+
+  // 이 부분이 핵심
+  document.getElementById("routine-edit-form").addEventListener("submit", function(e) {
+    e.preventDefault();
+    const routineId = document.getElementById("edit-routine-id").value;
+    const newName = document.getElementById("edit-routine-name").value;
+
+    fetch("/exercise/updateName", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ routine_id: routineId, routine_name: newName })
+    })
+    .then(res => {
+      if (!res.ok) throw new Error("실패");
+      return res.text();
+    })
+    .then(() => {
+      alert("수정 완료");
+      location.reload();
+    })
+    .catch(err => {
+      alert("수정 실패");
+      console.error(err);
+    });
+  });
+
+  // 상세보기 함수
+  window.viewExerciseDetail = function(routine_Id) {
+    window.location.href = '/exercise/detail/' + routine_Id;
+  }
+
+  // 삭제 함수
+  window.deleteRoutine = function(routineId, event) {
+    event.stopPropagation();
+    if (!confirm("정말로 삭제하시겠습니까?")) return;
+
+    fetch(`/exercise/delete/${routineId}`, {
+      method: 'POST'
+    })
+      .then(res => {
+        if (!res.ok) throw new Error("삭제 실패");
+        return res.text();
+      })
+      .then(() => {
+        alert("삭제되었습니다.");
+        location.reload();
+      })
+      .catch(err => {
+        console.error(err);
+        alert("오류가 발생했습니다.");
+      });
+  }
+
+  // 전역 등록
+  window.handleEditClick = handleEditClick;
+  window.openRoutineModal = openRoutineModal;
+  window.closeRoutineModal = closeRoutineModal;
+
+});
+</script>
+
+
+  <div class="food-padding-wrapper">
+    <div class="fresult-container">
+      <div class="fresult-header">
+        <h1>내 루틴 관리</h1>
+        <p>건강한 몸을 위한 맞춤 운동 루틴을 관리하세요</p>
+      </div>
+
+      <div class="search-section">
+        <form method="get" th:action="@{/exercise/list}" style="width: 100%">
+          <div class="search-row">
+            <div class="search-box">
+              <span class="search-icon">🔍</span>
+              <input type="text" class="search-input" name="keyword" th:value="${keyword}" placeholder="루틴 이름으로 검색...">
+            </div>
+            <div class="filter-group">
+              <span class="filter-label">정렬</span>
+              <select class="filter-select">
+                <option>최신순</option>
+                <option>오래된순</option>
+              </select>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="diet-list" id="diet-list">
+        <div class="diet-item" th:each="exercise : ${exerciseList}"
+             th:onclick="|viewExerciseDetail([[${exercise.routine_id}]])|">
+          <div class="diet-info">
+            <div class="diet-name" th:text="${exercise.routine_name}"></div>
+            <div class="diet-meta">
+              <div class="diet-date">
+                <span>📅</span>
+                <span th:text="${exercise.edate}"></span>
+              </div>
+              <div class="diet-calories">
+                <span>🔥</span>
+                <span class="calories-number" th:text="${exercise.avg_kcal}"></span>
+                <span>kcal</span>
+              </div>
+              <div class="goal_weight">
+                <span>🎯</span>
+                <span class="calories-number" th:text="${exercise.goal_weight}"></span>
+                <span> kg</span>
+              </div>
+            </div>
+          </div>
+          <div class="diet-actions">
+            <button class="action-btn edit-btn"
+                    th:attr="data-id=${exercise.routine_id}, data-name=${exercise.routine_name}"
+                    onclick="handleEditClick(this, event)">수정</button>
+            <button class="action-btn delete-btn" th:onclick="|deleteRoutine([[${exercise.routine_id}]], event)|">삭제</button>
+          </div>
+          <span class="arrow-icon">→</span>
+        </div>
+
+        <div th:if="${#lists.isEmpty(exerciseList)}"
+             style="padding: 32px; text-align: center; color: #aaa;">
+          저장된 루틴이 없습니다.
+        </div>
+
+      </div>
+      <!-- 페이지네이션 -->
+      <div class="pagination">
+        <a th:if="${now_page > 1}"
+          th:href="@{/exercise/list(now_page=${now_page - 1}, keyword=${keyword})}">이전</a>
+        <span th:each="p : ${#numbers.sequence(1, totalPages)}">
+          <a th:if="${p != now_page}" th:href="@{/exercise/list(now_page=${p}, keyword=${keyword})}" th:text="${p}"></a>
+          <span th:if="${p == now_page}" style="font-weight:bold; color:#545555b9;" th:text="${p}"></span>
+        </span>
+        <a th:if="${now_page < totalPages}"
+          th:href="@{/exercise/list(now_page=${now_page + 1}, keyword=${keyword})}">다음</a>
+      </div>
+
+    </div>
+  </div>
+  <!-- 루틴 이름 수정 모달 -->
+  <div id="routine-edit-modal" class="exercise-name-modal">
+    <div class="exercise-name-modal-content">
+      <div class="exercise-name-modal-header">
+        <div class="exercise-name-modal-title">루틴 이름 수정</div>
+        <div class="exercise-name-modal-subtitle">새 루틴 이름을 입력하세요</div>
+      </div>
+      <form id="routine-edit-form">
+        <input type="hidden" id="edit-routine-id" />
+        <input type="text" id="edit-routine-name" placeholder="예: 체지방 감량 루틴" required style="width: 100%; padding: 12px; border: 1px solid #ccc; border-radius: 8px; font-size: 14px; margin-bottom: 20px;" />
+        <div style="display: flex; justify-content: space-between; gap: 10px;">
+          <button type="submit" class="action-btn edit-btn" style="flex: 1;">저장</button>
+          <button type="button" class="action-btn delete-btn" onclick="closeRoutineModal()" style="flex: 1;">취소</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

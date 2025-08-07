@@ -1,0 +1,998 @@
+<html lang="ko" layout:decorate="~{layout}">
+<section layout:fragment="content" style="margin-top: 70px;">
+    <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background-color: #f8f9fa;
+        color: #333;
+        line-height: 1.6;
+    }
+
+    .header {
+        background-color: #fff;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        padding: 1rem 0;
+        margin-bottom: 2rem;
+    }
+
+    .header-content {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 0 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .logo {
+        font-size: 1.8rem;
+        font-weight: bold;
+        color: #2c3e50;
+    }
+
+    .nav-menu {
+        display: flex;
+        gap: 2rem;
+    }
+
+    .nav-menu a {
+        text-decoration: none;
+        color: #666;
+        font-weight: 500;
+        transition: color 0.3s;
+    }
+
+    .nav-menu a:hover {
+        color: #3498db;
+    }
+
+    .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+
+    .page-title {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .page-title h1 {
+        font-size: 2.5rem;
+        color: #2c3e50;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-title p {
+        color: #666;
+        font-size: 1.1rem;
+    }
+
+    .content-wrapper {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+
+    .content_body_bottom_DISABLED {
+        clear: both;
+        padding-top: 20px;
+        padding-right: 20px;
+        padding-bottom: 20px;
+        text-align: center;
+        width: 100%;
+        background-color: white;
+    }
+
+    .title_line {
+        height: 3px;
+        background: linear-gradient(90deg, #3498db, #2ecc71);
+        border-bottom: none;
+        width: 100%;
+        margin: 0px;
+    }
+
+    .aside_right {
+        background-color: #f8f9fa;
+        padding: 15px 20px;
+        border-bottom: 1px solid #e9ecef;
+        text-align: right;
+        float: none;
+    }
+
+    .aside_right a {
+        color: #495057;
+        text-decoration: none;
+        font-size: 0.9rem;
+        padding: 5px 10px;
+        border-radius: 4px;
+        transition: all 0.3s;
+    }
+
+    .aside_right a:hover {
+        background-color: #3498db;
+        color: white;
+    }
+
+    .menu_divide {
+        color: #dee2e6;
+        margin: 0 5px;
+    }
+
+    .menu_line {
+        height: 1px;
+        background-color: #e9ecef;
+    }
+
+    .fieldset_basic {
+        border: none;
+        padding: 40px 50px;
+    }
+
+    .li_none {
+        list-style: none;
+        margin-bottom: 20px;
+    }
+
+    .post-header {
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #f8f9fa;
+    }
+
+    .post-title {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #2c3e50;
+        margin-bottom: 15px;
+        line-height: 1.3;
+    }
+
+    .post-info {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+        color: #666;
+        font-size: 0.95rem;
+    }
+
+    .post-info-item {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .post-info-item .icon {
+        font-size: 1rem;
+    }
+
+    .post-image {
+        float: left;
+        margin: 0 20px 20px 0;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        max-width: 50%;
+        height: auto;
+    }
+
+    .emotion-summary {
+        background: linear-gradient(135deg, #fff8dc, #f5f5dc);
+        border-left: 4px solid #f39c12;
+        padding: 20px;
+        margin-bottom: 20px;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .emotion-badge {
+        display: inline-block;
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+
+    .emotion-positive {
+        background-color: #d4edda;
+        color: #155724;
+    }
+
+    .emotion-negative {
+        background-color: #f8d7da;
+        color: #721c24;
+    }
+
+    .summary-text {
+        font-size: 1rem;
+        line-height: 1.6;
+        color: #555;
+    }
+
+    .post-content {
+        font-size: 1.15rem;
+        line-height: 1.8;
+        color: #333;
+        white-space: pre-wrap;
+        margin-bottom: 40px;
+        padding: 0 20px;
+    }
+
+    .media-section {
+        text-align: center;
+        margin: 40px 0;
+        padding: 30px;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+    }
+
+    .keywords-section {
+        background-color: #e3f2fd;
+        padding: 15px 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .keywords-label {
+        font-weight: bold;
+        color: #1976d2;
+    }
+
+    .file-download {
+        background-color: #f1f3f4;
+        padding: 15px 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .file-download a {
+        color: #1976d2;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .file-download a:hover {
+        text-decoration: underline;
+    }
+
+    .engagement-section {
+        display: flex;
+        gap: 20px;
+        margin: 30px 0;
+        padding: 20px;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+    }
+
+    .like-btn, .recommend-btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 25px;
+        cursor: pointer;
+        font-weight: bold;
+        transition: all 0.3s;
+    }
+
+    .like-btn {
+        background-color: #e74c3c;
+        color: white;
+    }
+
+    .like-btn:hover {
+        background-color: #c0392b;
+        transform: translateY(-2px);
+    }
+
+    .recommend-btn {
+        background-color: #3498db;
+        color: white;
+    }
+
+    .recommend-btn:hover {
+        background-color: #2980b9;
+        transform: translateY(-2px);
+    }
+
+    /* 개선된 댓글 섹션 스타일 */
+    .comment-section {
+        background-color: #fff;
+        border-radius: 12px;
+        padding: 40px;
+        margin-top: 30px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        border-top: 3px solid #3498db;
+    }
+
+    .comment-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #f8f9fa;
+    }
+
+    .comment-count {
+        font-size: 1.3rem;
+        font-weight: bold;
+        color: #2c3e50;
+    }
+
+    .comment-form {
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        padding: 25px;
+        border-radius: 10px;
+        margin-bottom: 35px;
+        border: 1px solid #e9ecef;
+    }
+
+    .comment-form-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(45deg, #3498db, #2ecc71);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        font-size: 1.1rem;
+    }
+
+    .comment-user-info {
+        font-weight: 500;
+        color: #2c3e50;
+    }
+
+    .comment-textarea {
+        width: 100%;
+        min-height: 120px;
+        padding: 20px;
+        border: 2px solid #dee2e6;
+        border-radius: 10px;
+        font-size: 1.05rem;
+        resize: vertical;
+        transition: all 0.3s;
+        font-family: inherit;
+        background-color: white;
+    }
+
+    .comment-textarea:focus {
+        outline: none;
+        border-color: #3498db;
+        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        transform: translateY(-1px);
+    }
+
+    .comment-textarea::placeholder {
+        color: #adb5bd;
+    }
+
+    .comment-form-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 15px;
+    }
+
+    .comment-options {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+    }
+
+    .option-checkbox {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 0.9rem;
+        color: #666;
+    }
+
+    .comment-buttons {
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn-login {
+        padding: 10px 10px; /* 좌우 패딩을 16px에서 20px로 증가 */
+        font-size: 1.2rem;
+        height: 46px; /* form-control과 동일한 높이 */
+        line-height: 1.4;
+        display: flex; /* flexbox 사용 */
+        align-items: center; /* 수직 중앙 정렬 */
+        justify-content: center; /* 수평 중앙 정렬 */
+    }
+
+    .btn-login:hover {
+        text-decoration: none;
+    }
+
+    .btn {
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s;
+        position: relative;
+        overflow: hidden;
+    }
+
+    .btn::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 0;
+        height: 0;
+        background: rgba(255,255,255,0.2);
+        border-radius: 50%;
+        transition: width 0.3s, height 0.3s;
+        transform: translate(-50%, -50%);
+    }
+
+    .btn:hover::before {
+        width: 300px;
+        height: 300px;
+    }
+
+    .btn-primary {
+        background: linear-gradient(45deg, #3498db, #2980b9);
+        color: white;
+        box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+    }
+
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+    }
+
+    .btn-secondary {
+        background-color: #f8f9fa;
+        color: #6c757d;
+        border: 1px solid #dee2e6;
+    }
+
+    .btn-secondary:hover {
+        background-color: #e9ecef;
+        transform: translateY(-1px);
+    }
+
+    .comment-list {
+        margin-top: 20px;
+    }
+
+    .comment-item {
+        background-color: #fff;
+        border: 1px solid #f1f3f4;
+        border-radius: 10px;
+        padding: 25px;
+        margin-bottom: 20px;
+        transition: all 0.3s;
+        position: relative;
+    }
+
+    .comment-item:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        transform: translateY(-2px);
+    }
+
+    .comment-item::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        background: linear-gradient(to bottom, #3498db, #2ecc71);
+        border-radius: 0 3px 3px 0;
+        opacity: 0;
+        transition: opacity 0.3s;
+    }
+
+    .comment-item:hover::before {
+        opacity: 1;
+    }
+
+    .comment-header-info {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+    }
+
+    .comment-author {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .comment-author-avatar {
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        background: linear-gradient(45deg, #e74c3c, #f39c12);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+    }
+
+    .comment-author-name {
+        font-weight: 600;
+        color: #2c3e50;
+    }
+
+    .comment-date {
+        color: #adb5bd;
+        font-size: 0.85rem;
+    }
+
+    .comment-content {
+        color: #495057;
+        line-height: 1.7;
+        margin-bottom: 15px;
+        font-size: 1.05rem;
+    }
+
+    .comment-actions {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+    }
+
+    .comment-action {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 10px;
+        border-radius: 15px;
+        cursor: pointer;
+        transition: all 0.3s;
+        font-size: 0.85rem;
+        color: #6c757d;
+        background-color: #f8f9fa;
+    }
+
+    .comment-action:hover {
+        background-color: #e9ecef;
+        transform: translateY(-1px);
+    }
+
+    .comment-action.liked {
+        color: #e74c3c;
+        background-color: rgba(231, 76, 60, 0.1);
+    }
+
+    .load-more-comments {
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        border: 2px dashed #dee2e6;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 1rem;
+        color: #6c757d;
+        font-weight: 500;
+        transition: all 0.3s;
+        margin-top: 20px;
+    }
+
+    .load-more-comments:hover {
+        background: linear-gradient(135deg, #e9ecef, #dee2e6);
+        border-color: #adb5bd;
+        transform: translateY(-1px);
+    }
+
+    .empty-comments {
+        text-align: center;
+        padding: 60px 20px;
+        color: #adb5bd;
+    }
+
+    .empty-comments-icon {
+        font-size: 3rem;
+        margin-bottom: 15px;
+        opacity: 0.5;
+    }
+
+    .clear-both {
+        clear: both;
+    }
+
+    .file-upload-form {
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        padding: 20px;
+        place-items: center;     /* 가로 + 세로 중앙 정렬 */
+
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #333;
+    }
+
+    .btn-group {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: #374151;
+        font-size: 0.95rem;
+    }
+
+    .form-input,
+    .form-textarea {
+        width: 100%;
+        padding: 0.75rem 1rem;
+        border: 2px solid #e5e7eb;
+        border-radius: 8px;
+        font-size: 1rem;
+        transition: all 0.3s;
+        background: #fafafa;
+    }
+
+    .form-input:focus,
+    .form-textarea:focus {
+        outline: none;
+        border-color: #3b82f6;
+        background: white;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    .form-textarea {
+        resize: vertical;
+        min-height: 200px;
+        font-family: inherit;
+    }
+
+    .form-input.small {
+        width: 50%;
+    }
+
+    .form-buttons {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 1px solid #e5e7eb;
+    }
+
+    .form-help {
+        display: block;
+    }
+    
+    .edit-form {
+        padding: 0px;
+        margin-bottom: 0px;
+        border: none;
+        border-radius: 0px;
+        display: block;
+    }
+
+    .navbar {
+        font-family: "IBM Plex Sans KR", sans-serif;
+    }
+
+      @media (max-width: 768px) {
+          .container {
+              padding: 0 15px;
+          }
+
+          .aside_right {
+              text-align: center;
+          }
+
+          .aside_right a {
+              display: inline-block;
+              margin: 2px;
+          }
+
+          .post-image {
+              float: none;
+              display: block;
+              margin: 0 auto 20px auto;
+              max-width: 100%;
+          }
+
+          .post-title {
+              font-size: 1.5rem;
+          }
+
+          .post-info {
+              flex-wrap: wrap;
+              gap: 10px;
+          }
+
+          .post-info-item {
+              font-size: 0.85rem;
+          }
+
+          .page-title h1 {
+              font-size: 2rem;
+          }
+
+          .engagement-section {
+              flex-direction: column;
+              align-items: center;
+          }
+
+          .comment-section {
+              padding: 25px 20px;
+          }
+
+          .comment-header {
+              flex-direction: column;
+              gap: 15px;
+              align-items: flex-start;
+          }
+
+          .comment-form {
+              padding: 20px;
+          }
+
+          .comment-form-footer {
+              flex-direction: column;
+              gap: 15px;
+              align-items: flex-start;
+          }
+
+          .comment-buttons {
+              width: 100%;
+              justify-content: space-between;
+          }
+
+          .comment-item {
+              padding: 20px;
+          }
+
+          .comment-header-info {
+              flex-direction: column;
+              align-items: flex-start;
+              gap: 10px;
+          }
+      }
+    </style>
+  <div class="container">
+    <div class="board-header">
+        <h1 class="board-title">AI 헬스 트레이너 게시판</h1>
+    </div>
+    <div class="content-wrapper">
+      <div class='title_line'></div>
+      <aside class="aside_right">
+        <a href="javascript:location.reload();">새로고침</a>
+        <span class='menu_divide'>│</span>    
+        <a th:href="@{/contents/list_by_contentno(word=${word}, now_page=1)}">목록형</a>    
+        <span class='menu_divide'>│</span>
+        <a th:href="@{/contents/list_by_contentno_grid(word=${word}, now_page=1)}">갤러리형</a>
+      </aside>
+
+      <div class="edit-form">
+        <form name="frm" id="editForm" method="post" action="./create" th:object="${contentsVO}" enctype="multipart/form-data">
+            <input type="hidden" id="emotion" name="emotion" value="0">
+            <input type="hidden" id="summary" name="summary" value="요약 전입니다.">
+            <fieldset class="fieldset_basic">
+            
+            <div class="form-group">
+              <label for="title" class="form-label">제목 <span class="required">*</span></label>
+              <input type="text" id="title" name="title" required autofocus class="form-input" placeholder="제목을 입력하세요">
+            </div>
+            
+            <div class="form-group">
+              <label for="content" class="form-label">내용 <span class="required">*</span></label>
+              <textarea name="content" id="content" required class="form-textarea" placeholder="내용을 입력하세요"></textarea>
+            </div>
+            
+            <div class="form-group">
+              <label for="word">검색어</label>
+              <input type="text" id="word" name="word" required class="form-input" placeholder="검색어를 쉼표로 구분하여 입력하세요">
+              <small class="form-help">검색에 사용될 키워드를 쉼표(,)로 구분하여 입력해주세요.</small>
+            </div>
+            
+            <div class="form-group">
+              <label for="file1MF">이미지</label>
+              <div class="file-input">
+                <input type="file" class="form-control" name="file1MF" id="file1MF" accept="image/*" onchange="handleFileSelect(this)">
+              </div>
+              <small class="form-help">JPG, PNG, GIF 파일만 업로드 가능합니다. (최대 10MB)</small>
+            </div>
+            
+            <div class="form-group">
+              <label for="passwd">패스워드 <span class="required-mark">*</span></label>
+              <input type="password" id="passwd" name="passwd" value="1234" required class="form-input small" placeholder="패스워드를 입력하세요">
+              <small class="form-help">게시글 수정/삭제 시 사용됩니다.</small>
+            </div>
+
+            <!-- Form Buttons -->
+            <div class="form-buttons" style="align-items: center;">
+                <button type="submit" id="send" class="btn btn-save">
+                    💾 저장하기
+                </button>
+                <button type="button" onclick="history.back();" class="btn btn-list">
+                    📋 이전으로
+                </button>
+                <span id="result_animation" class="result_animation" style="display: none;">
+                    <i class="fas fa-spinner fa-spin"></i><span id="processing_text">처리중.</span>
+                </span>                 
+            </div>
+          </fieldset>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        let form = document.getElementById('editForm');
+        let title_tag = document.getElementById('title');
+        let content_tag = document.getElementById('content');
+        let passwd_tag = document.getElementById('passwd');
+        let emotion_tag = document.getElementById('emotion');
+        let summary_tag = document.getElementById('summary');
+        let result_animation_tag = document.getElementById('result_animation');
+        let send_btn = document.getElementById('send');
+        let processingDots = 1;
+        let processingInterval;
+
+      send_btn.addEventListener("click", function (event) {
+        event.preventDefault();
+
+        if (!title_tag.value.trim()) {
+          showAlert('제목을 입력해주세요.', 'warning');
+          title_tag.focus();
+          return;
+        }
+
+        if (!content_tag.value.trim()) {
+          showAlert('내용을 입력해주세요.', 'warning');
+          content_tag.focus();
+          return;
+        }
+
+        if (!passwd_tag.value.trim()) {
+          showAlert('패스워드를 입력해주세요.', 'warning');
+          passwd_tag.focus();
+          return;
+        }
+
+        let content = content_tag.value;
+        send_btn.disabled = true;
+        result_animation_tag.style.display = 'inline-block';
+        startProcessingAnimation();
+
+        fetch("/contents/emotion", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content })
+        })
+        .then(res => res.json())
+        .then(data => {
+          emotion_tag.value = data.res;
+          return fetch("/contents/summary", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ content })
+          });
+        })
+        .then(res => res.json())
+        .then(data => {
+          summary_tag.value = data.res;
+          stopProcessingAnimation();
+          result_animation_tag.style.display = 'none';
+          send_btn.disabled = false;
+          form.submit();
+        })
+        .catch(err => {
+            console.error("AI 분석 오류:", err);
+            stopProcessingAnimation();
+            result_animation_tag.style.display = 'none';
+            send_btn.disabled = false;
+            showAlert("AI 분석 중 오류가 발생했습니다.", "error");
+
+            // 👉 기본값을 수동으로 지정
+            if (!emotion_tag.value || emotion_tag.value === "undefined") {
+            emotion_tag.value = "0"; // 기본 감정
+            }
+
+            if (!summary_tag.value || summary_tag.value === "undefined") {
+            summary_tag.value = "요약 실패 (AI 응답 없음)";
+            }
+            form.submit();
+        });
+      });
+
+      window.handleFileSelect = function (input) {
+        let file = input.files[0];
+        if (!file) return;
+
+        if (file.size > 10 * 1024 * 1024) {
+          showAlert('파일 크기는 10MB를 초과할 수 없습니다.', 'error');
+          input.value = '';
+          return;
+        }
+
+        let allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
+        if (!allowedTypes.includes(file.type)) {
+          showAlert('JPG, PNG, GIF 파일만 업로드 가능합니다.', 'error');
+          input.value = '';
+          return;
+        }
+
+        showAlert(`파일 "${file.name}"이 선택되었습니다.`, 'info');
+      };
+
+      function showAlert(message, type = 'info') {
+        alert(message);
+      }
+
+    function startProcessingAnimation() {
+        let textSpan = document.getElementById('processing_text');
+        processingDots = 1;
+
+        processingInterval = setInterval(() => {
+        let dots = '.'.repeat(processingDots);
+        textSpan.innerText = `처리중${dots}`;
+        processingDots = (processingDots % 3) + 1;
+        }, 750); // 0.75초마다 점 개수 변경
+    }
+
+    function stopProcessingAnimation() {
+        clearInterval(processingInterval);
+        let textSpan = document.getElementById('processing_text');
+        textSpan.innerText = '처리중...'; // 정지 시 기본 텍스트
+    }
+
+    // 저장 버튼 호버 효과
+    document.querySelector('.btn-save').addEventListener('mouseenter', function() {
+        this.style.transform = 'translateY(-2px)';
+        this.style.boxShadow = '0 8px 25px rgba(16, 185, 129, 0.4)';
+    });
+
+    document.querySelector('.btn-save').addEventListener('mouseleave', function() {
+        this.style.transform = 'translateY(0)';
+        this.style.boxShadow = 'none';
+    });
+
+    document.querySelector('.btn-list').addEventListener('mouseenter', function() {
+        this.style.transform = 'translateY(-2px)';
+        this.style.boxShadow = '0 8px 25px rgba(16, 185, 129, 0.4)';
+    });
+
+    document.querySelector('.btn-list').addEventListener('mouseleave', function() {
+        this.style.transform = 'translateY(0)';
+        this.style.boxShadow = 'none';
+    });
+    });
+
+  </script>
+</section>
+</html>

@@ -1,0 +1,546 @@
+<html layout:decorate="~{layout}">
+<div layout:fragment="content">
+
+  <div class="navbar-padding-wrapper">
+    <div class="ip-container">
+      <div class="ip-header">
+        <h1>📤 직원 발송 관리 시스템</h1>
+        <p>직원이 회원에게 발송한 연락 정보를 효율적으로 관리하고 검색하세요</p>
+      </div>
+
+      <!-- 검색 영역 -->
+      <div class="ip-search-section">
+        <div class="search-tabs">
+          <button class="search-tab active" onclick="switchTab(event, 'general')">통합 검색</button>
+          <button class="search-tab" onclick="switchTab(event, 'detailed')">상세 검색</button>
+          <button class="search-tab" onclick="switchTab(event, 'date')">발송일 검색</button>
+        </div>
+
+        <div class="search-content">
+          <!-- 통합 검색 -->
+          <div id="general-search" class="search-form tab-search-form">
+            <div class="form-group">
+              <label for="word">통합 검색어</label>
+              <input type="text" id="word" name="select_input" class="form-control" placeholder="직원 아이디, 회원 아이디, 연락 유형 등 검색">
+            </div>
+            <div class="search-buttons">
+              <button class="btn btn-primary" onclick="search()">🔍 검색</button>
+              <button class="btn btn-secondary" onclick="reset()">🔄 검색어 초기화</button>
+              <button class="btn btn-secondary" onclick="reset_and_search()">🔄 검색어 초기화 후 검색</button>
+            </div>
+          </div>
+
+          <!-- 상세 검색 -->
+          <div id="detailed-search" class="search-form tab-search-form hidden">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="staff_id">직원 아이디</label>
+                <input type="text" id="staff_id" name="select_input" class="form-control" placeholder="예: staff001">
+              </div>
+              <div class="form-group">
+                <label for="member_id">회원 아이디</label>
+                <input type="text" id="member_id" name="select_input" class="form-control" placeholder="예: user123">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="contact_type">연락 유형</label>
+                <select id="contact_type" name="select_input" class="form-control">
+                  <option value="">전체</option>
+                  <option value="email">이메일</option>
+                  <option value="sms">SMS</option>
+                  <option value="mms">MMS</option>
+                  <option value="push">푸시 알림</option>
+                </select>
+              </div>
+            </div>
+            <div class="search-buttons">
+              <button class="btn btn-primary" onclick="search()">🔍 상세 검색</button>
+              <button class="btn btn-secondary" onclick="reset()">🔄 검색어 초기화</button>
+              <button class="btn btn-secondary" onclick="reset_and_search()">🔄 검색어 초기화 후 검색</button>
+            </div>
+          </div>
+
+          <!-- 발송일 검색 -->
+          <div id="date-search" class="search-form tab-search-form hidden">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="rdate_start">발송일 시작</label>
+                <input type="date" id="rdate_start" name="select_input" class="form-control">
+              </div>
+              <div class="form-group">
+                <label for="rdate_end">발송일 종료</label>
+                <input type="date" id="rdate_end" name="select_input" class="form-control">
+              </div>
+            </div>
+            <div class="search-buttons">
+              <button class="btn btn-primary" onclick="search()">📅 발송일 검색</button>
+              <button class="btn btn-secondary" onclick="reset()">🔄 검색어 초기화</button>
+              <button class="btn btn-secondary" onclick="reset_and_search()">🔄 검색어 초기화 후 검색</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 결과 영역 -->
+      <div class="ip-results-section">
+        <div class="results-header">
+          <div class="results-info">
+            <span class="status-indicator"></span>
+            총 <strong id="total-count" th:text="${search_count}">0</strong>개의 발송 기록
+          </div>
+          <div class="page-size-selector">
+            <label for="page-size">페이지당 표시:</label>
+            <select id="page-size" class="form-control" onchange="changePageSize()">
+              <option value=10 selected>10개</option>
+              <option value=20>20개</option>
+              <option value=30>30개</option>
+              <option value=50>50개</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table class="table_basic">
+            <thead>
+              <tr>
+                <th class="th_left">순서</th>
+                <th class="th_left">직원 아이디</th>
+                <th class="th_left">회원 아이디</th>
+                <th class="th_left">연락 유형</th>
+                <th class="th_left">발송일시</th>
+                <th class="th_left">상세보기</th>
+              </tr>
+            </thead>
+            <tbody id="results-tbody">
+              
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pagination" th:utext="${paging}"></div>
+      </div>
+    </div>
+
+    <!-- 발송 상세 정보 및 연락 내용 Fragment -->
+    <div id="staff-send-detail-fragment" class="hidden">
+      <div class="ip-container">
+        <div class="ip-header">
+          <h1>🔍 발송 상세 정보 및 연락 내용</h1>
+          <div class="search-buttons">
+            <button class="btn btn-secondary" onclick="closeDetail()">✕ 닫기</button>
+          </div>
+        </div>
+
+        <div class="ip-search-section">
+          <div class="search-content">
+            <!-- 발송 기본 정보 섹션 -->
+            <div class="search-form detail-search-form">
+              <h3 style="margin-bottom: 15px; color: #333;">📤 발송 기본 정보</h3>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>연락 유형</label>
+                  <div class="form-control" style="background: #f8f9fa;" id="detail-contact-type">-</div>
+                </div>
+                <div class="form-group">
+                  <label>발송 일시</label>
+                  <div class="form-control" style="background: #f8f9fa; font-family: monospace;" id="detail-send-rdate">-</div>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>직원 아이디</label>
+                  <div class="form-control" style="background: #f8f9fa; font-family: monospace;" id="detail-staff-id">-</div>
+                </div>
+                <div class="form-group">
+                  <label>회원 아이디</label>
+                  <div class="form-control" style="background: #f8f9fa; font-family: monospace;" id="detail-member-id">-</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 연락 내용 상세 정보 섹션 -->
+            <div class="search-form detail-search-form" style="margin-top: 30px;">
+              <h3 style="margin-bottom: 15px; color: #333;">📋 연락 내용 상세</h3>
+              <div class="form-row">
+                <!-- 연락 내용 ID 필드 제거 -->
+                <div class="form-group" style="grid-column: 1 / -1;">
+                  <label>제목</label>
+                  <div class="form-control" style="background: #f8f9fa; font-weight: bold;" id="detail-contact-title">-</div>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group" style="grid-column: 1 / -1;">
+                  <label>내용</label>
+                  <div class="form-control" style="background: #f8f9fa; min-height: 100px; padding: 15px; white-space: pre-wrap;" id="detail-contact-content">-</div>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>첨부 파일명</label>
+                  <div class="form-control" style="background: #f8f9fa;" id="detail-contact-filename">-</div>
+                </div>
+                <div class="form-group">
+                  <label>파일 경로</label>
+                  <div class="form-control" style="background: #f8f9fa; font-family: monospace; font-size: 0.9em;" id="detail-contact-filepath">-</div>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>프롬프트</label>
+                  <div class="form-control" style="background: #f8f9fa;" id="detail-contact-prompt">-</div>
+                </div>
+                <div class="form-group">
+                  <label>미리보기 URL</label>
+                  <div class="form-control" style="background: #f8f9fa; font-family: monospace; font-size: 0.9em;" id="detail-contact-preview-url">-</div>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>태그</label>
+                  <div class="form-control" style="background: #f8f9fa;" id="detail-contact-tags">-</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 연락 내용 관리 정보 섹션 -->
+            <div class="search-form detail-search-form" style="margin-top: 30px;">
+              <h3 style="margin-bottom: 15px; color: #333;">📅 연락 내용 관리 정보</h3>
+              <div class="form-row">
+                <div class="form-group">
+                  <label>등록일</label>
+                  <div class="form-control" style="background: #f8f9fa; font-family: monospace;" id="detail-contact-rdate">-</div>
+                </div>
+                <div class="form-group">
+                  <label>수정일</label>
+                  <div class="form-control" style="background: #f8f9fa; font-family: monospace;" id="detail-contact-mdate">-</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 액션 버튼 -->
+            <div class="search-buttons" style="margin-top: 30px;">
+              <button class="btn btn-primary" onclick="openPreview()" id="preview-btn" style="display: none;">👁️ 미리보기</button>
+              <button class="btn btn-secondary" onclick="downloadFile()" id="download-btn" style="display: none;">💾 파일 다운로드</button>
+              <button class="btn btn-secondary" onclick="closeDetail()">← 목록으로</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let now_page = 1;
+      let currentStaffSendData = null; // 현재 선택된 발송 데이터
+      
+      // Thymeleaf에서 전달받는 변수들
+      let context_path = /*[[@{/}]]*/ '';
+      let current_user = /*[[${session.user_id}]]*/ '';
+
+      window.onload = () => {
+        search();
+      }
+
+      function switchTab(event, tabName) {
+        // 이벤트 버블링 방지
+        if (event) {
+          event.stopPropagation();
+        }
+        
+        // 탭 전환 시 탭 검색 폼만 숨기고, 상세 정보 폼은 유지
+        document.querySelectorAll('.tab-search-form').forEach(form => {
+          form.classList.add('hidden');
+        });
+        
+        // 탭 버튼 스타일 변경
+        document.querySelectorAll('.search-tab').forEach(tab => {
+          tab.classList.remove('active');
+        });
+        event.target.classList.add('active');
+
+        const targetForm = document.getElementById(tabName + '-search');
+        targetForm.classList.remove('hidden');
+        targetForm.classList.add('fade-in');
+      }
+
+      function search() {
+        console.log('발송 기록 검색 실행');
+        
+        let record_per_page = document.getElementById("page-size").value;
+        const params = {};
+        
+        // 현재 활성화된 탭에 따라 파라미터 수집
+        const activeTab = document.querySelector('.search-tab.active').textContent;
+
+        if (activeTab === '통합 검색') {
+          params.word = document.getElementById('word').value;
+        } else if (activeTab === '상세 검색') {
+          params.staff_id = document.getElementById('staff_id').value;
+          params.member_id = document.getElementById('member_id').value;
+          params.contact_type = document.getElementById('contact_type').value;
+        } else if (activeTab === '발송일 검색') {
+          params.rdate_start = document.getElementById('rdate_start').value;
+          params.rdate_end = document.getElementById('rdate_end').value;
+        }
+
+        params.list_type = 6;
+        params.record_per_page = parseInt(record_per_page);
+        params.now_page = now_page;
+
+        console.log('검색 파라미터:', params);
+
+        fetch('/staff/list_ajax', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(params)
+        })
+        .then(response => response.json())
+        .then(data => {
+          updateList(data["list"]);
+          updateTotalCount(data["search_count"]);
+          updatePagination(data["paging"]);
+        })
+        .catch(error => console.error('검색 오류:', error));
+      }
+
+      function reset() {
+        // 모든 입력 필드 초기화
+        document.querySelectorAll('[name="select_input"]').forEach(input => {
+          input.value = '';
+        });
+        
+        console.log('검색 조건 초기화');
+      }
+
+      function reset_and_search() {
+        // 모든 입력 필드 초기화
+        document.querySelectorAll('[name="select_input"]').forEach(input => {
+          input.value = '';
+        });
+        now_page = 1;
+        search();
+      }
+
+      function changePageSize() {
+        now_page = 1;
+        search();
+      }
+
+      function updateList(list) {
+        const tbody = document.getElementById('results-tbody');
+        tbody.innerHTML = ''; // 초기화
+        
+        list.forEach((staffSendVO, index) => {
+          const row = document.createElement('tr');
+          
+          // 연락 유형에 따른 아이콘 표시
+          let contactTypeIcon = '';
+          switch(staffSendVO.contact_type) {
+            case 'email': contactTypeIcon = '📧'; break;
+            case 'sms': contactTypeIcon = '💬'; break;
+            case 'mms': contactTypeIcon = '📱'; break;
+            case 'push': contactTypeIcon = '🔔'; break;
+            default: contactTypeIcon = '📤'; break;
+          }
+          
+          row.innerHTML = `
+            <td class="td_left">${index + 1}</td>
+            <td class="td_left">${staffSendVO.staff_id || '-'}</td>
+            <td class="td_left">${staffSendVO.member_id || '-'}</td>
+            <td class="td_left">
+              <span style="display: inline-flex; align-items: center; gap: 5px;">
+                ${contactTypeIcon} ${staffSendVO.contact_type || '-'}
+              </span>
+            </td>
+            <td class="td_left">${staffSendVO.send_rdate || '-'}</td>
+            <td class="td_left">
+              <span class="status-badge status-success" style="cursor: pointer;">📋 상세보기</span>
+            </td>
+          `;
+          
+          row.style.cursor = 'pointer';
+          row.onclick = function() {
+            // 발송 상세 정보 표시
+            showStaffSendDetail(staffSendVO);
+          };
+          
+          tbody.appendChild(row);
+        });
+      }
+
+      function updateTotalCount(count) {
+        document.getElementById('total-count').textContent = count;
+      }
+
+      function updatePagination(html) {
+        document.querySelector('.pagination').innerHTML = html;
+      }
+
+      function changeNowPage(now_page_num) {
+        now_page = now_page_num;
+        search();
+      }
+
+      // 발송 상세 정보를 표시하는 함수
+      function showStaffSendDetail(staffSendVO) {
+        // 현재 선택된 발송 데이터 저장
+        currentStaffSendData = staffSendVO;
+        
+        // 발송 기본 정보 (발송 ID 제외)
+        document.getElementById('detail-contact-type').textContent = staffSendVO.contact_type || '-';
+        document.getElementById('detail-staff-id').textContent = staffSendVO.staff_id || '-';
+        document.getElementById('detail-member-id').textContent = staffSendVO.member_id || '-';
+        document.getElementById('detail-send-rdate').textContent = staffSendVO.send_rdate || '-';
+        
+        // ContactDetailsVO 정보 가져오기
+        if (staffSendVO.contact_details_id) {
+          fetchContactDetails(staffSendVO.contact_details_id);
+        } else {
+          // contact_details_id가 없는 경우 기본값 표시
+          clearContactDetails();
+        }
+        
+        // Fragment 표시
+        document.getElementById('staff-send-detail-fragment').classList.remove('hidden');
+        
+        // 스크롤을 Fragment로 이동
+        document.getElementById('staff-send-detail-fragment').scrollIntoView({ 
+          behavior: 'smooth' 
+        });
+      }
+
+      // ContactDetailsVO 정보를 가져오는 함수
+      function fetchContactDetails(contactDetailsId) {
+        console.log('연락 내용 상세 정보 조회:', contactDetailsId);
+        
+        fetch('/staff/list_ajax_detail', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: contactDetailsId, vo_name : "CONTACTDETAILSVO" })
+        })
+        .then(response => response.json())
+        .then(selectedVO => {
+          if (selectedVO) {
+            displayContactDetails(selectedVO);
+          } else {
+            console.error('연락 내용 상세 정보 조회 실패:');
+            clearContactDetails();
+          }
+        })
+        .catch(error => {
+          console.error('연락 내용 상세 정보 조회 오류:', error);
+          clearContactDetails();
+        });
+      }
+
+      // ContactDetailsVO 정보를 화면에 표시하는 함수
+      function displayContactDetails(contactDetails) {
+        // 연락 내용 ID 표시 제거
+        document.getElementById('detail-contact-title').textContent = contactDetails.contact_details_title || '-';
+        document.getElementById('detail-contact-content').textContent = contactDetails.contact_details_text_content || '-';
+        document.getElementById('detail-contact-filename').textContent = contactDetails.contact_details_file_name || '-';
+        document.getElementById('detail-contact-filepath').textContent = contactDetails.contact_details_file_path || '-';
+        document.getElementById('detail-contact-prompt').textContent = contactDetails.contact_details_prompt || '-';
+        document.getElementById('detail-contact-preview-url').textContent = contactDetails.contact_details_preview_url || '-';
+        document.getElementById('detail-contact-tags').textContent = contactDetails.contact_details_tags || '-';
+        document.getElementById('detail-contact-rdate').textContent = contactDetails.contact_details_rdate || '-';
+        document.getElementById('detail-contact-mdate').textContent = contactDetails.contact_details_mdate || '-';
+        
+        // 미리보기 URL이 있으면 미리보기 버튼 표시
+        const previewBtn = document.getElementById('preview-btn');
+        if (contactDetails.contact_details_preview_url && contactDetails.contact_details_preview_url !== '-') {
+          previewBtn.style.display = 'inline-block';
+          previewBtn.setAttribute('data-url', contactDetails.contact_details_preview_url);
+        } else {
+          previewBtn.style.display = 'none';
+        }
+        
+        // 파일이 있으면 다운로드 버튼 표시
+        const downloadBtn = document.getElementById('download-btn');
+        if (contactDetails.contact_details_file_path && contactDetails.contact_details_file_path !== '-') {
+          downloadBtn.style.display = 'inline-block';
+          downloadBtn.setAttribute('data-path', contactDetails.contact_details_file_path);
+          downloadBtn.setAttribute('data-filename', contactDetails.contact_details_file_name || 'download');
+        } else {
+          downloadBtn.style.display = 'none';
+        }
+      }
+
+      // ContactDetailsVO 정보 초기화 함수
+      function clearContactDetails() {
+        // 연락 내용 ID 초기화 제거
+        document.getElementById('detail-contact-title').textContent = '-';
+        document.getElementById('detail-contact-content').textContent = '-';
+        document.getElementById('detail-contact-filename').textContent = '-';
+        document.getElementById('detail-contact-filepath').textContent = '-';
+        document.getElementById('detail-contact-prompt').textContent = '-';
+        document.getElementById('detail-contact-preview-url').textContent = '-';
+        document.getElementById('detail-contact-tags').textContent = '-';
+        document.getElementById('detail-contact-rdate').textContent = '-';
+        document.getElementById('detail-contact-mdate').textContent = '-';
+        
+        // 버튼 숨기기
+        document.getElementById('preview-btn').style.display = 'none';
+        document.getElementById('download-btn').style.display = 'none';
+      }
+
+      function closeDetail() {
+        document.getElementById('staff-send-detail-fragment').classList.add('hidden');
+        currentStaffSendData = null;
+      }
+
+      // 미리보기 기능
+      function openPreview() {
+        const previewBtn = document.getElementById('preview-btn');
+        const url = previewBtn.getAttribute('data-url');
+        if (url) {
+          window.open(url, '_blank', 'width=800,height=600,scrollbars=yes,resizable=yes');
+        }
+      }
+
+      // 파일 다운로드 기능
+      function downloadFile() {
+        const downloadBtn = document.getElementById('download-btn');
+        const filepath = downloadBtn.getAttribute('data-path');
+        const filename = downloadBtn.getAttribute('data-filename');
+        
+        if (filepath) {
+          // 파일 다운로드 API 호출
+          fetch('/contact_details/download', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ 
+              file_path: filepath,
+              file_name: filename 
+            })
+          })
+          .then(response => {
+            if (response.ok) {
+              return response.blob();
+            }
+            throw new Error('파일 다운로드 실패');
+          })
+          .then(blob => {
+            // 브라우저에서 파일 다운로드
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            window.URL.revokeObjectURL(url);
+            document.body.removeChild(a);
+          })
+          .catch(error => {
+            console.error('파일 다운로드 오류:', error);
+            alert('파일 다운로드 중 오류가 발생했습니다.');
+          });
+        }
+      }
+
+    </script>
+    
+  </div>
+</div>
+
+</html>

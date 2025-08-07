@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+ 
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+ 
+<mapper namespace="dev.mvc.chat.QuickQuestionDAOInter">
+
+<insert id="createQuickQuestionFromQuickQuestionVO" parameterType ="dev.mvc.chat.QuickQuestionVO">
+
+  <selectKey keyProperty="QUICK_QUESTION_ID" resultType="int" order="BEFORE">
+    SELECT TRAINER_QUICK_QUESTION_SEQ.nextval FROM dual
+  </selectKey>
+
+  INSERT INTO TRAINER_QUICK_QUESTION 
+      (QUICK_QUESTION_ID, TRAINER_CHAT_ID, QUICK_QUESTION_CONTENT, CREATED_AT, IS_VISIBLE)
+  VALUES 
+      (#{QUICK_QUESTION_ID}, #{TRAINER_CHAT_ID}, #{QUICK_QUESTION_CONTENT} , SYSDATE, 'Y')
+
+</insert>
+
+<select id="selectQuickQuestionVOFromQuickQuestionID" resultType = "dev.mvc.chat.QuickQuestionVO" parameterType = "int">
+  SELECT QUICK_QUESTION_ID, TRAINER_CHAT_ID, QUICK_QUESTION_CONTENT, CREATED_AT, UPDATED_AT, IS_VISIBLE
+  FROM  TRAINER_QUICK_QUESTION
+  WHERE QUICK_QUESTION_ID = #{QUICK_QUESTION_ID}
+</select>
+
+
+  
+  
+</mapper>

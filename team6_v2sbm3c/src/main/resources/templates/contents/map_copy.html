@@ -1,0 +1,422 @@
+<html layout:decorate="~{layout}">
+    <section layout:fragment="content" style="margin-top: 70px;">
+    <style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+
+    body {
+        font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background-color: #f8f9fa;
+        color: #333;
+        line-height: 1.6;
+    }
+
+    .container {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 0 20px;
+    }
+
+    .page-title {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+
+    .page-title h1 {
+        font-size: 2.5rem;
+        color: #2c3e50;
+        margin-bottom: 0.5rem;
+    }
+
+    .page-title p {
+        color: #666;
+        font-size: 1.1rem;
+    }
+
+    .content-wrapper {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        overflow: hidden;
+        margin-bottom: 2rem;
+    }
+
+    .title_line {
+        height: 3px;
+        background: linear-gradient(90deg, #3498db, #2ecc71);
+        border-bottom: none;
+        margin: 0px;    
+    }
+
+    .aside_right {
+        background-color: #f8f9fa;
+        padding: 15px 20px;
+        border-bottom: 1px solid #e9ecef;
+        text-align: right;
+        float: none;
+        font-size: 14.4px;
+    }
+
+    .aside_right a {
+        color: #495057;
+        text-decoration: none;
+        font-size: 0.9rem;
+        padding: 5px 10px;
+        border-radius: 4px;
+        transition: all 0.3s;
+    }
+
+    .aside_right a:hover {
+        background-color: #3498db;
+        color: white;
+    }
+
+    .menu_divide {
+        color: #dee2e6;
+        margin: 0 5px;
+    }
+
+    .menu_line {
+        height: 1px;
+        background-color: #e9ecef;
+    }
+
+    .fieldset_basic {
+        border: none;
+        padding: 40px 50px;
+    }
+
+    .li_none {
+        list-style: none;
+        margin-bottom: 20px;
+    }
+
+    .post-header {
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 2px solid #f8f9fa;
+    }
+
+    .post-title {
+        font-size: 2rem;
+        font-weight: bold;
+        color: #2c3e50;
+        margin-bottom: 15px;
+        line-height: 1.3;
+    }
+
+    .post-info {
+        display: flex;
+        gap: 20px;
+        align-items: center;
+        color: #666;
+        font-size: 0.95rem;
+    }
+
+    .post-info-item {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .post-info-item .icon {
+        font-size: 1rem;
+    }
+
+    .post-image {
+        float: left;
+        margin: 0 20px 20px 0;
+        border-radius: 8px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        max-width: 50%;
+        height: auto;
+    }
+    .option-checkbox {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 0.9rem;
+        color: #666;
+    }
+
+    .comment-buttons {
+        display: flex;
+        gap: 10px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 15px;
+        border: 2px solid #e9ecef;
+        border-radius: 10px;
+        font-size: 14px;
+        font-family: 'Consolas', monospace;
+        transition: border-color 0.3s ease;
+        resize: vertical;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    .form-actions {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        margin-top: 30px;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 25px;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+    }
+    
+    .btn-outline {
+        background: transparent;
+        color: #667eea;
+        border: 2px solid #667eea;
+    }
+    
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, #00b894, #00cec9);
+        color: white;
+    }
+    
+    .btn-danger {
+        background: linear-gradient(135deg, #e17055, #d63031);
+        color: white;
+    }
+    
+    .btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+
+    .btn-login {
+        padding: 10px 10px; /* 좌우 패딩을 16px에서 20px로 증가 */
+        font-size: 1.2rem;
+        height: 46px; /* form-control과 동일한 높이 */
+        line-height: 1.4;
+        display: flex; /* flexbox 사용 */
+        align-items: center; /* 수직 중앙 정렬 */
+        justify-content: center; /* 수평 중앙 정렬 */
+        }
+
+    .btn-login:hover {
+        text-decoration: none;
+    }
+
+    .clear-both {
+        clear: both;
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+    }
+
+    .form-label {
+        display: block;
+        margin-bottom: 5px;
+        font-weight: bold;
+        color: #333;
+    }
+
+    .form-input {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+
+    .btn-group {
+        display: flex;
+        gap: 10px;
+        margin-top: 20px;
+    }
+
+    .tips-section {
+        background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+        border-left: 5px solid #2ecc71;
+        padding: 25px;
+        margin-bottom: 30px;
+        border-radius: 10px;
+    }
+    
+    .tips-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #856404;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .tips-list {
+        color: #856404;
+        line-height: 1.6;
+    }
+
+    .preview-section {
+        margin-top: 30px;
+        padding: 30px;
+        background: #f8f9fa;
+        border-radius: 15px;
+        border: 2px dashed #dee2e6;
+    }
+    
+    .preview-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .preview-content {
+        display: flex !important;
+        justify-content: center;  /* 가로 중앙 */
+        align-items: center;      /* 세로 중앙 */
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        min-height: 200px;
+        border: 1px solid #dee2e6;
+    }
+
+
+    .navbar {
+        font-family: "IBM Plex Sans KR", sans-serif;
+    }
+</style>
+  <div class="container">
+    <div class="board-header">
+        <h1 class="board-title">AI 헬스 트레이너 게시판</h1>
+    </div>
+    <div class="content-wrapper">
+      <div class='title_line'></div>
+      <aside class="aside_right">
+          <a href="javascript:location.reload();">새로고침</a>
+          <span class='menu_divide'>│</span>    
+          <a th:href="@{/contents/list_by_contentno(now_page=${now_page == null ? 1 : now_page}, word=${word})}">기본 목록형</a>
+          <span class="menu_divide">│</span>
+          <a th:href="@{/contents/list_by_contentno_grid(now_page=${now_page == null ? 1 : now_page}, word=${word})}">갤러리형</a>
+          <span class='menu_divide'>│</span>
+          <a th:href="@{/contents/create}">등록</a>
+      </aside>
+
+      <div class="file-upload-form">
+        <form name='frm_map' method='post' action='./map'>
+          <fieldset class="fieldset_basic">
+            <input type="hidden" name="contentsno" th:value="${contentsVO.contentsno }">
+            <input type="hidden" name="now_page" th:value="${now_page}">
+            <input type="hidden" name="search_word" th:value="${word}">
+            <input type="hidden" name="emotion" th:value="${contentsVO.emotion}">
+            <input type="hidden" name="summary" th:value="${contentsVO.summary}">
+
+            <div class="tips-section">
+                <div class="tips-title">
+                    💡 Map 임베드 팁
+                </div>
+                <div class="tips-list">
+                  • 구글 지도에서 "공유 → HTML 퍼가기"를 선택해 iframe 코드를 복사하세요.<br>
+                  • iframe의 width는 "100%"로 지정하면 모바일에서도 잘 보입니다.<br>
+                  • height는 적절한 값(예: 400px)으로 설정하여 지도 크기를 조절하세요.<br>
+                  • 특정 위치 검색 후 마커가 보이는 화면에서 퍼가기를 해야 정확하게 표시됩니다.<br>
+                </div>
+            </div>
+              <div class="form-group">
+                  <label class="form-label">🗺️ 지도 스크립트</label>
+                  <textarea 
+                      name="map" 
+                      class="form-control" 
+                      rows="12" 
+                      placeholder="지도 스크립트를 여기에 붙여넣어 주세요..."
+                      oninput="updateMapPreview(this.value)"></textarea>
+              </div>
+
+              <div class="preview-section">
+                <div class="preview-title">
+                    👀 미리보기
+                </div>
+                <div class="preview-content" id="previewContent">
+                    <p style="color: #6c757d; text-align: center; padding: 50px;">
+                        지도 스크립트를 입력하면 여기에 미리보기가 표시됩니다.
+                    </p>
+                </div>
+              </div>
+
+              <div class="form-actions">
+                  <button type="submit" class="btn btn-success">💾 저장</button>
+                  <button type="button" onclick="frm_map.map.value=''; frm_map.submit();" class="btn btn-danger">🗑️ 지도 삭제</button>
+                  <button type="button" onclick="history.back();" class="btn btn-secondary">↩️ 취소</button>
+              </div>
+
+            </fieldset>
+        </form>
+      </div>
+    </div>
+  </div>
+    <style>
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    </style>
+<script>
+  function updateMapPreview(content) {
+    let previewContent = document.getElementById('previewContent');
+
+    if (content.trim()) {
+      // 안전한 구글 지도 iframe 코드인지 확인
+      if (content.includes('<iframe') && content.includes('google.com/maps/embed')) {
+        previewContent.innerHTML = `
+          <div class="map-embed">${content}</div>
+        `;
+      } else {
+        previewContent.innerHTML = `
+          <div style="color: #e17055; text-align: center; padding: 30px;">
+            <div style="font-size: 24px; margin-bottom: 10px;">⚠️</div>
+            <p>올바른 Google Maps 임베드 코드를 입력해주세요.</p>
+          </div>
+        `;
+      }
+    } else {
+      previewContent.innerHTML = `
+        <p style="color: #6c757d; text-align: center; padding: 50px;">
+          Google Map 임베드 코드를 입력하면 여기에 미리보기가 표시됩니다.
+        </p>
+      `;
+    }
+  }
+</script>
+    </section>
+</html>

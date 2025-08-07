@@ -1,0 +1,1305 @@
+<html layout:decorate="~{layout}">
+<div layout:fragment="content">
+    <style>
+        /* 알림 메시지 스타일 */
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            color: #155724;
+            background-color: #d4edda;
+            border-color: #c3e6cb;
+        }
+
+        .alert-error {
+            color: #721c24;
+            background-color: #f8d7da;
+            border-color: #f5c6cb;
+        }
+
+        /* 메시지 전송 페이지 전용 스타일 */
+        .message-send-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .message-send-header {
+            background: linear-gradient(135deg, #2c3e50, #3498db);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .message-send-header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            font-weight: 700;
+        }
+
+        .message-send-tabs {
+            display: flex;
+            margin: 0;
+            border-radius: 0;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .message-send-tab {
+            flex: 1;
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            border-right: 1px solid #dee2e6;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .message-send-tab:last-child {
+            border-right: none;
+        }
+
+        .message-send-tab.active {
+            background: #007bff;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .message-send-tab:hover:not(.active) {
+            background: #e9ecef;
+        }
+
+        .message-send-content {
+            padding: 30px;
+        }
+
+        .message-send-form {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .message-send-form h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #3498db;
+        }
+
+        .message-send-form-group {
+            margin-bottom: 25px;
+        }
+
+        .message-send-form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .message-send-form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: #fff;
+            box-sizing: border-box;
+        }
+
+        .message-send-form-control:focus {
+            outline: none;
+            border-color: #007bff;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.1);
+            transform: translateY(-1px);
+        }
+
+        .message-send-textarea {
+            min-height: 120px;
+            resize: vertical;
+            font-family: inherit;
+        }
+
+        .message-send-file-upload {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 20px;
+            border: 2px dashed #d1d5db;
+            border-radius: 12px;
+            background: rgba(249, 250, 251, 0.5);
+            transition: all 0.3s ease;
+        }
+
+        .message-send-file-upload:hover {
+            border-color: #007bff;
+            background: rgba(0, 123, 255, 0.05);
+        }
+
+        .message-send-file-info {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 8px;
+        }
+
+        .message-send-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #e1e8ed;
+            flex-wrap: wrap;
+        }
+
+        .message-send-btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .message-send-btn-primary {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
+        }
+
+        .message-send-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 123, 255, 0.4);
+        }
+
+        .message-send-btn-secondary {
+            background: #f8f9fa;
+            color: #333;
+            border: 2px solid #e1e8ed;
+        }
+
+        .message-send-btn-secondary:hover {
+            background: #e9ecef;
+            transform: translateY(-1px);
+        }
+
+        .message-send-btn-info {
+            background: linear-gradient(135deg, #17a2b8, #138496);
+            color: white;
+            box-shadow: 0 4px 15px rgba(23, 162, 184, 0.3);
+        }
+
+        .message-send-btn-info:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(23, 162, 184, 0.4);
+        }
+
+        .message-send-btn-warning {
+            background: linear-gradient(135deg, #ffc107, #e0a800);
+            color: #212529;
+            box-shadow: 0 4px 15px rgba(255, 193, 7, 0.3);
+        }
+
+        .message-send-btn-warning:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(255, 193, 7, 0.4);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .char-limit {
+            font-size: 0.85rem;
+            color: #666;
+            text-align: right;
+            margin-top: 5px;
+        }
+
+        /* AI 생성 섹션 스타일 */
+        .ai-generation-section {
+            background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+            border: 2px solid #dee2e6;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .ai-generation-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            color: #495057;
+            font-weight: 600;
+        }
+
+        .ai-control-group {
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+            margin-top: 15px;
+        }
+
+        .ai-control-group .message-send-form-control {
+            flex: 1;
+        }
+
+        .ai-control-group .message-send-btn {
+            flex: 0 0 auto;
+            margin: 0;
+            height: fit-content;
+        }
+
+        .ai-status {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* 미리보기 모달 스타일 */
+        .preview-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .preview-modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .preview-modal-content {
+            background: #1a1a1a;
+            padding: 30px;
+            border-radius: 20px;
+            max-width: 400px;
+            width: 100%;
+            position: relative;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            animation: slideInScale 0.4s ease-out;
+        }
+
+        .preview-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            color: #fff;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            opacity: 0.7;
+        }
+
+        .preview-close:hover {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        .phone-preview {
+            background: linear-gradient(145deg, #2c3e50, #34495e);
+            border-radius: 25px;
+            padding: 20px 15px;
+            box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .phone-header {
+            text-align: center;
+            color: #bdc3c7;
+            font-size: 14px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .mms-bubble {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            border-radius: 18px 18px 4px 18px;
+            padding: 0;
+            margin: 10px 0;
+            max-width: 280px;
+            margin-left: auto;
+            box-shadow: 0 2px 8px rgba(0, 123, 255, 0.3);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .mms-title {
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+            padding: 12px 15px 8px 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .mms-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .mms-content {
+            color: white;
+            font-size: 14px;
+            line-height: 1.4;
+            padding: 8px 15px 12px 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .mms-time {
+            color: #95a5a6;
+            font-size: 11px;
+            text-align: right;
+            margin: 8px 15px 12px 15px;
+            font-weight: 400;
+        }
+
+        .preview-modal-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .preview-modal-title {
+            color: white;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .preview-modal-subtitle {
+            color: #bdc3c7;
+            font-size: 14px;
+        }
+
+        .no-image-placeholder {
+            background: rgba(255, 255, 255, 0.1);
+            height: 150px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 14px;
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.8) translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .message-send-tabs {
+                flex-direction: column;
+            }
+
+            .message-send-tab {
+                border-right: none;
+                border-bottom: 1px solid #dee2e6;
+            }
+
+            .message-send-tab:last-child {
+                border-bottom: none;
+            }
+
+            .message-send-content {
+                padding: 20px;
+            }
+
+            .message-send-form {
+                padding: 20px;
+            }
+
+            .message-send-buttons {
+                flex-direction: column;
+            }
+
+            .message-send-btn {
+                justify-content: center;
+            }
+
+            .preview-modal-content {
+                margin: 10px;
+                max-width: none;
+            }
+
+            .mms-bubble {
+                max-width: 260px;
+            }
+
+            .ai-control-group {
+                flex-direction: column;
+            }
+
+            .ai-control-group .message-send-btn {
+                align-self: flex-start;
+            }
+        }
+    </style>
+
+    <div class="navbar-padding-wrapper">
+        <!-- 메시지 알림 영역 -->
+        <div id="alert-container"></div>
+        
+        <div class="message-send-container">
+            <div class="message-send-header">
+                <h1><i class="fas fa-paper-plane"></i> 메시지 전송 관리</h1>
+                <p>회원에게 MMS, Email, SMS를 전송할 수 있습니다</p>
+            </div>
+
+            <!-- 메시지 타입 탭 -->
+            <div class="message-send-tabs">
+                <button class="message-send-tab active" onclick="switchMessageType('mms')">
+                    <i class="fas fa-image"></i> MMS 전송
+                </button>
+                <button class="message-send-tab" onclick="switchMessageType('email')">
+                    <i class="fas fa-envelope"></i> Email 전송
+                </button>
+                <button class="message-send-tab" onclick="switchMessageType('sms')">
+                    <i class="fas fa-sms"></i> SMS 전송
+                </button>
+            </div>
+
+            <!-- 메시지 전송 폼 -->
+            <div class="message-send-content">
+                <!-- MMS 전송 폼 -->
+                <form id="mms-form" class="message-send-form" method="post" action="/staff/send_mms" enctype="multipart/form-data">
+                    <h3><i class="fas fa-image"></i> MMS 전송</h3>
+                    
+                    <!-- AI 제목/내용 생성 섹션 -->
+                    <div class="ai-generation-section">
+                        <div class="ai-generation-header">
+                            <i class="fas fa-robot"></i>
+                            <span>AI 제목/내용 자동 생성</span>
+                        </div>
+                        <div class="message-send-form-group" style="margin-bottom: 15px;">
+                            <label for="content-prompt"><i class="fas fa-lightbulb"></i> 제목/내용 생성 프롬프트</label>
+                            <textarea id="content-prompt" name="textPrompt" class="message-send-form-control message-send-textarea" 
+                                      placeholder="어떤 내용의 MMS를 보내고 싶으신지 설명해주세요 (예: 신메뉴 출시 안내, 할인 이벤트 알림 등)" 
+                                      style="min-height: 80px;"></textarea>
+                        </div>
+                        <div class="ai-control-group">
+                            <button type="button" id="generate-content-btn" class="message-send-btn message-send-btn-warning">
+                                <i class="fas fa-magic"></i> 제목/내용 생성
+                            </button>
+                            <div id="content-generation-status" class="ai-status">
+                                프롬프트를 입력하고 버튼을 클릭하여 AI가 제목과 내용을 생성합니다
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="message-send-form-group">
+                        <label for="mms-title"><i class="fas fa-heading"></i> 제목</label>
+                        <input type="text" id="mms-title" name="title" class="message-send-form-control" 
+                               placeholder="MMS 제목을 입력하세요" required>
+                    </div>
+
+                    <div class="message-send-form-group">
+                        <label for="mms-content"><i class="fas fa-edit"></i> 메시지 내용</label>
+                        <textarea id="mms-content" name="content" class="message-send-form-control message-send-textarea" 
+                                  placeholder="MMS 메시지 내용을 입력하세요" required></textarea>
+                    </div>
+                    
+                    <div class="message-send-form-group">
+                        <label for="mms-message"><i class="fas fa-magic"></i> AI 이미지 생성 프롬프트</label>
+                        <textarea id="mms-message" name="imagePrompt" class="message-send-form-control message-send-textarea" 
+                                  placeholder="파일이 없을 시 생성할 이미지의 프롬프트를 작성해주세요 (선택사항)"></textarea>
+                        <div style="display: flex; gap: 10px; align-items: center; margin-top: 10px;">
+                            <button type="button" id="generate-image-btn" class="message-send-btn message-send-btn-primary" 
+                                    style="flex: 0 0 auto; margin: 0;">
+                                <i class="fas fa-magic"></i> 이미지 생성
+                            </button>
+                            <div id="generation-status" class="message-send-file-info" style="margin: 0;">
+                                프롬프트를 입력하고 버튼을 클릭하여 AI 이미지를 생성하세요
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">📷 이미지 미리보기</label>
+                        <div style="text-align: center; margin-bottom: 20px;">
+                            <img class="food-image" id="preview-image" src="/images/noimage.png" alt="이미지 미리보기" style="width: 100%; max-width: 300px; height: 200px; object-fit: contain; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                        </div>
+                    </div>
+
+                    <div class="message-send-form-group">
+                        <label for="mms_image"><i class="fas fa-paperclip"></i> 첨부 이미지</label>
+                        <div class="message-send-file-upload">
+                            <input type="file" id="mms_image" name="mms_image" class="message-send-form-control" 
+                                   accept="image/*">
+                            <i class="fas fa-cloud-upload-alt" style="font-size: 2rem; color: #007bff;"></i>
+                        </div>
+                        <div class="message-send-file-info">
+                            이미지 파일을 선택하세요 (JPG, PNG, GIF) - 선택사항
+                        </div>
+                    </div>
+
+                    <!-- AI 생성 파일명을 위한 hidden input -->
+                    <input type="hidden" id="generatedFilename" name="generatedFilename" value="">
+
+                    <div class="message-send-buttons">
+                        <button type="button" id="preview-mms-btn" class="message-send-btn message-send-btn-info">
+                            <i class="fas fa-eye"></i> MMS 미리보기
+                        </button>
+                        <button type="submit" id="send-mms-btn" class="message-send-btn message-send-btn-primary">
+                            <i class="fas fa-paper-plane"></i> MMS 전송
+                        </button>
+                        <button type="reset" class="message-send-btn message-send-btn-secondary">
+                            <i class="fas fa-redo"></i> 초기화
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Email 전송 폼 -->
+                <form id="email-form" class="message-send-form hidden" method="post" action="/staff/send_email">
+                    <h3><i class="fas fa-envelope"></i> Email 전송</h3>
+                    
+                    <!-- AI 제목/내용 생성 섹션 -->
+                    <div class="ai-generation-section">
+                        <div class="ai-generation-header">
+                            <i class="fas fa-robot"></i>
+                            <span>AI 제목/내용 자동 생성</span>
+                        </div>
+                        <div class="message-send-form-group" style="margin-bottom: 15px;">
+                            <label for="email-content-prompt"><i class="fas fa-lightbulb"></i> 제목/내용 생성 프롬프트</label>
+                            <textarea id="email-content-prompt" class="message-send-form-control message-send-textarea" 
+                                      placeholder="어떤 내용의 이메일을 보내고 싶으신지 설명해주세요 (예: 회원 가입 환영 인사, 이벤트 안내, 공지사항 등)" 
+                                      style="min-height: 80px;"></textarea>
+                        </div>
+                        <div class="ai-control-group">
+                            <button type="button" id="generate-email-content-btn" class="message-send-btn message-send-btn-warning">
+                                <i class="fas fa-magic"></i> 제목/내용 생성
+                            </button>
+                            <div id="email-content-generation-status" class="ai-status">
+                                프롬프트를 입력하고 버튼을 클릭하여 AI가 제목과 내용을 생성합니다
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="message-send-form-group">
+                        <label for="email-subject"><i class="fas fa-tag"></i> 제목</label>
+                        <input type="text" id="email-subject" name="title" class="message-send-form-control" 
+                               placeholder="이메일 제목을 입력하세요" required>
+                    </div>
+
+                    <div class="message-send-form-group">
+                        <label for="email-message"><i class="fas fa-comment"></i> 메시지 내용</label>
+                        <textarea id="email-message" name="content" class="message-send-form-control message-send-textarea" 
+                                  placeholder="이메일 내용을 입력하세요" style="min-height: 200px;" required></textarea>
+                    </div>
+
+                    <!-- 번역 섹션 -->
+                    <div class="ai-generation-section">
+                        <div class="ai-generation-header">
+                            <i class="fas fa-language"></i>
+                            <span>제목/내용 번역</span>
+                        </div>
+                        <div class="message-send-form-group" style="margin-bottom: 15px;">
+                            <label for="translation-language"><i class="fas fa-globe"></i> 번역할 언어 선택</label>
+                            <select id="translation-language" class="message-send-form-control">
+                                <option value="">번역할 언어를 선택하세요</option>
+                                <option value="Korean">한국어 (한국어)</option>
+                                <option value="English">영어 (English)</option>
+                                <option value="Japanese">일본어 (日本語)</option>
+                                <option value="Chinese">중국어 (中文)</option>
+                                <option value="Spanish">스페인어 (Español)</option>
+                                <option value="French">프랑스어 (Français)</option>
+                                <option value="German">독일어 (Deutsch)</option>
+                                <option value="Russian">러시아어 (Русский)</option>
+                                <option value="Arabic">아랍어 (العربية)</option>
+                                <option value="Portuguese">포르투갈어 (Português)</option>
+                                <option value="Italian">이탈리아어 (Italiano)</option>
+                            </select>
+                        </div>
+                        <div class="ai-control-group">
+                            <button type="button" id="translate-email-btn" class="message-send-btn message-send-btn-info">
+                                <i class="fas fa-language"></i> 번역하기
+                            </button>
+                            <div id="translation-status" class="ai-status">
+                                언어를 선택하고 번역 버튼을 클릭하여 제목과 내용을 번역합니다
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 백엔드와 일치: textPrompt 필드 추가 -->
+                    <div class="message-send-form-group">
+                        <label for="email-text-prompt"><i class="fas fa-comment-alt"></i> 텍스트 프롬프트 (선택사항)</label>
+                        <textarea id="email-text-prompt" name="textPrompt" class="message-send-form-control message-send-textarea" 
+                                  placeholder="추가적인 텍스트 프롬프트를 입력하세요 (선택사항)" style="min-height: 100px;"></textarea>
+                        <div class="message-send-file-info">
+                            이 필드는 선택사항입니다. 필요시 추가 정보를 입력하세요.
+                        </div>
+                    </div>
+
+                    <div class="message-send-buttons">
+                        <button type="submit" id="send-email-btn" class="message-send-btn message-send-btn-primary">
+                            <i class="fas fa-paper-plane"></i> Email 전송
+                        </button>
+                        <button type="reset" class="message-send-btn message-send-btn-secondary">
+                            <i class="fas fa-redo"></i> 초기화
+                        </button>
+                    </div>
+                </form>
+
+                <!-- SMS 전송 폼 -->
+                <form id="sms-form" class="message-send-form hidden" method="post" action="/send-sms">
+                    <h3><i class="fas fa-sms"></i> SMS 전송</h3>
+                    
+                    <div class="message-send-form-group">
+                        <label for="sms-message"><i class="fas fa-comment"></i> 메시지 내용</label>
+                        <textarea id="sms-message" name="message" class="message-send-form-control message-send-textarea" 
+                                  placeholder="SMS 메시지 내용을 입력하세요 (최대 90자)" 
+                                  maxlength="90" required></textarea>
+                        <div class="char-limit">최대 90자</div>
+                    </div>
+
+                    <div class="message-send-buttons">
+                        <button type="submit" class="message-send-btn message-send-btn-primary">
+                            <i class="fas fa-paper-plane"></i> SMS 전송
+                        </button>
+                        <button type="reset" class="message-send-btn message-send-btn-secondary">
+                            <i class="fas fa-redo"></i> 초기화
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MMS 미리보기 모달 -->
+    <div id="preview-modal" class="preview-modal">
+        <div class="preview-modal-content">
+            <span class="preview-close">&times;</span>
+            <div class="preview-modal-header">
+                <div class="preview-modal-title">
+                    <i class="fas fa-mobile-alt"></i>
+                    MMS 미리보기
+                </div>
+                <div class="preview-modal-subtitle">실제 수신자가 받게 될 형태입니다</div>
+            </div>
+            <div class="phone-preview">
+                <div class="phone-header">
+                    <i class="fas fa-signal"></i> MMS 메시지 <i class="fas fa-battery-full"></i>
+                </div>
+                <div class="mms-bubble">
+                    <div class="mms-title" id="preview-title">제목이 여기에 표시됩니다</div>
+                    <div class="mms-content" id="preview-content">메시지 내용이 여기에 표시됩니다</div>
+                    <div id="preview-image-container">
+                        <img id="preview-mms-image" class="mms-image" src="" alt="MMS 이미지" style="display: none;">
+                        <div id="preview-no-image" class="no-image-placeholder">
+                            <i class="fas fa-image"></i> 이미지가 없습니다
+                        </div>
+                    </div>
+                    <div class="mms-time" id="preview-time">방금 전</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 메시지 타입 전환 (탭 기능만 유지)
+        function switchMessageType(type) {
+            // 탭 활성화 상태 변경
+            const tabs = document.querySelectorAll('.message-send-tab');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // 폼 표시/숨김
+            const forms = document.querySelectorAll('[id$="-form"]');
+            forms.forEach(form => form.classList.add('hidden'));
+            document.getElementById(type + '-form').classList.remove('hidden');
+        }
+        
+        // 로컬 파일 경로를 웹 URL로 변환하는 함수
+        function convertToWebPath(filepath) {
+            if (filepath.includes('C:\\kd\\deploy\\mms\\generated_image\\')) {
+                const filename = filepath.split('\\').pop();
+                return `/mms/generated_image/${filename}`; // storage 경로로 변경 (복사될 예정이므로)
+            }
+            return filepath; // 이미 웹 경로인 경우
+        }
+
+        // MMS 미리보기 기능
+        function showMMSPreview() {
+            const title = document.getElementById('mms-title').value;
+            const content = document.getElementById('mms-content').value;
+            const previewImage = document.getElementById('preview-image');
+            
+            // 미리보기 데이터 업데이트
+            document.getElementById('preview-title').textContent = title || '제목이 입력되지 않았습니다';
+            document.getElementById('preview-content').textContent = content || '메시지 내용이 입력되지 않았습니다';
+            
+            // 현재 시간 설정
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('ko-KR', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                hour12: false
+            });
+            document.getElementById('preview-time').textContent = timeString;
+            
+            // 이미지 처리
+            const previewMmsImage = document.getElementById('preview-mms-image');
+            const previewNoImage = document.getElementById('preview-no-image');
+            
+            if (previewImage.src && !previewImage.src.includes('noimage.png')) {
+                previewMmsImage.src = previewImage.src;
+                previewMmsImage.style.display = 'block';
+                previewNoImage.style.display = 'none';
+            } else {
+                previewMmsImage.style.display = 'none';
+                previewNoImage.style.display = 'flex';
+            }
+            
+            // 모달 표시
+            document.getElementById('preview-modal').classList.add('show');
+        }
+
+        // 모달 닫기 기능
+        function closePreviewModal() {
+            document.getElementById('preview-modal').classList.remove('show');
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // URL 파라미터에서 메시지 확인하여 알림 표시
+            const urlParams = new URLSearchParams(window.location.search);
+            const successMessage = urlParams.get('successMessage');
+            const errorMessage = urlParams.get('errorMessage');
+            
+            if (successMessage) {
+                showAlert(successMessage, 'success');
+            } else if (errorMessage) {
+                showAlert(errorMessage, 'error');
+            }
+            
+            const fileInput = document.getElementById('mms_image');
+            const previewImage = document.getElementById('preview-image');
+            const generateBtn = document.getElementById('generate-image-btn');
+            const generationStatus = document.getElementById('generation-status');
+            const promptTextarea = document.getElementById('mms-message');
+            const previewBtn = document.getElementById('preview-mms-btn');
+            const sendMmsBtn = document.getElementById('send-mms-btn');
+            const modal = document.getElementById('preview-modal');
+            const closeBtn = document.querySelector('.preview-close');
+
+            // MMS AI 제목/내용 생성 관련 요소들
+            const contentPromptTextarea = document.getElementById('content-prompt');
+            const generateContentBtn = document.getElementById('generate-content-btn');
+            const contentGenerationStatus = document.getElementById('content-generation-status');
+            const titleInput = document.getElementById('mms-title');
+            const contentTextarea = document.getElementById('mms-content');
+
+            // 이메일 AI 제목/내용 생성 관련 요소들
+            const emailContentPromptTextarea = document.getElementById('email-content-prompt');
+            const generateEmailContentBtn = document.getElementById('generate-email-content-btn');
+            const emailContentGenerationStatus = document.getElementById('email-content-generation-status');
+            const emailTitleInput = document.getElementById('email-subject');
+            const emailContentTextarea = document.getElementById('email-message');
+            const emailTextPromptTextarea = document.getElementById('email-text-prompt');
+            const sendEmailBtn = document.getElementById('send-email-btn');
+
+            // 이메일 번역 관련 요소들
+            const translationLanguageSelect = document.getElementById('translation-language');
+            const translateEmailBtn = document.getElementById('translate-email-btn');
+            const translationStatus = document.getElementById('translation-status');
+
+            // MMS AI 제목/내용 생성 버튼 클릭 이벤트
+            generateContentBtn.addEventListener('click', function() {
+                generateTitleAndContent(
+                    contentPromptTextarea,
+                    generateContentBtn,
+                    contentGenerationStatus,
+                    titleInput,
+                    contentTextarea,
+                    'MMS'
+                );
+            });
+
+            // 이메일 AI 제목/내용 생성 버튼 클릭 이벤트
+            generateEmailContentBtn.addEventListener('click', function() {
+                generateTitleAndContent(
+                    emailContentPromptTextarea,
+                    generateEmailContentBtn,
+                    emailContentGenerationStatus,
+                    emailTitleInput,
+                    emailContentTextarea,
+                    'Email'
+                );
+            });
+
+            // 이메일 번역 버튼 클릭 이벤트
+            translateEmailBtn.addEventListener('click', function() {
+                const title = emailTitleInput.value.trim();
+                const content = emailContentTextarea.value.trim();
+                const language = translationLanguageSelect.value;
+                
+                // 필수 필드 검증
+                if (!title) {
+                    alert('번역할 제목을 입력해주세요.');
+                    emailTitleInput.focus();
+                    return;
+                }
+                
+                if (!content) {
+                    alert('번역할 내용을 입력해주세요.');
+                    emailContentTextarea.focus();
+                    return;
+                }
+                
+                if (!language) {
+                    alert('번역할 언어를 선택해주세요.');
+                    translationLanguageSelect.focus();
+                    return;
+                }
+
+                // 버튼 비활성화 및 로딩 상태 표시
+                translateEmailBtn.disabled = true;
+                translateEmailBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 번역 중...';
+                translationStatus.textContent = `${language}로 번역하고 있습니다. 잠시만 기다려주세요...`;
+                translationStatus.style.color = '#007bff';
+
+                // 번역 요청
+                fetch('/staff/translateTitleAndContentFromEmail', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        title: title,
+                        content: content,
+                        language: language
+                    })
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('서버 응답 오류: ' + response.status);
+                    }
+                    return response.json();
+                })
+                .then(result => {
+                    console.log("번역 결과:", result);
+
+                    if (result.translatedTitleAndContent) {
+                        const translated = result.translatedTitleAndContent;
+                        
+                        // 번역된 제목과 내용을 폼에 입력
+                        if (translated.title) {
+                            emailTitleInput.value = translated.title;
+                        }
+                        
+                        if (translated.content) {
+                            emailContentTextarea.value = translated.content;
+                        }
+                        
+                        translationStatus.textContent = `${language}로 번역이 완료되었습니다!`;
+                        translationStatus.style.color = '#28a745';
+                    } else {
+                        throw new Error('번역 결과를 받을 수 없습니다.');
+                    }
+                })
+                .catch(error => {
+                    console.error('번역 오류:', error);
+                    translationStatus.textContent = '번역에 실패했습니다: ' + error.message;
+                    translationStatus.style.color = '#dc3545';
+                })
+                .finally(() => {
+                    // 버튼 상태 복원
+                    translateEmailBtn.disabled = false;
+                    translateEmailBtn.innerHTML = '<i class="fas fa-language"></i> 번역하기';
+                    
+                    // 5초 후 상태 메시지 초기화
+                    setTimeout(() => {
+                        if (translationStatus.style.color !== '#28a745') { // 성공 메시지가 아닌 경우만 초기화
+                            translationStatus.textContent = '언어를 선택하고 번역 버튼을 클릭하여 제목과 내용을 번역합니다';
+                            translationStatus.style.color = '#666';
+                        }
+                    }, 5000);
+                });
+            });
+
+            // 공통 AI 제목/내용 생성 함수
+            function generateTitleAndContent(promptTextarea, generateBtn, statusElement, titleInput, contentTextarea, type) {
+                const prompt = promptTextarea.value.trim();
+                
+                if (!prompt) {
+                    alert(`${type} 제목/내용 생성을 위한 프롬프트를 입력해주세요.`);
+                    promptTextarea.focus();
+                    return;
+                }
+
+                // 버튼 비활성화 및 로딩 상태 표시
+                generateBtn.disabled = true;
+                generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 생성 중...';
+                statusElement.textContent = `AI가 ${type} 제목과 내용을 생성하고 있습니다. 잠시만 기다려주세요...`;
+                statusElement.style.color = '#007bff';
+
+                fetch('/staff/generateTitleAndContentFromPrompt', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ prompt: prompt })
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('서버 응답 오류: ' + response.status);
+                    }
+                    return response.json();
+                })
+                .then(result => {
+                    console.log(`${type} 제목/내용 생성 응답:`, result);
+
+                    if (!result.success_flag || result.success_flag === 0) {
+                        throw new Error(result.error || `${type} 제목/내용 생성에 실패했습니다.`);
+                    }
+
+                    // 생성된 제목과 내용을 폼에 입력
+                    if (result.title) {
+                        titleInput.value = result.title;
+                    }
+                    
+                    if (result.content) {
+                        contentTextarea.value = result.content;
+                    }
+                    
+                    statusElement.textContent = `${type} 제목과 내용이 성공적으로 생성되었습니다!`;
+                    statusElement.style.color = '#28a745';
+                })
+                .catch(error => {
+                    console.error(`${type} 제목/내용 생성 오류:`, error);
+                    statusElement.textContent = `${type} 제목/내용 생성에 실패했습니다: ` + error.message;
+                    statusElement.style.color = '#dc3545';
+                })
+                .finally(() => {
+                    // 버튼 상태 복원
+                    generateBtn.disabled = false;
+                    generateBtn.innerHTML = '<i class="fas fa-magic"></i> 제목/내용 생성';
+                    
+                    // 5초 후 상태 메시지 초기화
+                    setTimeout(() => {
+                        if (statusElement.style.color !== '#28a745') { // 성공 메시지가 아닌 경우만 초기화
+                            statusElement.textContent = '프롬프트를 입력하고 버튼을 클릭하여 AI가 제목과 내용을 생성합니다';
+                            statusElement.style.color = '#666';
+                        }
+                    }, 5000);
+                });
+            }
+
+            // 이메일 전송 기능 - 일반 폼 submit으로 처리
+            document.getElementById('email-form').addEventListener('submit', function(e) {
+                const title = emailTitleInput.value.trim();
+                const content = emailContentTextarea.value.trim();
+                const textPrompt = emailTextPromptTextarea.value.trim();
+                
+                // 필수 필드 검증
+                if (!title) {
+                    e.preventDefault();
+                    alert('이메일 제목을 입력해주세요.');
+                    emailTitleInput.focus();
+                    return false;
+                }
+                
+                if (!content) {
+                    e.preventDefault();
+                    alert('이메일 내용을 입력해주세요.');
+                    emailContentTextarea.focus();
+                    return false;
+                }
+
+                // 전송 확인
+                let confirmMessage = `다음 내용으로 이메일을 전송하시겠습니까?\n\n제목: ${title}\n내용: ${content}`;
+                if (textPrompt) {
+                    confirmMessage += `\n텍스트 프롬프트: ${textPrompt}`;
+                }
+                
+                if (!confirm(confirmMessage)) {
+                    e.preventDefault();
+                    return false;
+                }
+
+                // 전송 중 버튼 비활성화
+                sendEmailBtn.disabled = true;
+                sendEmailBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 전송 중...';
+                
+                // 폼이 정상적으로 submit되도록 함 (백엔드에서 msg 페이지로 이동)
+                return true;
+            });
+
+            // MMS 전송 기능 - submit 이벤트로 변경
+            document.getElementById('mms-form').addEventListener('submit', function(e) {
+                const title = document.getElementById('mms-title').value.trim();
+                const content = document.getElementById('mms-content').value.trim();
+                
+                // 필수 필드 검증
+                if (!title) {
+                    e.preventDefault();
+                    alert('제목을 입력해주세요.');
+                    document.getElementById('mms-title').focus();
+                    return false;
+                }
+                
+                if (!content) {
+                    e.preventDefault();
+                    alert('메시지 내용을 입력해주세요.');
+                    document.getElementById('mms-content').focus();
+                    return false;
+                }
+
+                // AI 생성 이미지가 있고 업로드 파일이 없는 경우 hidden input에 파일명 설정
+                if ((!fileInput.files || fileInput.files.length === 0) && 
+                    previewImage.src && !previewImage.src.includes('noimage.png')) {
+                    const urlParts = previewImage.src.split('/');
+                    const filenamePart = urlParts[urlParts.length - 1];
+                    const filename = filenamePart.split('?')[0]; // timestamp 제거
+                    document.getElementById('generatedFilename').value = filename;
+                }
+
+                // 전송 확인
+                const hasFile = (fileInput.files && fileInput.files.length > 0);
+                const hasGeneratedImage = (previewImage.src && !previewImage.src.includes('noimage.png'));
+                
+                let confirmMessage = `다음 내용으로 MMS를 전송하시겠습니까?\n\n제목: ${title}\n내용: ${content}`;
+                
+                if (hasFile) {
+                    confirmMessage += `\n이미지: ${fileInput.files[0].name}`;
+                } else if (hasGeneratedImage) {
+                    const filename = document.getElementById('generatedFilename').value;
+                    confirmMessage += `\n이미지: ${filename} (AI 생성)`;
+                } else {
+                    confirmMessage += `\n이미지: 없음`;
+                }
+                
+                if (!confirm(confirmMessage)) {
+                    e.preventDefault();
+                    return false;
+                }
+
+                // 전송 중 버튼 비활성화
+                sendMmsBtn.disabled = true;
+                sendMmsBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 전송 중...';
+                
+                // 폼이 정상적으로 submit되도록 함
+                return true;
+            });
+
+            // 미리보기 버튼 이벤트
+            previewBtn.addEventListener('click', showMMSPreview);
+
+            // 모달 닫기 이벤트들
+            closeBtn.addEventListener('click', closePreviewModal);
+            
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    closePreviewModal();
+                }
+            });
+
+            // ESC 키로 모달 닫기
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && modal.classList.contains('show')) {
+                    closePreviewModal();
+                }
+            });
+
+            // 파일 업로드 시 미리보기 기능
+            fileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                
+                if (file) {
+                    // 이미지 미리보기
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        previewImage.src = e.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    // 파일이 선택되지 않은 경우 기본 상태로 복원
+                    previewImage.src = '/images/noimage.png';
+                }
+            });
+
+            // AI 이미지 생성 버튼 클릭 이벤트
+            generateBtn.addEventListener('click', function() {
+                const prompt = promptTextarea.value.trim();
+                
+                if (!prompt) {
+                    alert('이미지 생성을 위한 프롬프트를 입력해주세요.');
+                    promptTextarea.focus();
+                    return;
+                }
+
+                // 버튼 비활성화 및 로딩 상태 표시
+                generateBtn.disabled = true;
+                generateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 생성 중...';
+                generationStatus.textContent = 'AI가 이미지를 생성하고 있습니다. 잠시만 기다려주세요...';
+                generationStatus.style.color = '#007bff';
+
+                fetch('/staff/generateImageFromPrompt', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ prompt: prompt })
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('서버 응답 오류: ' + response.status);
+                    }
+                    return response.json();
+                })
+                .then(result => {
+                    console.log("서버 응답:", result);
+                    console.log("filename:", result["filename"]);
+                    console.log("filepath:", result["filepath"]);
+
+                    if (!result["filename"] || result["filename"] === "0" || result["filename"] === 0) {
+                        throw new Error('이미지 생성에 실패했습니다.');
+                    }
+
+                    if (!result["filepath"]) {
+                        throw new Error('이미지 파일 경로를 받을 수 없습니다.');
+                    }
+
+                    // 로컬 파일 경로를 웹 접근 가능한 URL로 변환
+                    const webImagePath = convertToWebPath(result["filepath"]);
+                    console.log("변환된 웹 경로:", webImagePath);
+                    
+                    previewImage.src = webImagePath;
+                    
+                    // 이미지 로드 확인
+                    previewImage.onload = function() {
+                        generationStatus.textContent = '이미지가 성공적으로 생성되었습니다!';
+                        generationStatus.style.color = '#28a745';
+                        console.log("이미지 로드 성공:", webImagePath);
+                        
+                        // 파일 입력 필드 초기화 (AI 생성 이미지 사용 시)
+                        fileInput.value = '';
+                    };
+                    
+                    previewImage.onerror = function() {
+                        console.error("이미지 로드 실패:", webImagePath);
+                        generationStatus.textContent = '이미지 생성은 완료되었지만 미리보기에 실패했습니다.';
+                        generationStatus.style.color = '#ffc107';
+                        previewImage.src = '/images/noimage.png';
+                    };
+                })
+                .catch(error => {
+                    console.error('이미지 생성 오류:', error);
+                    generationStatus.textContent = '이미지 생성에 실패했습니다: ' + error.message;
+                    generationStatus.style.color = '#dc3545';
+                    
+                    // 에러 시 기본 이미지로 복원
+                    previewImage.src = '/images/noimage.png';
+                })
+                .finally(() => {
+                    // 버튼 상태 복원
+                    generateBtn.disabled = false;
+                    generateBtn.innerHTML = '<i class="fas fa-magic"></i> 이미지 생성';
+                    
+                    // 5초 후 상태 메시지 초기화
+                    setTimeout(() => {
+                        if (generationStatus.style.color !== '#28a745') { // 성공 메시지가 아닌 경우만 초기화
+                            generationStatus.textContent = '프롬프트를 입력하고 버튼을 클릭하여 AI 이미지를 생성하세요';
+                            generationStatus.style.color = '#666';
+                        }
+                    }, 5000);
+                });
+            });
+
+            // 폼 리셋 버튼 이벤트
+            document.querySelector('#mms-form button[type="reset"]').addEventListener('click', function() {
+                previewImage.src = '/images/noimage.png';
+                generationStatus.textContent = '프롬프트를 입력하고 버튼을 클릭하여 AI 이미지를 생성하세요';
+                generationStatus.style.color = '#666';
+                contentGenerationStatus.textContent = '프롬프트를 입력하고 버튼을 클릭하여 AI가 제목과 내용을 생성합니다';
+                contentGenerationStatus.style.color = '#666';
+            });
+
+            // 이메일 폼 리셋 버튼 이벤트
+            document.querySelector('#email-form button[type="reset"]').addEventListener('click', function() {
+                emailContentGenerationStatus.textContent = '프롬프트를 입력하고 버튼을 클릭하여 AI가 제목과 내용을 생성합니다';
+                emailContentGenerationStatus.style.color = '#666';
+                translationStatus.textContent = '언어를 선택하고 번역 버튼을 클릭하여 제목과 내용을 번역합니다';
+                translationStatus.style.color = '#666';
+            });
+        });
+        
+        // 알림 메시지 표시 함수
+        function showAlert(message, type) {
+            const alertContainer = document.getElementById('alert-container');
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.textContent = message;
+            
+            alertContainer.appendChild(alertDiv);
+            
+            // 5초 후 자동 제거
+            setTimeout(() => {
+                if (alertDiv.parentNode) {
+                    alertDiv.parentNode.removeChild(alertDiv);
+                }
+            }, 5000);
+        }
+    </script>
+</div>
+</html>

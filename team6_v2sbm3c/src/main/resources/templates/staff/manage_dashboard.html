@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org" xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" layout:decorate="~{layout}">
+<head>
+  <title>FIT4U - 관리자 대시보드</title>
+</head>
+<body>
+<div layout:fragment="content" class="mypage">
+  <div class="container">
+    <div class="header">
+      <div class="logo">FIT4U ADMIN</div>
+      <div class="welcome-text">관리자 시스템 대시보드</div>
+      <div class="myprofile-section">
+        <div class="profile-avatar" th:text="${#strings.substring(staffVO.staff_id, 0, 1)}">A</div>
+        <div class="profile-info">
+          <h3 th:text="${staffVO.staff_id}">admin</h3>
+          <p th:text="'관리자 레벨: ' + ${staffVO.staff_level} + ' • 가입일: ' + ${#strings.substring(staffVO.staff_rdate, 0, 10)}">관리자 레벨: 1 • 가입일: 2024.01.01</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="menu-grid">
+    
+      <div class="menu-card member-management" onclick="goToManageMemberList()">
+        <div class="menu-icon">🧑‍💼</div>
+        <div class="menu-title">회원 관리</div>
+        <div class="menu-description">
+          전체 회원 현황과 이달의 신규 가입자 통계를 확인하고 관리하세요
+        </div>
+        <div class="menu-stats">
+          <div class="stat-item">
+            <div class="stat-number" th:text="${staffDashBoardDTO.totalMemberCount}">error</div>
+            <div class="stat-label">전체 회원 수</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number" th:text="${staffDashBoardDTO.monthMemberCount}">error</div>
+            <div class="stat-label">이번 달 가입자</div>
+          </div>
+        </div>
+        <div class="quick-actions">
+          <button class="action-btn" th:onclick="|location.href='@{/staff/manage_member_list}'|">회원 목록</button>
+        </div>
+      </div>
+    
+      <div class="menu-card personal-info" onclick="goToIpList()">
+        <div class="menu-icon">🌐</div>
+        <div class="menu-title">IP 주소 관리</div>
+        <div class="menu-description">
+          시스템에 등록된 IP 주소를 관리하고 차단/허용 설정을 관리하세요
+        </div>
+        <div class="menu-stats">
+          <div class="stat-item">
+            <div class="stat-number" th:text="${staffDashBoardDTO.totalIpCount}">error</div>
+            <div class="stat-label">전체 IP</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number" th:text="${staffDashBoardDTO.blockedIpCount}">error</div>
+            <div class="stat-label">차단된 IP</div>
+          </div>
+        </div>
+        <div class="quick-actions">
+          <button class="action-btn" th:onclick="|location.href='@{/ip/ip_list}'|">IP 목록</button>
+        </div>
+      </div>
+
+      <div class="menu-card diet-management" onclick="goToIpConnectList()">
+        <div class="menu-icon">🔗</div>
+        <div class="menu-title">IP 연결 관리</div>
+        <div class="menu-description">
+          IP 주소별 연결 상태와 접속 현황을 실시간으로 모니터링하세요
+        </div>
+        <div class="menu-stats">
+          <div class="stat-item">
+            <div class="stat-number" th:text="${staffDashBoardDTO.activeIpConnections}">error</div>
+            <div class="stat-label">활성 연결</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number" th:text="${staffDashBoardDTO.abnormalIpConnections}">error</div>
+            <div class="stat-label">비정상 연결</div>
+          </div>
+        </div>
+        <div class="quick-actions">
+          <button class="action-btn" th:onclick="|location.href='@{/ip/ip_connect_list}'|">연결 현황</button>
+          <button class="action-btn2" onclick="refreshConnections()">새로고침</button>
+        </div>
+      </div>
+
+      <div class="menu-card health-plan" onclick="goToMemberConnectList()">
+        <div class="menu-icon">👥</div>
+        <div class="menu-title">회원 연결 관리</div>
+        <div class="menu-description">
+          회원별 접속 상태와 동시 접속 현황을 관리하세요
+        </div>
+        <div class="menu-stats">
+          <div class="stat-item">
+            <div class="stat-number" th:text="${staffDashBoardDTO.connectedMembers}">error</div>
+            <div class="stat-label">인증 계정 정보</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number" th:text="${staffDashBoardDTO.deniedMembers}">error</div>
+            <div class="stat-label">차단 상태</div>
+          </div>
+        </div>
+        <div class="quick-actions">
+          <button class="action-btn" th:onclick="|location.href='@{/ip/member_connect_list}'|">회원 연결</button>
+          <button class="action-btn2" onclick="exportConnectData()">데이터 추출</button>
+        </div>
+      </div>
+
+      <div class="menu-card subscription" onclick="goToMemberLoginLog()">
+        <div class="menu-icon">📊</div>
+        <div class="menu-title">회원 로그인 로그</div>
+        <div class="menu-description">
+          회원 로그인 기록과 접속 패턴을 분석하고 관리하세요
+        </div>
+        <div class="menu-stats">
+          <div class="stat-item">
+            <div class="stat-number" th:text="${staffDashBoardDTO.todayLoginCount}">error</div>
+            <div class="stat-label">당일 로그인 로그 갯수</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number" th:text="${staffDashBoardDTO.allLoginCount}">error</div>
+            <div class="stat-label">전체 로그인 로그 갯수</div>
+          </div>
+        </div>
+        <div class="quick-actions">
+          <button class="action-btn" th:onclick="|location.href='@{/ip/member_login_log_list}'|">로그 조회</button>
+          <button class="action-btn2" onclick="downloadLogs()">로그 다운로드</button>
+        </div>
+      </div>
+      
+      <div class="menu-card my-posts" onclick="goToManageContact()">
+        <div class="menu-icon">📞</div>
+        <div class="menu-title">회원 연락 관리</div>
+        <div class="menu-description">
+          회원 문의사항 처리와 공지사항 발송을 관리하세요
+        </div>
+        <div class="menu-stats">
+          <div class="stat-item">
+            <div class="stat-number">23</div>
+            <div class="stat-label">미처리 문의</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">98%</div>
+            <div class="stat-label">응답률</div>
+          </div>
+        </div>
+        <div class="quick-actions">
+          <button class="action-btn" th:onclick="|location.href='@{/staff/manage_contact}'|">문의 관리</button>
+          <button class="action-btn2" onclick="sendNotification()">공지 발송</button>
+        </div>
+      </div>
+      
+      <div class="menu-card subscription" onclick="goToStaffSend()">
+        <div class="menu-icon">📊</div>
+        <div class="menu-title">관리자 회원 연락 로그</div>
+        <div class="menu-description">
+          관리자의 연락 로그 확인
+        </div>
+        <div class="menu-stats">
+          <div class="stat-item">
+            <div class="stat-number" th:text="${staffDashBoardDTO.todayStaffSendCount}">error</div>
+            <div class="stat-label">당일 연락 로그 갯수</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number" th:text="${staffDashBoardDTO.totalStaffSendCount}">error</div>
+            <div class="stat-label">전체 연락 로그 갯수</div>
+          </div>
+        </div>
+        <div class="quick-actions">
+          <button class="action-btn" th:onclick="|location.href='@{/staff/manage_staff_send_list}'|">로그 조회</button>
+        </div>
+      </div>
+
+      <div class="menu-card AI-trainer" onclick="goToSystemStatus()">
+        <div class="menu-icon">⚙️</div>
+        <div class="menu-title">시스템 상태</div>
+        <div class="menu-description">
+          서버 상태와 시스템 리소스 사용량을 실시간으로 모니터링하세요
+        </div>
+        <div class="menu-stats">
+          <div class="stat-item">
+            <div class="stat-number">정상</div>
+            <div class="stat-label">서버 상태</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">72%</div>
+            <div class="stat-label">CPU 사용률</div>
+          </div>
+        </div>
+        <div class="quick-actions">
+          <button class="action-btn" onclick="viewSystemDetails()">상세 정보</button>
+        </div>
+      </div>
+
+    </div>
+  </div> <!-- container 종료 -->
+
+  <script>
+    function goToIpList() {
+      window.location.href = '/ip/ip_list';
+    }
+    function goToIpConnectList() {
+      window.location.href = '/ip/ip_connect_list';
+    }
+    function goToMemberConnectList() {
+      window.location.href = '/ip/member_connect_list';
+    }
+    function goToMemberLoginLog() {
+      window.location.href = '/ip/member_login_log_list';
+    }
+    function goToManageContact() {
+      window.location.href = '/staff/manage_contact';
+    }
+    
+    function goToManageMemberList() {
+      window.location.href = '/staff/manage_member_list';
+    }
+    function goToSystemStatus() {
+      alert('시스템 상태 페이지는 준비 중입니다.');
+    }
+    function goToStaffSend() {
+      window.location.href = '/staff/manage_staff_send_list';
+    }
+    
+    function refreshConnections() {
+      alert('연결 현황을 새로고침합니다.');
+    }
+    function exportConnectData() {
+      alert('연결 데이터를 추출합니다.');
+    }
+    function downloadLogs() {
+      alert('로그를 다운로드합니다.');
+    }
+    function sendNotification() {
+      alert('공지사항 발송 페이지로 이동합니다.');
+    }
+    function viewSystemDetails() {
+      alert('시스템 상세 정보를 확인합니다.');
+    }
+    document.querySelectorAll(".mypage .menu-card").forEach((card) => {
+      card.addEventListener("click", function (e) {
+        if (!e.target.classList.contains("action-btn") && !e.target.classList.contains("action-btn2")) {
+          this.style.transform = "scale(0.98)";
+          setTimeout(() => {
+            this.style.transform = "";
+          }, 150);
+        }
+      });
+    });
+    document.querySelectorAll(".mypage .action-btn, .mypage .action-btn2").forEach((btn) => {
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        this.style.transform = "scale(0.95)";
+        setTimeout(() => {
+          this.style.transform = "";
+        }, 100);
+      });
+    });
+  </script>
+</div> <!-- fragment="content" 종료 -->
+</body>
+</html>

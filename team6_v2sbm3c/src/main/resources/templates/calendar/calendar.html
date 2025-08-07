@@ -1,0 +1,871 @@
+<html layout:decorate="~{layout}" xmlns:layout="http://www.w3.org/1999/xhtml"> <!-- layout.html 상속-->
+<!--<title>기록 캘린더</title>-->
+<div layout:fragment="content">
+
+
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.17/index.global.min.js"></script>
+
+  <style>
+      #calendar {
+          background: rgba(255, 255, 255, 0.98);
+          backdrop-filter: blur(20px);
+          border-radius: 20px;
+          padding: 32px;
+          /*border: 1px solid rgba(0, 0, 0, 0.05);*/
+          overflow: hidden;
+          transition: all 0.3s ease;
+      }
+
+      /* 헤더 툴바 스타일링 */
+      .fc-toolbar {
+          margin-bottom: 24px !important;
+          padding: 16px 0;
+      }
+
+      .fc-toolbar-title {
+          font-weight: 700 !important;
+          font-size: 2rem !important;
+          color: #1e293b !important;
+          text-shadow: none;
+      }
+
+      /* 버튼 스타일링 */
+      .fc-button {
+          background: white !important;
+          border: 1px solid #e2e8f0 !important;
+          border-radius: 10px !important;
+          padding: 10px 16px !important;
+          font-weight: 500 !important;
+          text-transform: capitalize !important;
+          transition: all 0.2s ease !important;
+          margin: 0 2px !important;
+          color: #64748b !important;
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05) !important;
+      }
+
+      .fc-button:hover {
+          border-color: #10b981 !important;
+          color: #10b981 !important;
+          box-shadow: 0 4px 12px rgba(16, 185, 129, 0.15) !important;
+          transform: translateY(-1px) !important;
+      }
+
+      .fc-button:active, .fc-button-active {
+          background: #10b981 !important;
+          border-color: #10b981 !important;
+          color: white !important;
+          box-shadow: 0 4px 12px rgba(16, 185, 129, 0.25) !important;
+      }
+
+      .fc-button:disabled {
+          opacity: 0.4 !important;
+          transform: none !important;
+      }
+
+      /* 달력 그리드 스타일링 */
+      :root {
+          --fc-border-color: #f1f5f9;
+          --fc-daygrid-event-dot-width: 6px;
+          --fc-today-bg-color: rgba(16, 185, 129, 0.03);
+      }
+
+      .fc-scrollgrid {
+          border-radius: 12px !important;
+          overflow: hidden !important;
+          border: 1px solid #f1f5f9 !important;
+      }
+
+      /* 헤더 (요일) 스타일링 */
+      .fc-col-header {
+          background: #fafbfc !important;
+          border-bottom: 1px solid #f1f5f9 !important;
+      }
+
+      .fc-col-header-cell {
+          padding: 16px 8px !important;
+          font-weight: 600 !important;
+          text-transform: uppercase !important;
+          letter-spacing: 0.5px !important;
+          font-size: 0.75rem !important;
+          color: #64748b !important;
+      }
+
+      /* 날짜 셀 스타일링 */
+      .fc-daygrid-day {
+          transition: all 0.2s ease !important;
+          min-height: 120px !important;
+      }
+
+      .fc-daygrid-day:hover {
+          background: rgba(16, 185, 129, 0.02) !important;
+      }
+
+      .fc-daygrid-day-number {
+          font-weight: 500 !important;
+          color: #334155 !important;
+          padding: 8px !important;
+          transition: all 0.2s ease !important;
+      }
+
+      /* 일요일 날짜 색상 */
+      .fc-day-sun .fc-daygrid-day-number {
+          color: #f87171 !important;
+          font-weight: 600 !important;
+      }
+
+      /* 토요일 날짜 색상 */
+      .fc-day-sat .fc-daygrid-day-number {
+          color: #60a5fa !important;
+          font-weight: 600 !important;
+      }
+
+      /* 오늘 날짜 스타일링 */
+      .fc-day-today {
+          background: rgba(16, 185, 129, 0.04) !important;
+          position: relative;
+      }
+
+      .fc-day-today .fc-daygrid-day-number {
+          color: #10b981 !important;
+          font-weight: bold;
+      }
+
+      /* 이벤트 스타일링 - 다양한 카테고리별 색상 */
+      .fc-event {
+          border: none !important;
+          border-radius: 6px !important;
+          padding: 4px 8px !important;
+          font-weight: 500 !important;
+          font-size: 0.75rem !important;
+          transition: all 0.2s ease !important;
+          margin: 1px 2px !important;
+          box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+      }
+
+      .fc-event:hover {
+          transform: translateY(-1px) !important;
+          box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
+      }
+
+      .fc-event-title {
+          text-shadow: none !important;
+          font-weight: 500 !important;
+      }
+
+      /* 다양한 이벤트 색상 팔레트 */
+      .fc-event:nth-child(1n) {
+          background: #10b981 !important;
+          color: white !important;
+      }
+
+      .fc-event:nth-child(2n) {
+          background: #3b82f6 !important;
+          color: white !important;
+      }
+
+      .fc-event:nth-child(3n) {
+          background: #8b5cf6 !important;
+          color: white !important;
+      }
+
+      .fc-event:nth-child(4n) {
+          background: #f59e0b !important;
+          color: white !important;
+      }
+
+      .fc-event:nth-child(5n) {
+          background: #ef4444 !important;
+          color: white !important;
+      }
+
+      .fc-event:nth-child(6n) {
+          background: #06b6d4 !important;
+          color: white !important;
+      }
+
+      .fc-event:nth-child(7n) {
+          background: #84cc16 !important;
+          color: white !important;
+      }
+
+      .fc-event:nth-child(8n) {
+          background: #ec4899 !important;
+          color: white !important;
+      }
+
+      /* 더보기 링크 스타일링 */
+      .fc-more-link {
+          background: rgba(100, 116, 139, 0.08) !important;
+          color: #64748b !important;
+          font-weight: 500 !important;
+          border-radius: 4px !important;
+          padding: 2px 8px !important;
+          transition: all 0.2s ease !important;
+          font-size: 0.7rem !important;
+      }
+
+      .fc-more-link:hover {
+          background: rgba(16, 185, 129, 0.1) !important;
+          color: #10b981 !important;
+      }
+
+      /* 반응형 디자인 */
+      @media (max-width: 768px) {
+          #calendar {
+              padding: 16px;
+              border-radius: 16px;
+          }
+
+          .fc-toolbar-title {
+              font-size: 1.5rem !important;
+          }
+
+          .fc-button {
+              padding: 8px 12px !important;
+              font-size: 0.8rem !important;
+          }
+
+          .fc-col-header-cell {
+              padding: 12px 4px !important;
+              font-size: 0.7rem !important;
+          }
+
+          .fc-daygrid-day {
+              min-height: 80px !important;
+          }
+      }
+
+      /* 애니메이션 효과 */
+      @keyframes fadeInUp {
+          from {
+              opacity: 0;
+              transform: translateY(20px);
+          }
+          to {
+              opacity: 1;
+              transform: translateY(0);
+          }
+      }
+
+      #calendar {
+          animation: fadeInUp 0.6s ease-out;
+      }
+
+      /* 스크롤바 스타일링 */
+      .fc-scroller::-webkit-scrollbar {
+          width: 6px;
+      }
+
+      .fc-scroller::-webkit-scrollbar-track {
+          background: rgba(0, 0, 0, 0.03);
+          border-radius: 3px;
+      }
+
+      .fc-scroller::-webkit-scrollbar-thumb {
+          background: #cbd5e1;
+          border-radius: 3px;
+      }
+
+      .fc-scroller::-webkit-scrollbar-thumb:hover {
+          background: #94a3b8;
+      }
+
+      /* 기타 세부 스타일링 */
+      .fc-daygrid-day-events {
+          margin: 4px 0 !important;
+      }
+
+      .fc-daygrid-body-balanced .fc-daygrid-day-events {
+          left: 4px !important;
+          right: 4px !important;
+      }
+
+
+  </style>
+
+  <script>
+
+    let createModal;
+    let currentFrecordId = null;
+
+    let editMode = false;   // false면 신규, true면 수정
+    let editType = '';      // 'food' or 'exercise' (확장성)
+
+    let editMealDateStr = null;
+    let editExDateStr = null;
+
+    function resetFoodForm() {
+      document.getElementById("mealType").value = '';
+      document.getElementById("mealTime").value = '12:00';
+      document.getElementById("foodPhoto").value = '';
+      document.getElementById("photoPreview").src = '';
+      document.querySelector("#foodList").innerHTML = `
+    <div class="input-group mb-2">
+      <input type="text" class="form-control food-name" placeholder="음식명" required>
+      <input type="number" class="form-control food-amount" placeholder="양" required min="1">
+      <input type="text" class="form-control food-unit" placeholder="단위(g,ml,개)" required>
+      <button type="button" class="btn btn-danger remove-food">-</button>
+    </div>
+  `;
+    }
+
+    function resetExerciseForm() {
+      document.getElementById("exTime").value = "18:00";
+      document.querySelector("#exerciseList").innerHTML = `
+    <div class="input-group mb-2">
+      <input type="text" class="form-control ex-name" placeholder="운동명" required>
+      <input type="number" class="form-control ex-set" placeholder="세트" required min="1">
+      <input type="number" class="form-control ex-cnt" placeholder="횟수" required min="1">
+      <input type="text" class="form-control ex-unit" placeholder="단위(회,분 등)" required>
+      <button type="button" class="btn btn-danger remove-exercise">-</button>
+    </div>
+  `;
+    }
+
+
+
+
+    document.addEventListener('DOMContentLoaded', function() {
+      var calendarEl = document.getElementById('calendar');
+      createModal = new bootstrap.Modal(document.getElementById('createModal'));
+
+
+      var calendar = new FullCalendar.Calendar(calendarEl, {
+        themeSystem: 'bootstrap5',
+        height: 790,
+        initialView: 'dayGridMonth',
+        locale: 'ko', // 한글화
+        navLinks: false, // 요일, 날짜 클릭 시 일이나 주 단위 보여주는 화면으로 넘어감
+        editable: true, // 드래그해서 수정 가능한지, 길게 확장도 가능
+        // events:JSON.parse(data), // 서버에서 받은 데이터
+        fixedWeekCount: false,
+        dayMaxEvents: true, // 하루에 일정 많으면 +n으로 표시
+        selectable: true, // 날짜 드래그 선택 가능
+        headerToolbar: {
+          left: 'dayGridMonth,timeGridWeek,timeGridDay',
+          // left: 'dayGridMonth',
+          center: 'title',
+          right: 'today prev,next'
+        },
+        events: '/api/cal/all_list?member_uuid=[[${session.member_uuid}]]',
+        eventOrder: 'type,start',
+        eventDidMount: function (info) {
+          if (info.event.extendedProps.type === "food") {
+            info.el.style.setProperty("background-color", "#10b981", "important");
+            info.el.style.setProperty("color", "#fff", "important");
+          } else if (info.event.extendedProps.type === "exercise") {
+            info.el.style.setProperty("background-color", "#00d2d3", "important");
+            info.el.style.setProperty("color", "#fff", "important");
+          }
+        },
+        dateClick: function (info) {
+          selectedDate = info.dateStr;
+
+          resetFoodForm();
+          resetExerciseForm();
+
+          document.getElementById("mealType").value = '';
+          document.querySelector("#foodList").innerHTML = `
+          <div class="input-group mb-2">
+            <input type="text" class="form-control food-name" placeholder="음식명" required>
+            <input type="number" class="form-control food-amount" placeholder="양" required min="1">
+            <input type="text" class="form-control food-unit" placeholder="단위(g,ml,개)" required>
+            <button type="button" class="btn btn-danger remove-food">-</button>
+          </div>
+        `;
+          // 모달 띄우기
+          // new bootstrap.Modal(
+          //     document.getElementById('createModal')
+          // ).show();
+          createModal.show();
+
+        },
+
+        eventClick:function (info) {
+          info.jsEvent.preventDefault();   // 기본 URL 열기 방지
+
+          const eventId = info.event.id;
+
+          if (eventId.startsWith("food_")) {
+
+            const frecordId = eventId.replace('food_', '');
+
+            fetch(`/api/cal/food_detail?frecord_id=${frecordId}`)
+                .then(res => res.json())
+                .then(detail => {
+                  let photoHtml = '';
+                  if (detail.file1saved) {
+                    photoHtml = `<img src="/contents/storage/food_record/${detail.file1saved}" style="max-width:180px; margin-bottom:10px; display:block;">`
+                  }
+
+                  const foods = detail.items.map(item =>
+                      `<li>${item.food_name} ${item.quantity_amount}${item.quantity_unit}</li>`
+                  ).join('');
+
+
+                  const when = new Date(detail.frecord_date).toLocaleString('ko-KR', {
+                    year: 'numeric', month: '2-digit', day: '2-digit',
+                    hour: '2-digit', minute: '2-digit'
+                  });
+
+
+                  // 모달에 내용 채우기
+                  document.getElementById('modalTitle').innerText = `[${detail.meal_type}] 식사 상세`;
+                  document.getElementById('modalBody').innerHTML =
+                      `<p><strong>날짜:</strong> ${when}</p>` +
+                      `<hr>` +
+                      `${photoHtml}` +
+                      `<p><strong>음식 목록: </strong></p>` +
+                      `<ul>${foods}</ul>`
+
+                  currentFrecordId = frecordId;
+                  editType = "food";
+
+                  // 모달 띄우기
+                  new bootstrap.Modal(
+                      document.getElementById('detailModal')
+                  ).show();
+
+                })
+
+          } else if (eventId.startsWith("ex_")) {
+            const exrecordId = eventId.replace('ex_', '');
+
+            fetch(`/api/cal/ex_detail?exrecord_id=${exrecordId}`)
+                .then(res => res.json())
+                .then(detail => {
+                  let exHtml = '<ul>'
+                  detail.items.forEach(item => {
+                    exHtml += `<li>${item.ex_name} ${item.set_cnt}세트 × ${item.cnt}${item.ex_unit}</li>`;
+                  });
+                  exHtml += '</ul>';
+
+                  const when = new Date(detail.exrecord_date).toLocaleString('ko-KR', {
+                    year: 'numeric', month: '2-digit', day: '2-digit',
+                    hour: '2-digit', minute: '2-digit'
+                  });
+
+                  document.getElementById('modalTitle').innerHTML = `[운동] 기록 상세`;
+                  document.getElementById('modalBody').innerHTML =
+                      `<p><strong>날짜:</strong> ${when}</p>` +
+                      `<hr>` +
+                      `<p><strong>운동 목록: </strong></p>` +
+                      exHtml;
+
+                  currentExrecordId = exrecordId;
+                  editType = "exercise";
+
+                  // 모달 띄우기
+                  new bootstrap.Modal(
+                      document.getElementById('detailModal')
+                  ).show();
+                })
+          }
+
+
+        }
+      });
+      // 음식 추가 버튼 이벤트
+      document.getElementById('addFood').onclick = function () {
+        const foodList = document.getElementById('foodList');
+        const div = document.createElement('div');
+
+        div.className = 'input-group mb-2';
+        div.innerHTML = `
+        <input type="text" class="form-control food-name" placeholder="음식명" required>
+        <input type="number" class="form-control food-amount" placeholder="양" required min="1">
+        <input type="text" class="form-control food-unit" placeholder="단위(g,ml,개)" required>
+        <button type="button" class="btn btn-danger remove-food">-</button>
+        `;
+        foodList.appendChild(div);
+      };
+
+      document.getElementById("foodList").onclick = function (e) {
+        if (e.target.classList.contains('remove-food')) {
+          e.target.parentNode.remove();
+        }
+      };
+
+
+
+      document.getElementById('deleteFoodBtn').onclick = function () {
+        if (!confirm("정말 삭제할까요?")) return;
+
+        fetch('/api/cal/food_delete', {
+          method: 'POST',
+          headers: { 'Content-Type' : 'application/json' },
+          body: JSON.stringify({ frecord_id: currentFrecordId })
+        }).then(res => {
+          if (res.ok) {
+            alert("삭제 성공");
+
+            document.getElementById('detailModal').querySelector('.btn-close').click();
+            calendar.refetchEvents();
+          } else {
+            alert("삭제 실패");
+          }
+        });
+      };
+
+      document.getElementById('foodPhoto').onchange = function(e) {
+        const [file] = e.target.files;
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function(evt) {
+            document.getElementById('photoPreview').src = evt.target.result;
+          }
+          reader.readAsDataURL(file);
+        }
+      }
+
+
+
+
+      document.getElementById('editFoodBtn').onclick = function () {
+
+        if (editType === "food") {
+          fetch(`/api/cal/food_detail?frecord_id=${currentFrecordId}`)
+              .then(res => res.json())
+              .then(detail => {
+                document.getElementById("food-tab").click();
+
+                editMode = true;
+                editType = "food";
+
+                editMealDateStr = detail.frecord_date.substring(0, 10);
+
+
+                document.getElementById("mealType").value =
+                    detail.meal_type === '아침' ? 'breakfast' :
+                        detail.meal_type === '점심' ? 'lunch' :
+                            detail.meal_type === '저녁' ? 'dinner' : '';
+                document.getElementById("mealTime").value = detail.frecord_date.substring(11, 16);
+
+
+                let foodsHtml = '';
+                detail.items.forEach(item => {
+                  foodsHtml += `
+                  <div class="input-group mb-2">
+                    <input type="text" class="form-control food-name" placeholder="음식명" required value="${item.food_name}">
+                    <input type="number" class="form-control food-amount" placeholder="양" required min="1" value="${item.quantity_amount}">
+                    <input type="text" class="form-control food-unit" placeholder="단위(g,ml,개)" required value="${item.quantity_unit}">
+                    <button type="button" class="btn btn-danger remove-food">-</button>
+                  </div>
+                `;
+                });
+                document.querySelector("#foodList").innerHTML = foodsHtml;
+
+
+
+                createModal.show();
+                document.getElementById('detailModal').querySelector('.btn-close').click();
+
+              });
+        } else if (editType === "exercise") {
+          fetch(`/api/cal/ex_detail?exrecord_id=${currentExrecordId}`)
+              .then(res => res.json())
+              .then(detail => {
+                document.getElementById("exercise-tab").click();
+
+                editMode = true;
+                editExDateStr = detail.exrecord_date.substring(0, 10);
+
+                document.getElementById("exTime").value = detail.exrecord_date.substring(11, 16);
+
+                let exHtml = "";
+                detail.items.forEach(item => {
+                  exHtml += `
+                  <div class="input-group mb-2">
+                    <input type="text" class="form-control ex-name" placeholder="운동명" required value="${item.ex_name}">
+                    <input type="number" class="form-control ex-set" placeholder="세트" required min="1" value="${item.set_cnt}">
+                    <input type="number" class="form-control ex-cnt" placeholder="횟수" required min="1" value="${item.cnt}">
+                    <input type="text" class="form-control ex-unit" placeholder="단위(회,분 등)" required value="${item.ex_unit}">
+                    <button type="button" class="btn btn-danger remove-exercise">-</button>
+                  </div>
+                `;
+                });
+                document.getElementById("exerciseList").innerHTML = exHtml;
+
+                createModal.show();
+                document.getElementById('detailModal').querySelector('.btn-close').click();
+              });
+        }
+
+
+      }
+
+
+      document.getElementById("saveRecordBtn").onclick = function () {
+        const isFoodActive = document.getElementById("food-tab").classList.contains("active");
+        const isExerciseActive = document.getElementById("exercise-tab").classList.contains("active");
+        const memberUuid = document.getElementById('memberUuid').value;
+
+        if (isFoodActive) {
+          const memberUuid = document.getElementById('memberUuid').value;
+          const mealType = document.getElementById('mealType').value;
+          const timeStr = document.getElementById("mealTime").value || '12:00';
+          const foods = [];
+
+          document.querySelectorAll('#foodList .input-group').forEach(function (row) {
+            const name = row.querySelector('.food-name').value;
+            const amount = row.querySelector('.food-amount').value;
+            const unit = row.querySelector('.food-unit').value;
+            if (name && amount && unit) {
+              foods.push({
+                food_name: name,
+                quantity_amount: Number(amount),
+                quantity_unit: unit
+              });
+            }
+          });
+
+          let dateStr;
+          if (editMode && editType === "food" && editMealDateStr) {
+            dateStr = editMealDateStr + "T" + timeStr + ":00";
+          } else {
+            dateStr = selectedDate + "T" + timeStr + ":00";
+          }
+
+          // FormData로 변환
+          const formData = new FormData();
+          if (document.getElementById("foodPhoto").files.length > 0) {
+            formData.append("file1MF", document.getElementById("foodPhoto").files[0]);
+          }
+          // formData.append("frecord_id", currentFrecordId);
+          formData.append("member_uuid", memberUuid);
+          formData.append("frecord_date_str", dateStr);
+          formData.append("meal_type", mealType);
+          formData.append("items", JSON.stringify(foods));
+
+
+          let url = '/api/cal/food_create';
+          if (editMode && editType === 'food') {
+            url = '/api/cal/food_update';
+            formData.append("frecord_id", currentFrecordId);
+          }
+
+          fetch(url, {
+            method: 'POST',
+            body: formData
+          }).then(res => {
+            if (res.ok) {
+              createModal.hide();
+              calendar.refetchEvents();
+              alert(editMode ? "식사 수정 성공" : "식사 저장 성공");
+            } else {
+              alert(editMode ? "식사 수정 실패" : "식사 저장 실패");
+            }
+
+            editMode = false;
+            editType = "";
+            currentFrecordId = null;
+            editMealDateStr = null;
+          });
+        } else if (isExerciseActive) {
+          const timeStr = document.getElementById("exTime").value || "18:00";
+
+          let dateStr;
+          if (editMode && editType === "exercise" && editExDateStr) {
+            dateStr = editExDateStr + "T" + timeStr + ":00";
+          } else {
+            dateStr = selectedDate + "T" + timeStr + ":00";
+          }
+
+          const items =[];
+
+          document.querySelectorAll('#exerciseList .input-group').forEach(function (row) {
+            const name = row.querySelector('.ex-name').value;
+            const set = row.querySelector('.ex-set').value;
+            const cnt = row.querySelector('.ex-cnt').value;
+            const unit = row.querySelector('.ex-unit').value;
+
+            if (name && set && cnt && unit) {
+              items.push({
+                ex_name: name,
+                set_cnt: set,
+                cnt: cnt,
+                ex_unit: unit
+              });
+            }
+
+          })
+
+          let url = '/api/cal/ex_create';
+          let body = {
+            member_uuid: memberUuid,
+            exrecord_date: dateStr,
+            items: items
+          };
+
+          if (editMode && editType === "exercise") {
+            url = '/api/cal/ex_update';
+            body.exrecord_id = currentExrecordId;
+          }
+
+          fetch(url, {
+            method: "POST",
+            headers: { "Content-Type" : "application/json" },
+            body: JSON.stringify(body)
+          }).then(res => {
+            if (res.ok) {
+              createModal.hide();
+              calendar.refetchEvents();
+              alert(editMode ? "운동 수정 성공" : "운동 저장 성공");
+            } else {
+              alert(editMode ? "운동 수정 실패" : "운동 저장 실패");
+            }
+
+            editMode = false;
+            editType = "";
+            currentExrecordId = null;
+            editExDateStr = null;
+
+          });
+
+        }
+      }
+
+
+      document.getElementById('addExercise').onclick = function () {
+        const exerciseList = document.getElementById('exerciseList');
+        const div = document.createElement('div');
+        div.className = 'input-group mb-2';
+        div.innerHTML = `
+        <input type="text" class="form-control ex-name" placeholder="운동명" required>
+        <input type="number" class="form-control ex-set" placeholder="세트" required min="1">
+        <input type="number" class="form-control ex-cnt" placeholder="횟수" required min="1">
+        <input type="text" class="form-control ex-unit" placeholder="단위(회,분 등)" required>
+        <button type="button" class="btn btn-danger remove-exercise">-</button>
+      `;
+        exerciseList.appendChild(div);
+      };
+
+      document.getElementById("exerciseList").onclick = function (e) {
+        if (e.target.classList.contains('remove-exercise')) {
+          e.target.parentNode.remove();
+        }
+      };
+
+
+
+
+      calendar.render();
+    });
+
+  </script>
+
+  <div class="food-padding-wrapper">
+    <div id="calendar"></div>
+  </div>
+  <input type="hidden" id="memberUuid" th:value="${session.member_uuid}">
+
+
+  <div class="modal fade" id="detailModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalTitle">상세정보</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="modalBody">
+          <!-- JS에서 이곳에 event.extendedProps 등을 채워넣습니다 -->
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger" id="deleteFoodBtn">삭제</button>
+          <button type="button" class="btn btn-primary" id="editFoodBtn">수정</button>
+          <button class="btn btn-secondary" data-bs-dismiss="modal">닫기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 식단 입력 모달 -->
+  <!-- 기록 입력 모달 (식단/운동 탭) -->
+  <div class="modal fade" id="createModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">기록 추가</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <!-- 탭 네비게이션 -->
+          <ul class="nav nav-tabs mb-3" id="recordTab" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" id="food-tab" data-bs-toggle="tab" data-bs-target="#foodTabPane" type="button" role="tab" aria-controls="foodTabPane" aria-selected="true">식단</button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="exercise-tab" data-bs-toggle="tab" data-bs-target="#exerciseTabPane" type="button" role="tab" aria-controls="exerciseTabPane" aria-selected="false">운동</button>
+            </li>
+          </ul>
+          <!-- 탭 콘텐츠 -->
+          <div class="tab-content" id="recordTabContent">
+            <!-- [식단 입력] 기존 폼 내용 그대로 이동 -->
+            <div class="tab-pane fade show active" id="foodTabPane" role="tabpanel" aria-labelledby="food-tab">
+              <form id="foodFormInner">
+                <div class="mb-3">
+                  <label for="mealType" class="form-label">끼니</label>
+                  <select id="mealType" class="form-select" required>
+                    <option value="">선택</option>
+                    <option value="breakfast">아침</option>
+                    <option value="lunch">점심</option>
+                    <option value="dinner">저녁</option>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label for="mealTime" class="form-label">시간</label>
+                  <input type="time" id="mealTime" class="form-control" required value="12:00">
+                </div>
+                <div class="mb-3">
+                  <label for="foodPhoto" class="form-label">식단 사진</label>
+                  <input type="file" id="foodPhoto" name="file1MF" class="form-control" accept="image/*">
+                  <img id="photoPreview" style="max-width:180px; margin-top:10px; display:block;">
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">음식 목록</label>
+                  <div id="foodList">
+                    <div class="input-group mb-2">
+                      <input type="text" class="form-control food-name" placeholder="음식명" required>
+                      <input type="number" class="form-control food-amount" placeholder="양" required min="1">
+                      <input type="text" class="form-control food-unit" placeholder="단위(g,ml,개)" required>
+                      <button type="button" class="btn btn-danger remove-food">-</button>
+                    </div>
+                  </div>
+                  <button type="button" id="addFood" class="btn btn-outline-success btn-sm">+ 음식 추가</button>
+                </div>
+              </form>
+            </div>
+            <!-- [운동 입력] 최소 구조 -->
+            <div class="tab-pane fade" id="exerciseTabPane" role="tabpanel" aria-labelledby="exercise-tab">
+              <form id="exerciseFormInner">
+                <div class="mb-3">
+                  <label for="exTime" class="form-label">운동 시간</label>
+                  <input type="time" id="exTime" class="form-control" value="18:00" required>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">운동 목록</label>
+                  <div id="exerciseList">
+                    <div class="input-group mb-2">
+                      <input type="text" class="form-control ex-name" placeholder="운동명" required>
+                      <input type="number" class="form-control ex-set" placeholder="세트" required min="1">
+                      <input type="number" class="form-control ex-cnt" placeholder="횟수" required min="1">
+                      <input type="text" class="form-control ex-unit" placeholder="단위(회,분 등)" required>
+                      <button type="button" class="btn btn-danger remove-exercise">-</button>
+                    </div>
+                  </div>
+                  <button type="button" id="addExercise" class="btn btn-outline-primary btn-sm">+ 운동 추가</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary" id="saveRecordBtn">저장</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">취소</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+</div>

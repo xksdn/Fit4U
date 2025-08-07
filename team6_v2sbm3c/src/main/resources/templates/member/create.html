@@ -1,0 +1,301 @@
+<html layout:decorate="~{layout}"> <!-- layout.html 상속-->
+
+<div layout:fragment="content">
+    <script>
+        window.onload = () => {
+            const addEnterKeyListener = (elementId, nextElementId) => {
+                const element = document.querySelector(`#${elementId}`);
+                if (element) {
+                    element.addEventListener('keypress', (event) => {
+                        if (event.key === 'Enter') {
+                            const nextElement = document.getElementById(nextElementId);
+                            if (nextElement) nextElement.focus();
+                        }
+                    });
+                }
+            };
+
+            addEnterKeyListener('id', 'btn_checkID');
+            addEnterKeyListener('email', 'btn_sendEmail');
+            addEnterKeyListener('email_code', 'passwd');
+            addEnterKeyListener('passwd', 'passwd2');
+            addEnterKeyListener('passwd2', 'mname');
+            addEnterKeyListener('mname', 'nickname');
+            addEnterKeyListener('nickname', 'tel');
+            addEnterKeyListener('tel', 'btn_DaumPostcode');
+            addEnterKeyListener('address2', 'btn_send');
+            
+        }
+        
+        let id_check_flag = 0;
+        let email_CerificationCode_flag = 0;
+
+        // 이메일 인증코드 전송
+        function sendEmailCode() {
+            let email_tag = document.getElementById('email');
+            let email = email_tag.value;
+            let email_msg = document.getElementById('email_msg');
+
+            if (email.trim().length == 0) {
+                email_msg.innerHTML = '이메일 입력은 필수입니다.';
+                email_msg.classList.add('span_warning');
+                email_msg.classList.remove('span_success');
+                email.focus();
+                return false;
+            }
+
+            // 이메일 형식 검증
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                email_msg.innerHTML = '올바른 이메일 형식을 입력해주세요.';
+                email_msg.classList.add('span_warning');
+                email_msg.classList.remove('span_success');
+                email.focus();
+                return false;
+            }
+
+            // 로딩 표시
+            email_msg.innerHTML = '<div class="progress-indicator"><div class="progress-spinner"></div>인증코드 전송 중...</div>';
+            email_msg.classList.remove('span_warning', 'span_success');
+
+
+            fetch("/member/sendCerificationCodeEmail", {
+                "method": "POST",
+                "headers": {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({email}) 
+            })
+            .then(response => response.json())
+            .then(rdata => {
+                console.log("send_success : " + rdata["send_success"]);
+                if (rdata["send_success"] == 1) {
+                    email_msg.innerHTML = '✓ 인증코드가 전송되었습니다. 이메일을 확인해주세요.';
+                    email_msg.classList.add('span_success');
+                    email_msg.classList.remove('span_warning');
+                    document.getElementById('checkEmailCode').focus();              
+                } else {
+                    email_msg.innerHTML = '인증코드 전송에 실패했습니다. 다시 시도해주세요.';
+                    email_msg.classList.add('span_warning');
+                    email_msg.classList.remove('span_success');
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                email_msg.innerHTML = '서버 오류가 발생했습니다. 다시 시도해주세요.';
+                email_msg.classList.add('span_warning');
+                email_msg.classList.remove('span_success');
+            });
+
+
+        }
+
+        // 중복 아이디 검사
+        function checkID() {
+            let member_id_tag = document.getElementById('member_id');
+            let member_id = member_id_tag.value;
+            let member_id_msg = document.getElementById('member_id_msg');
+            
+
+            if (member_id.trim().length == 0) {
+                member_id_msg.innerHTML = 'ID 입력은 필수입니다. ID는 3자 이상 권장합니다.';
+                member_id_msg.classList.add('span_warning');
+                member_id_msg.classList.remove('span_success');
+                member_id_tag.focus();
+                return false;
+            } else {
+                member_id_msg.classList.remove('span_warning');
+
+                // 로딩 표시
+                member_id_msg.innerHTML = '<div class="progress-indicator"><div class="progress-spinner"></div>확인 중...</div>';
+
+                fetch("/member/checkId", {
+                    method: 'POST',
+                    "headers": {
+                      "Content-Type": "application/json"
+                      },
+                    body: JSON.stringify({member_id})
+                })
+                .then(response => response.json())
+                .then(rdata => {
+                  console.log("rdata : " + rdata["cnt"]);
+                    if (rdata["cnt"] > 0) {
+                        member_id_msg.innerHTML = '이미 사용중인 ID입니다. 다른 ID를 지정해주세요.';
+                        member_id_msg.classList.add('span_warning');
+                        member_id_msg.classList.remove('span_success');
+                        member_id_tag.focus();
+                    } else {
+                        member_id_msg.innerHTML = '✓ 사용 가능한 ID입니다.';
+                        member_id_msg.classList.add('span_success');
+                        member_id_msg.classList.remove('span_warning');
+                        id_check_flag = 1;
+                        document.getElementById('email').focus();
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    id_msg.innerHTML = '서버 오류가 발생했습니다. 다시 시도해주세요.';
+                    id_msg.classList.add('span_warning');
+                    id_msg.classList.remove('span_success');
+                });
+            }
+        }
+        
+        // 사용자의 이메일로 전송 된 보안코드 비교
+        function checkCerificationCode() {
+            let checkEmailCode_tag = document.getElementById('checkEmailCode');
+            let emailCode = checkEmailCode_tag.value;
+            let checkEmailCode_msg = document.getElementById('checkEmailCode_msg');
+            
+            fetch("/member/checkEmailCode", {
+                method: 'POST',
+                "headers": {
+                    "Content-Type": "application/json"
+                    },
+                body: JSON.stringify({emailCode})
+            })
+            .then(response => response.json())
+            .then(rdata => {
+                if (rdata["emailCode_result"] == 1) {
+                    checkEmailCode_msg.innerHTML = '✓ 보안코드가 일치 합니다.';
+                    checkEmailCode_msg.classList.add('span_success');
+                    checkEmailCode_msg.classList.remove('span_warning');
+                    email_CerificationCode_flag = 1;
+                    document.getElementById('passwd').focus();
+
+                } else {
+                    checkEmailCode_msg.innerHTML = '보안코드가 일치하지 않습니다.';
+                    checkEmailCode_msg.classList.add('span_warning');
+                    checkEmailCode_msg.classList.remove('span_success');
+                    checkEmailCode_msg.focus();
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                id_msg.innerHTML = '서버 오류가 발생했습니다. 다시 시도해주세요.';
+                id_msg.classList.add('span_warning');
+                id_msg.classList.remove('span_success');
+            });
+        }
+        
+        
+
+        function send() {
+            let register_msg_tag = document.getElementById('register_msg');
+
+
+            if(id_check_flag != 1) {
+                register_msg_tag.innerHTML = '아이디 중복 확인은 필수입니다.';
+                register_msg_tag.classList.add('span_warning');
+                return false;
+            }
+
+            if(email_CerificationCode_flag != 1) {
+                register_msg_tag.innerHTML = '이메일 인증은 필수입니다.';
+                register_msg_tag.classList.add('span_warning');
+                return false;
+            }
+
+            // 패스워드를 정상적으로 2번 입력했는지 확인
+            let passwd = document.getElementById('passwd');
+            let passwd2 = document.getElementById('passwd2');
+
+            if (passwd.value != passwd2.value) {
+                register_msg_tag.innerHTML = '입력된 비밀번호가 일치하지 않습니다.';
+                register_msg_tag.classList.add('span_warning');
+                passwd.focus();
+                return false;
+            } else {
+                register_msg_tag.classList.remove('span_warning');
+            }
+
+            let mname = document.getElementById('mname');
+
+            if (mname.value.length == 0) {
+                register_msg_tag.innerHTML = '이름 입력은 필수입니다.';
+                register_msg_tag.classList.add('span_warning');
+                mname.focus();
+                return false;
+            }
+
+            register_msg_tag.innerHTML = "회원가입 시작";
+
+            document.getElementById('frm').submit();
+        }
+
+    </script>
+
+    <!-- Fixed navbar를 위한 상단 여백 -->
+    <div class="navbar-padding-wrapper">
+        <div class="signup-container">
+            <div class="form-header">
+                <h1>회원가입</h1>
+                <p>새로운 계정을 만들어보세요</p>
+            </div>
+
+            <form name="frm" id="frm" th:object="${memberVO}" method="post" action="/member/create">
+                <div class="form-group">
+                    <label for="member_id">아이디 <span class="required">*</span><span id="member_id_msg" style="padding-left: 10px;"></span></label>
+                    <div class="input-container">
+                        <input type="text" name="member_id" id="member_id" value="" autofocus
+                               class="form-control" placeholder="아이디를 입력하세요">
+                          <button type="button" id="btn_checkID" onclick="checkID()" class="btn btn-primary btn-sm">중복 확인</button>
+                    </div> 
+                </div>
+                
+                <div class="form-group">
+                    <label for="email"> 이메일 <span class="required">*</span><span id="email_msg" style="padding-left: 10px;"></span></label>
+                    <div class="input-container">
+                    <input type="text" name="email" id="email" value="" required
+                           placeholder="이메일 입력하세요" class="form-control">
+                      <button type="button" id="btn_sendEmail" onclick="sendEmailCode()" class="btn btn-primary btn-sm">코드 전송</button>  
+                    </div>   
+                           
+                </div>
+                        
+                <div class="form-group">
+                    <label for="checkEmailCode">이메일 확인 코드 <span class="required">*</span><span id="checkEmailCode_msg" style="padding-left: 10px;"></span></label>
+                    <div class="input-container">
+                    <input type="text" name="checkEmailCode" id="checkEmailCode" value="" required
+                           placeholder="이메일 확인 코드를 입력하세요" class="form-control">
+                        <button type="button" id="btn_checkEmailCode" onclick="checkCerificationCode()" class="btn btn-primary btn-sm">코드 확인</button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="passwd">비밀번호 <span class="required">*</span></label>
+                    <input type="password" name="member_pwd" id="passwd" value="" required
+                           placeholder="비밀번호를 입력하세요" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label for="passwd2">비밀번호 확인 <span class="required">*</span></label>
+                    <input type="password" name="passwd2" id="passwd2" value="" required
+                           placeholder="비밀번호를 다시 입력하세요" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label for="mname">이름(별명) <span class="required">*</span></label>
+                    <input type="text" name="nickname" id="mname" value="" required
+                           placeholder="이름(별명)을 입력하세요" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label for="phone_num">전화번호</label>
+                    <input type="tel" name="phone_num" id="phone_num" value=""
+                           placeholder="010-0000-0000" class="form-control">
+                    <div class="help-text">예) 010-0000-0000</div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" onclick="send();" class="btn btn-primary">회원가입</button>
+                    <button type="button" onclick="history.back();" class="btn btn-secondary">취소</button>
+                </div>
+                <br>
+                <div style="text-align: center;"> <span id="register_msg"></span> </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+</html>

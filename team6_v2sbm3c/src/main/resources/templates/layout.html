@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="user-scalable=yes, initial-scale=1.0, minimum-scale=1.0, maximum-scale=10.0, width=device-width" /> 
+<title>Fit4U</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- 글씨체 -->
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR&display=swap" rel="stylesheet" />
+
+<!--<link rel="stylesheet" href="/path/to/style.css" /> -->
+
+<link href="/css/style.css" rel="Stylesheet" type="text/css"> <!-- /static 기준 -->
+<style>
+  /* 기본 공통 설정 */
+.nav-link {
+  white-space: nowrap;
+  word-break: keep-all;
+}
+
+/* 데스크톱 (1356px 이상) */
+@media (min-width: 1356px) {
+  .navbar-brand {
+    margin-left: 230px;
+  }
+
+  .navbar-nav.ms-auto {
+    margin-right: 230px !important;
+  }
+
+  .navbar-nav {
+    flex-wrap: nowrap;
+  }
+}
+
+/* 중간 데스크톱 (992px ~ 1355px): 마진 완화 + nowrap 적용 */
+@media (min-width: 992px) and (max-width: 1355px) {
+  .navbar-brand {
+    margin-left: 80px;
+  }
+
+  .navbar-nav.ms-auto {
+    margin-right: 80px !important;
+  }
+
+  .navbar-nav {
+    flex-wrap: nowrap;
+    justify-content: flex-end;
+  }
+
+  .nav-link {
+    white-space: nowrap;
+    word-break: keep-all;
+  }
+}
+
+/* 태블릿 (769px ~ 991px) */
+@media (max-width: 991px) and (min-width: 769px) {
+  .navbar-brand {
+    margin-left: 80px;
+  }
+
+  .navbar-nav.ms-auto {
+    margin-right: 80px !important;
+  }
+
+  .navbar-collapse {
+    margin-top: 0.5rem;
+  }
+
+  .custom-navbar {
+    height: auto;
+    min-height: 80px;
+  }
+}
+
+/* 모바일 (768px 이하) */
+@media (max-width: 768px) {
+  .custom-navbar {
+    height: auto;
+    min-height: 80px;
+    padding: 0.5rem 1rem;
+  }
+
+  .navbar-brand {
+    margin-left: 0;
+    font-size: 1.5rem !important;
+  }
+
+  .navbar-nav.ms-auto {
+    margin-right: 0 !important;
+  }
+
+  .navbar-collapse {
+    margin-top: 1rem;
+    padding: 1rem 0;
+    background-color: #f0f8ff;
+    border-radius: 8px;
+  }
+
+  .nav-item {
+    text-align: center;
+    margin: 0.25rem 0;
+  }
+
+  .nav-link {
+    font-size: 1.1rem;
+    padding: 0.75rem 1rem;
+    white-space: nowrap;
+  }
+
+  .dropdown-menu {
+    position: static !important;
+    float: none;
+    width: 100%;
+    margin-top: 0;
+    background-color: rgba(240, 248, 255, 0.9);
+    border: none;
+    box-shadow: inset 0 1px 0 rgba(0, 122, 204, 0.15);
+  }
+
+  .dropdown-item {
+    text-align: center;
+    padding: 0.75rem 1rem;
+    color: #555555;
+  }
+
+  body {
+    padding-top: 100px !important;
+  }
+}
+
+/* 아주 작은 모바일 (576px 이하) */
+@media (max-width: 576px) {
+  .navbar-brand {
+    font-size: 1.25rem !important;
+  }
+
+  .nav-link {
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+
+  .small {
+    font-size: 0.85rem !important;
+  }
+
+  .custom-navbar {
+    padding: 0.5rem 0.75rem;
+  }
+}
+
+</style>
+</head>
+<body>
+<div class='container_main'>  
+
+  <nav th:replace="~{navbar::navbarFragment}" class="navbar-fixed"></nav> <!-- navbar.html navbarFragment import -->
+  
+  <div class='content_body'>
+    <th:block layout:fragment="content"></th:block> <!-- 각 파일의 내용 출력 -->
+  </div> <!-- content_body 종료 --> 
+  
+  <div class='bottom_menu bottom_menu_fixed' >
+    Copyright 가비아 첨단산업 · 디지털 핵심 실무인재 양성과정 All rights reserved.
+  </div>
+  <div th:replace="~{chat/chatbot::chatbotFragment}"></div>
+</div> <!-- container_main 종료 -->   
+
+</body>
+</html>
+

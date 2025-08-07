@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.mvc.record.exercise.ExRecordDetailDAOInter">
+
+    <insert id="create" parameterType="dev.mvc.record.exercise.ExRecordDetailVO">
+        <selectKey keyProperty="exitem_id" resultType="int" order="BEFORE">
+            SELECT ex_record_detail_seq.nextval FROM dual
+        </selectKey>
+        INSERT INTO ex_record_detail (exitem_id, exrecord_id, ex_name, set_cnt, cnt, ex_unit)
+        VALUES (#{exitem_id}, #{exrecord_id}, #{ex_name}, #{set_cnt}, #{cnt}, #{ex_unit})
+    </insert>
+
+
+
+    <select id="list" resultType="dev.mvc.record.exercise.ExRecordDetailVO" parameterType="int">
+        SELECT exitem_id, exrecord_id, ex_name, set_cnt, cnt, ex_unit
+        FROM ex_record_detail
+        WHERE exrecord_id = #{exrecord_id}
+    </select>
+
+
+    <select id="read" resultType="dev.mvc.record.exercise.ExRecordDetailVO" parameterType="int">
+        SELECT exitem_id, exrecord_id, ex_name, set_cnt, cnt, ex_unit
+        FROM ex_record_detail
+        WHERE exitem_id = #{exitem_id}
+    </select>
+
+
+    <update id="update" parameterType="dev.mvc.record.exercise.ExRecordDetailVO">
+        UPDATE ex_record_detail
+        SET ex_name = #{ex_name}, set_cnt = #{set_cnt}, cnt = #{cnt}, ex_unit = #{ex_unit}
+        WHERE exitem_id = #{exitem_id}
+    </update>
+
+
+    <delete id="delete" parameterType="int">
+        DELETE FROM ex_record_detail
+        WHERE exitem_id = #{exitem_id}
+    </delete>
+
+
+    <delete id="deleteByRecord" parameterType="int">
+        DELETE FROM ex_record_detail
+        WHERE exrecord_id = #{exrecord_id}
+    </delete>
+
+
+</mapper>

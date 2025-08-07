@@ -1,0 +1,74 @@
+<html layout:decorate="~{layout}"> <!-- layout.html 상속-->
+
+<div layout:fragment="content">
+<div class="navbar-padding-wrapper">
+    <div class="signup-container">
+        <div class="form-header">
+            <h1>이미지 업로드</h1>
+            <p>음식 이미지를 업로드하여 영양 분석을 받아보세요</p>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">📷 이미지 미리보기</label>
+            <div style="text-align: center; margin-bottom: 20px;">
+                <img class="food-image" id="preview-image" src="/images/noimage.png" alt="이미지 미리보기" style="width: 100%; max-width: 300px; height: 200px;">
+            </div>
+        </div>
+
+        <form name="upload_image_form" id="upload_image_form" method="post" action="/chat/upload_image" enctype="multipart/form-data">
+            <div class="form-group">
+                <label class="form-label">이미지 파일</label>
+                <div class="input-container">
+                    <input type="file" class="form-control" name="member_input_food_image" accept="image/*">
+                    <button type="button" class="btn btn-secondary btn-check">찾아보기</button>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">음식 이름 (선택사항)</label>
+                <div class="input-container">
+                    <input type="text" class="form-control" name = "member_input_food_name" placeholder="음식 이름을 입력하세요">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">분량 정보 (선택사항)</label>
+                <div class="input-container">
+                    <input type="text" class="form-control" name="member_input_food_info" placeholder="예: 1인분, 200g">
+                </div>
+            </div>
+
+
+            <div class="input-container" style="margin-top: 30px;">
+                <button type="button" class="btn btn-secondary" style="flex: 1;">취소</button>
+                <button type="submit" class="btn btn-primary" style="flex: 1;">분석 시작</button>
+            </div>
+        </form>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const fileInput = document.querySelector('input[type="file"]');
+            const previewImage = document.getElementById('preview-image');
+
+            fileInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                
+                if (file) {
+                    // 이미지 미리보기
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        previewImage.src = e.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    // 파일이 선택되지 않은 경우 기본 상태로 복원
+                    previewImage.src = '/image/noimage.png';
+                }
+            });
+        });
+    </script>
+    
+    </div>
+</div>
+</html>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.mvc.staff_log.Staff_logDAOInter">
+  
+  <!-- 등록 -->
+  <insert id="create" parameterType="dev.mvc.staff_log.Staff_logVO">
+    INSERT INTO staff_log(staff_log_uuid, staff_uuid, staff_login_date, staff_login_ip)
+    VALUES (staff_log_seq.nextval, #{staff_uuid}, sysdate, #{staff_login_ip})
+  </insert>
+  
+  <!-- 목록-->
+  <select id="list" resultType="dev.mvc.staff_log.Staff_logVO">
+    SELECT staff_log_uuid, staff_uuid, staff_login_date, staff_login_ip
+    FROM staff_log
+    ORDER BY staff_log_uuid ASC
+  </select>
+  
+  <!-- 조회-->
+  <select id="read" resultType="dev.mvc.staff_log.Staff_logVO" parameterType="String">
+    SELECT staff_log_uuid, staff_uuid, staff_login_date, staff_login_ip
+    FROM staff_log
+    WHERE staff_login_ip = #{staff_login_ip}
+  </select>
+  
+  <!-- 삭제-->
+  <delete id="delete" parameterType="String">
+    DELETE 
+    FROM staff_log
+    WHERE staff_login_ip = #{staff_login_ip}
+  </delete>
+ 
+</mapper>

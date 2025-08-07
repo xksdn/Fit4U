@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.mvc.exercise.ExerciseDAOInter">
+
+    <!-- 운동 루틴 생성 -->
+    <insert id="create" parameterType="dev.mvc.exercise.ExerciseVO">
+        <selectKey keyProperty="routine_id" resultType="int" order="BEFORE">
+            SELECT exercise_seq.NEXTVAL FROM dual
+        </selectKey>
+        INSERT INTO exercise(
+            routine_id, 
+            member_uuid, 
+            routine_name, 
+            goal, 
+            goal_weight, 
+            edate, 
+            period, 
+            activity_level, 
+            can, 
+            tdee, 
+            avg_kcal, 
+            diff)
+        VALUES (
+            #{routine_id},
+            #{member_uuid}, 
+            #{routine_name}, 
+            #{goal}, 
+            #{goal_weight}, 
+            sysdate, 
+            #{period}, 
+            #{activity_level}, 
+            #{can}, 
+            #{tdee}, 
+            #{avg_kcal}, 
+            #{diff})
+    </insert>
+
+    <!-- 전체 목록 조회 -->
+    <select id="list_all" resultType="dev.mvc.exercise.ExerciseVO">
+        SELECT routine_id, member_uuid, routine_name, goal, edate, diff, period, avg_kcal, tdee
+        FROM exercise
+        ORDER BY routine_id DESC
+    </select>
+
+    <!-- 검색 -->
+    <select id="search" parameterType="map" resultType="dev.mvc.exercise.ExerciseVO">
+        SELECT routine_id, member_uuid, routine_name, goal, edate, diff
+        FROM exercise
+        WHERE member_uuid = #{member_uuid}
+        <if test="keyword != null and keyword != ''">
+            AND routine_name LIKE '%' || #{keyword} || '%'
+        </if>
+        ORDER BY routine_id DESC
+    </select>
+
+    <select id="searchPaging" parameterType="map" resultType="dev.mvc.exercise.ExerciseVO">
+    SELECT * FROM (
+        SELECT ROWNUM AS rnum, A.* 
+        FROM (
+        SELECT routine_id, member_uuid, routine_name, goal, goal_weight, edate, diff, avg_kcal 
+        FROM exercise
+        WHERE member_uuid = #{member_uuid}
+        <if test="keyword != null and keyword != ''">
+            AND routine_name LIKE '%' || #{keyword} || '%'
+        </if>
+        <choose>
+            <when test="sort == 'old'">
+            ORDER BY routine_id ASC
+            </when>
+            <otherwise>
+            ORDER BY routine_id DESC
+            </otherwise>
+        </choose>
+        ) A
+        WHERE ROWNUM &lt;= #{endRow}
+    )
+    WHERE rnum &gt;= #{startRow}
+    </select>
+
+    <!-- 검색 결과 개수 -->
+    <select id="count" parameterType="map" resultType="int">
+        SELECT COUNT(*)
+        FROM exercise
+        WHERE member_uuid = #{member_uuid}
+        <if test="keyword != null and keyword != ''">
+            AND routine_name LIKE '%' || #{keyword} || '%'
+        </if>
+    </select>
+
+    <!-- 상세 조회 -->
+    <select id="read" parameterType="map" resultType="dev.mvc.exercise.ExerciseVO">
+        SELECT routine_id, 
+            member_uuid, 
+            routine_name, 
+            goal, 
+            goal_weight, 
+            edate, 
+            period, 
+            activity_level, 
+            can, 
+            tdee, 
+            avg_kcal, 
+            diff
+        FROM exercise
+        WHERE routine_id = #{routine_id} AND member_uuid = #{member_uuid}
+    </select>
+
+    <!-- 수정 -->
+    <update id="updateRoutineName" parameterType="dev.mvc.exercise.ExerciseVO">
+        UPDATE exercise
+        SET routine_name = #{routine_name}
+        WHERE routine_id = #{routine_id}
+        AND member_uuid = #{member_uuid}
+    </update>
+    
+    <!-- 삭제 -->
+    <delete id="delete" parameterType="int">
+        DELETE FROM exercise
+        WHERE routine_id = #{routine_id}
+    </delete>
+
+    <select id="get_routine_summary" resultType="map">
+        SELECT 
+            COUNT(*) AS "routine_count",
+            MAX(edate) AS "recent_date"
+        FROM exercise
+        WHERE member_uuid = #{member_uuid}
+    </select>
+
+</mapper>

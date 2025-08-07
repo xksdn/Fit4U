@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="dev.mvc.record.food.FoodrecordDetailDAOInter">
+
+    <insert id="create" parameterType="dev.mvc.record.food.FoodrecordDetailVO">
+        <selectKey keyProperty="fitem_id" resultType="int" order="BEFORE">
+            SELECT food_record_detail_seq.nextval FROM dual
+        </selectKey>
+        INSERT INTO food_record_detail (fitem_id, frecord_id, food_name, quantity_amount, quantity_unit,
+                                        calories, protein, carbs, fat)
+        VALUES (#{fitem_id}, #{frecord_id}, #{food_name}, #{quantity_amount}, #{quantity_unit}
+               , #{calories}, #{protein}, #{carbs}, #{fat})
+    </insert>
+
+    <select id="list" resultType="dev.mvc.record.food.FoodrecordDetailVO" parameterType="int">
+        SELECT fitem_id, frecord_id, food_name, quantity_amount, quantity_unit,
+               calories, protein, carbs, fat
+        FROM food_record_detail
+        WHERE frecord_id = #{frecordId}
+    </select>
+
+    <select id="read" resultType="dev.mvc.record.food.FoodrecordDetailVO" parameterType="int">
+        SELECT fitem_id, frecord_id, food_name, quantity_amount, quantity_unit,
+               calories, protein, carbs, fat
+        FROM food_record_detail
+        WHERE fitem_id = #{fitem_id}
+    </select>
+
+
+    <update id="update" parameterType="dev.mvc.record.food.FoodrecordDetailVO">
+        UPDATE food_record_detail
+        SET food_name = #{food_name}, quantity_amount = #{quantity_amount}, quantity_unit = #{quantity_unit},
+            calories = #{calories}, protein = #{protein}, carbs = #{carbs}, fat = #{fat}
+        WHERE fitem_id = #{fitem_id}
+    </update>
+
+
+
+    <delete id="delete" parameterType="int">
+        DELETE FROM food_record_detail
+        WHERE fitem_id = #{fitem_id}
+    </delete>
+
+
+    <delete id="deleteByRecord" parameterType="int">
+        DELETE FROM food_record_detail
+        WHERE frecord_id = #{frecord_id}
+    </delete>
+
+</mapper>

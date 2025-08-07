@@ -1,0 +1,1894 @@
+<html layout:decorate="~{layout}">
+<div layout:fragment="content">
+<style>
+.ai-chatting-container {
+    display: grid;
+    grid-template-columns: 280px 1fr 300px;
+    height: calc(100vh - 120px);
+    gap: 20px;
+    background-color: #f8fafc;
+    padding: 20px;
+}
+
+.ai-chatting-sidebar {
+    background-color: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    overflow-y: auto;
+    padding: 24px;
+}
+
+.ai-chatting-main {
+    background-color: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.ai-chatting-quick-panel {
+    background-color: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    overflow-y: auto;
+    padding: 24px;
+}
+
+/* 새 채팅 헤더 스타일 */
+.ai-chatting-sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.ai-chatting-sidebar h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.ai-chatting-new-chat-btn {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    width: 36px;
+    height: 36px;
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    box-shadow: 0 2px 4px -1px rgba(59, 130, 246, 0.3);
+}
+
+.ai-chatting-new-chat-btn:hover {
+    background: linear-gradient(135deg, #2563eb, #1e40af);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px -2px rgba(59, 130, 246, 0.4);
+}
+
+.ai-chatting-new-chat-btn:active {
+    transform: translateY(0);
+}
+
+.ai-chatting-new-chat-btn:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.1);
+}
+
+.ai-chatting-search-controls {
+    margin-bottom: 20px;
+}
+
+.ai-chatting-search-wrapper {
+    position: relative;
+    margin-bottom: 12px;
+}
+
+.ai-chatting-search-input {
+    width: 100%;
+    padding: 12px 40px 12px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 14px;
+    transition: border-color 0.2s;
+}
+
+.ai-chatting-search-input:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.ai-chatting-search-input::placeholder {
+    color: #9ca3af;
+}
+
+.ai-chatting-search-btn {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 4px;
+    color: #6b7280;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.ai-chatting-search-btn:hover {
+    background-color: #f3f4f6;
+    color: #3b82f6;
+}
+
+.ai-chatting-sort-controls {
+    display: flex;
+    gap: 8px;
+}
+
+.ai-chatting-sort-select {
+    flex: 1;
+    padding: 10px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 13px;
+    background-color: #ffffff;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.ai-chatting-trainer-controls {
+    margin-top: 12px;
+}
+
+.ai-chatting-trainer-select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 13px;
+    background-color: #ffffff;
+    cursor: pointer;
+    transition: border-color 0.2s;
+}
+
+.ai-chatting-trainer-select:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.ai-chatting-filter-controls {
+    margin-top: 12px;
+}
+
+.ai-chatting-filter-checkbox {
+    display: flex;
+    align-items: center;
+    font-size: 13px;
+    color: #6b7280;
+    cursor: pointer;
+    gap: 6px;
+}
+
+.ai-chatting-filter-checkbox input[type="checkbox"] {
+    margin: 0;
+    cursor: pointer;
+}
+
+.ai-chatting-main-header {
+    padding: 24px;
+    border-bottom: 1px solid #e5e7eb;
+    background-color: #ffffff;
+    border-radius: 16px 16px 0 0;
+}
+
+.ai-chatting-main-content {
+    flex: 1;
+    padding: 24px;
+    overflow-y: auto;
+    background-color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* 채팅 메시지 스타일 */
+.chat-message {
+    display: flex;
+    gap: 12px;
+    max-width: 70%;
+    animation: fadeIn 0.3s ease-in;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.chat-message.user {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+}
+
+.chat-message.ai {
+    align-self: flex-start;
+}
+
+.chat-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    font-weight: 600;
+    flex-shrink: 0;
+}
+
+.chat-message.user .chat-avatar {
+    background-color: #3b82f6;
+    color: white;
+}
+
+.chat-message.ai .chat-avatar {
+    background-color: #10b981;
+    color: white;
+}
+
+.chat-bubble {
+    padding: 12px 16px;
+    border-radius: 16px;
+    word-wrap: break-word;
+    position: relative;
+}
+
+.chat-message.user .chat-bubble {
+    background-color: #3b82f6;
+    color: white;
+    border-bottom-right-radius: 4px;
+}
+
+.chat-message.ai .chat-bubble {
+    background-color: #f3f4f6;
+    color: #1f2937;
+    border-bottom-left-radius: 4px;
+}
+
+.chat-time {
+    font-size: 11px;
+    color: #6b7280;
+    margin-top: 4px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.chat-message.user .chat-time {
+    flex-direction: row-reverse;
+}
+
+.chat-token-info {
+    font-size: 10px;
+    color: #9ca3af;
+    background-color: #f9fafb;
+    padding: 2px 6px;
+    border-radius: 10px;
+    display: inline-block;
+}
+
+.chat-message.user .chat-token-info {
+    background-color: rgba(255, 255, 255, 0.2);
+    color: rgba(255, 255, 255, 0.8);
+}
+
+/* 날짜 구분선 */
+.chat-date-divider {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 20px 0;
+    gap: 16px;
+}
+
+.chat-date-divider::before,
+.chat-date-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background-color: #e5e7eb;
+}
+
+.chat-date-divider span {
+    font-size: 12px;
+    color: #6b7280;
+    padding: 4px 12px;
+    background-color: #f9fafb;
+    border-radius: 12px;
+}
+
+/* 로딩 인디케이터 */
+.chat-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+}
+
+.chat-loading-dots {
+    display: flex;
+    gap: 4px;
+}
+
+.chat-loading-dots span {
+    width: 8px;
+    height: 8px;
+    background-color: #9ca3af;
+    border-radius: 50%;
+    animation: bounce 1.4s infinite ease-in-out;
+}
+
+.chat-loading-dots span:nth-child(1) {
+    animation-delay: -0.32s;
+}
+
+.chat-loading-dots span:nth-child(2) {
+    animation-delay: -0.16s;
+}
+
+@keyframes bounce {
+    0%, 80%, 100% {
+        transform: scale(0);
+    }
+    40% {
+        transform: scale(1);
+    }
+}
+
+/* 빈 상태 메시지 */
+.chat-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: #6b7280;
+    text-align: center;
+}
+
+.chat-empty-state svg {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 16px;
+    color: #e5e7eb;
+}
+
+.ai-chatting-main-input {
+    padding: 24px;
+    border-top: 1px solid #e5e7eb;
+    background-color: #ffffff;
+    border-radius: 0 0 16px 16px;
+}
+
+.ai-chatting-quick-panel h3 {
+    margin: 0 0 20px 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.ai-chatting-session-item {
+    padding: 16px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 1px solid #f1f5f9;
+}
+
+.ai-chatting-session-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 8px;
+}
+
+.ai-chatting-session-title-area {
+    flex: 1;
+    margin-right: 8px;
+}
+
+.ai-chatting-session-title {
+    font-weight: 600;
+    color: #1f2937;
+    word-break: break-word;
+    margin-bottom: 2px;
+}
+
+.ai-chatting-trainer-name {
+    font-size: 11px;
+    color: #6b7280;
+    font-weight: 400;
+}
+
+.ai-chatting-session-actions {
+    display: flex;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+/* 즐겨찾기가 활성화된 세션의 액션 영역은 항상 표시 */
+.ai-chatting-session-actions.always-visible {
+    opacity: 1;
+}
+
+/* 즐겨찾기가 활성화된 세션의 액션 영역은 항상 표시 */
+.ai-chatting-session-item:has(.ai-chatting-favorite-btn.active) .ai-chatting-session-actions {
+    opacity: 1;
+}
+
+.ai-chatting-session-item:hover .ai-chatting-session-actions {
+    opacity: 1;
+}
+
+.ai-chatting-favorite-btn,
+.ai-chatting-menu-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 4px;
+    font-size: 14px;
+    transition: all 0.2s;
+    color: #6b7280;
+}
+
+.ai-chatting-favorite-btn:hover,
+.ai-chatting-menu-btn:hover {
+    background-color: rgba(0, 0, 0, 0.1);
+}
+
+/* 즐겨찾기 활성화 시 노란색 별 */
+.ai-chatting-favorite-btn.active {
+    color: #fbbf24 !important;
+}
+
+/* 세션이 활성화되어도 즐겨찾기 별은 노란색 유지 */
+.ai-chatting-session-item.active .ai-chatting-favorite-btn.active {
+    color: #fbbf24 !important;
+}
+
+.ai-chatting-session-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.ai-chatting-session-time {
+    font-size: 12px;
+}
+
+.ai-chatting-session-count {
+    font-size: 11px;
+    background-color: #f3f4f6;
+    padding: 2px 6px;
+    border-radius: 10px;
+}
+
+.ai-chatting-session-item.active .ai-chatting-session-title {
+    color: white;
+}
+
+.ai-chatting-session-item.active .ai-chatting-trainer-name {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.ai-chatting-session-item.active .ai-chatting-session-time {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.ai-chatting-session-item.active .ai-chatting-session-count {
+    background-color: rgba(255, 255, 255, 0.2);
+    color: white;
+}
+
+.ai-chatting-session-item.active .ai-chatting-favorite-btn:not(.active),
+.ai-chatting-session-item.active .ai-chatting-menu-btn {
+    color: white;
+}
+
+.ai-chatting-session-item.active .ai-chatting-favorite-btn:hover,
+.ai-chatting-session-item.active .ai-chatting-menu-btn:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+.ai-chatting-session-item:hover {
+    background-color: #f8fafc;
+    border-color: #e2e8f0;
+    transform: translateY(-2px);
+    box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.1);
+}
+
+.ai-chatting-session-item.active {
+    background-color: #3b82f6;
+    color: white;
+    border-color: #3b82f6;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px -2px rgba(59, 130, 246, 0.3);
+}
+
+.ai-chatting-quick-item {
+    padding: 16px;
+    margin-bottom: 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background-color: #ffffff;
+}
+
+.ai-chatting-quick-item:hover {
+    border-color: #3b82f6;
+    background-color: #f0f9ff;
+    transform: translateY(-2px);
+    box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.1);
+}
+
+.ai-chatting-input-area {
+    width: 100%;
+    min-height: 60px;
+    padding: 16px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    resize: vertical;
+    font-family: inherit;
+    transition: border-color 0.2s;
+}
+
+.ai-chatting-input-area:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.ai-chatting-send-btn {
+    margin-top: 12px;
+    padding: 12px 24px;
+    background-color: #3b82f6;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.2s;
+    box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.1);
+}
+
+.ai-chatting-send-btn:hover:not(:disabled) {
+    background-color: #2563eb;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 8px -2px rgba(59, 130, 246, 0.3);
+}
+
+/* AI 타이핑 인디케이터 스타일 */
+.typing-indicator .chat-bubble {
+    padding: 16px;
+}
+
+.typing-indicator .chat-loading-dots {
+    margin: 0;
+}
+
+/* 전송 버튼 비활성화 상태 */
+.ai-chatting-send-btn:disabled {
+    background-color: #9ca3af;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.ai-chatting-send-btn:disabled:hover {
+    background-color: #9ca3af;
+    transform: none;
+    box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.1);
+}
+
+.ai-chatting-delete-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 4px;
+    font-size: 14px;
+    transition: all 0.2s;
+    color: #ef4444; /* 기본 빨강 계열 색상 */
+}
+
+.ai-chatting-delete-btn:hover {
+    background-color: rgba(239, 68, 68, 0.1); /* 연한 빨강 배경 */
+    color: #dc2626; /* 진한 빨강 글자 */
+}
+
+.ai-chatting-delete-btn:active {
+    transform: scale(0.95);
+    background-color: rgba(239, 68, 68, 0.2); /* 좀 더 진한 빨강 배경 */
+}
+
+@media (max-width: 1024px) {
+    .ai-chatting-container {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr auto;
+    }
+    
+    .ai-chatting-sidebar,
+    .ai-chatting-quick-panel {
+        display: none;
+    }
+}
+
+/* 트레이너 변경 관련 스타일 추가 */
+.ai-chatting-main-header {
+    padding: 24px;
+    border-bottom: 1px solid #e5e7eb;
+    background-color: #ffffff;
+    border-radius: 16px 16px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ai-chatting-trainer-change-wrapper {
+    display: flex;
+    align-items: center;
+}
+
+.ai-chatting-trainer-change-select {
+    padding: 8px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-size: 14px;
+    background-color: #ffffff;
+    cursor: pointer;
+    transition: all 0.2s;
+    min-width: 150px;
+}
+
+.ai-chatting-trainer-change-select:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.ai-chatting-trainer-change-select:hover {
+    border-color: #3b82f6;
+}
+
+
+</style>
+
+<!--<div class="navbar-padding-wrapper">-->
+<div class="ai-chatting-container">
+    <!-- 좌측 채팅방 목록 -->
+    <div class="ai-chatting-sidebar">
+        <!-- 채팅 세션 헤더 (+ 버튼 포함) -->
+        <div class="ai-chatting-sidebar-header">
+            <h3>채팅 세션</h3>
+            <button class="ai-chatting-new-chat-btn" id="new-chat-btn" title="새 채팅 시작">+</button>
+        </div>
+        
+        <!-- 검색 및 정렬 컨트롤 -->
+        <div class="ai-chatting-search-controls">
+            <div class="ai-chatting-search-wrapper">
+                <input type="text" class="ai-chatting-search-input" placeholder="제목으로 검색...">
+                <button class="ai-chatting-search-btn" type="button" title="검색">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="M21 21l-4.35-4.35"></path>
+                    </svg>
+                </button>
+            </div>
+            <div class="ai-chatting-sort-controls">
+                <select class="ai-chatting-sort-select ai-chatting-time-sort">
+                    <option value="newest">최신순</option>
+                    <option value="oldest">오래된순</option>
+                </select>
+                <select class="ai-chatting-sort-select ai-chatting-title-sort">
+                    <option value="title-asc">가나다순</option>
+                    <option value="title-desc">하파타순</option>
+                </select>
+            </div>
+            
+            <!-- 트레이너 선택 -->
+            <div class="ai-chatting-trainer-controls">
+                <select class="ai-chatting-trainer-select">
+                    <option value="">전체 트레이너</option>
+                </select>
+            </div>
+            
+            <!-- 필터 옵션 -->
+            <div class="ai-chatting-filter-controls">
+                <label class="ai-chatting-filter-checkbox">
+                    <input type="checkbox" id="filter-favorites"> 즐겨찾기만
+                </label>
+            </div>
+        </div>
+
+    </div>
+    
+    <!-- 중앙 채팅 영역 -->
+    <div class="ai-chatting-main">
+        <div class="ai-chatting-main-header">
+            <h2 style="margin: 0; font-size: 20px; color: #1f2937;">AI 헬스트레이너와의 채팅</h2>
+            <div class="ai-chatting-trainer-change-wrapper" id="trainer-change-wrapper" style="display: none;">
+                <label style="font-size: 14px; color: #6b7280; margin-right: 8px;">담당 트레이너:</label>
+                <select class="ai-chatting-trainer-change-select" id="trainer-change-select">
+                    <option value="">트레이너 선택</option>
+                </select>
+            </div>
+        </div>
+        <div class="ai-chatting-main-content" id="chat-messages-container">
+            <!-- 채팅 메시지들이 여기에 표시됩니다 -->
+            <div class="chat-empty-state">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+                <div style="font-size: 16px; font-weight: 600; margin-bottom: 8px;">대화를 시작해보세요</div>
+                <div style="font-size: 14px;">AI 헬스트레이너와 운동에 대해 대화를 나눠보세요!</div>
+            </div>
+        </div>
+        <div class="ai-chatting-main-input">
+            <textarea class="ai-chatting-input-area" id="message-input" placeholder="운동이나 건강에 대해 궁금한 것을 물어보세요..." rows="3"></textarea>
+            <button class="ai-chatting-send-btn" id="send-message-btn">전송</button>
+        </div>
+    </div>
+    
+    <!-- 우측 빠른 채팅 샘플 -->
+    <div class="ai-chatting-quick-panel">
+        <h3>빠른 질문</h3>
+        <div class="ai-chatting-quick-item">
+            <div style="font-weight: 600; margin-bottom: 4px;">운동 계획 짜기</div>
+            <div style="font-size: 12px; color: #6b7280;">개인 맞춤 운동 계획을 세워주세요</div>
+        </div>
+        <div class="ai-chatting-quick-item">
+            <div style="font-weight: 600; margin-bottom: 4px;">식단 관리</div>
+            <div style="font-size: 12px; color: #6b7280;">건강한 식단 관리 방법을 알려주세요</div>
+        </div>
+        <div class="ai-chatting-quick-item">
+            <div style="font-weight: 600; margin-bottom: 4px;">홈트레이닝</div>
+            <div style="font-size: 12px; color: #6b7280;">집에서 할 수 있는 운동을 추천해주세요</div>
+        </div>
+        <div class="ai-chatting-quick-item">
+            <div style="font-weight: 600; margin-bottom: 4px;">부상 예방</div>
+            <div style="font-size: 12px; color: #6b7280;">운동 시 부상을 예방하는 방법</div>
+        </div>
+        <div class="ai-chatting-quick-item">
+            <div style="font-weight: 600; margin-bottom: 4px;">목표 설정</div>
+            <div style="font-size: 12px; color: #6b7280;">달성 가능한 운동 목표 설정하기</div>
+        </div>
+    </div>
+</div>
+
+<script>
+// 채팅 세션 관리 객체
+// 채팅 세션 관리 객체
+const ChatSessionManager = {
+    // 현재 검색/필터 상태
+    currentParams: {
+        trainer_id: 0,
+        searchKeyword: '',
+        onlyFavorites: '',
+        titleOrder: 'DESC',
+        dateOrder: 'DESC',
+        currentChatId: null
+    },
+    
+    
+    // 초기화
+    init: function() {
+        this.bindEvents();
+        this.loadTrainerList(); // 트레이너 목록 먼저 로드
+        this.loadSessionList();
+    },
+    
+    // 트레이너 목록 로드
+    loadTrainerList: function() {
+        fetch('/chat/getTrainerList', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('서버 응답 오류');
+            }
+            return response.json();
+        })
+        .then(data => {
+            this.renderTrainerList(data["trainer_name_list"]);
+        })
+        .catch(error => {
+            console.error('트레이너 목록 로드 실패:', error);
+            // 실패 시 기본 옵션만 표시
+            this.renderTrainerList([]);
+        });
+    },
+    
+    // 트레이너 목록 렌더링
+    renderTrainerList: function(trainers) {
+        const trainerSelect = document.querySelector('.ai-chatting-trainer-select');
+        
+        // 기존 옵션 모두 제거 (전체 트레이너 옵션 제외)
+        while (trainerSelect.options.length > 1) {
+            trainerSelect.remove(1);
+        }
+        
+        // DB에서 가져온 트레이너 목록 추가
+        trainers.forEach(trainer => {
+            const option = document.createElement('option');
+            option.value = trainer.TRAINER_ID;
+            option.textContent = trainer.TRAINER_NAME;
+            trainerSelect.appendChild(option);
+        });
+        
+        // 트레이너가 없는 경우 안내 메시지
+        if (trainers.length === 0) {
+            const option = document.createElement('option');
+            option.value = "";
+            option.textContent = "이용 가능한 트레이너가 없습니다";
+            option.disabled = true;
+            trainerSelect.appendChild(option);
+        }
+    },
+    
+    // 이벤트 바인딩
+    bindEvents: function() {
+        // 새 채팅 버튼 이벤트
+        const newChatBtn = document.getElementById('new-chat-btn');
+        newChatBtn.addEventListener('click', () => {
+            this.createNewChatSession();
+        });
+        
+        // 검색 이벤트
+        const searchInput = document.querySelector('.ai-chatting-search-input');
+        const searchBtn = document.querySelector('.ai-chatting-search-btn');
+        
+        // 검색 입력 시 (실시간 검색)
+        searchInput.addEventListener('input', (e) => {
+            this.currentParams.searchKeyword = e.target.value.trim();
+            this.debounceSearch();
+        });
+        
+        // 검색 버튼 클릭
+        searchBtn.addEventListener('click', () => {
+            this.currentParams.searchKeyword = searchInput.value.trim();
+            this.updateSessionList();
+        });
+        
+        // 엔터키 검색
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                this.currentParams.searchKeyword = e.target.value.trim();
+                this.updateSessionList();
+            }
+        });
+        
+        // 시간 정렬 변경
+        document.querySelector('.ai-chatting-time-sort').addEventListener('change', (e) => {
+            this.currentParams.dateOrder = e.target.value === 'oldest' ? 'ASC' : 'DESC';
+            console.log("this.currentParams.dateOrder : " + this.currentParams.dateOrder);
+            this.updateSessionList();
+        });
+        
+        // 제목 정렬 변경
+        document.querySelector('.ai-chatting-title-sort').addEventListener('change', (e) => {
+            this.currentParams.titleOrder = e.target.value === 'title-desc' ? 'DESC' : 'ASC';
+            this.updateSessionList();
+        });
+        
+        // 트레이너 선택 변경
+        document.querySelector('.ai-chatting-trainer-select').addEventListener('change', (e) => {
+            this.currentParams.trainer_id = e.target.value ? parseInt(e.target.value) : "";
+            this.updateSessionList();
+        });
+        
+        // 즐겨찾기 필터 변경
+        document.querySelector('#filter-favorites').addEventListener('change', (e) => {
+            this.currentParams.onlyFavorites = e.target.checked ? 'Y' : '';
+            this.updateSessionList();
+        });
+        
+        // 즐겨찾기 버튼 클릭 이벤트 (동적으로 추가된 요소용)
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('ai-chatting-favorite-btn')) {
+                e.stopPropagation(); // 세션 클릭 이벤트 방지
+                const sessionItem = e.target.closest('.ai-chatting-session-item');
+                const chatId = sessionItem.getAttribute('data-chat-id');
+                
+                console.log('즐겨찾기 버튼 클릭됨 - 세션 ID:', chatId);
+                this.toggleFavorite(chatId);
+            }
+        });
+        
+        // 즐겨찾기 버튼 클릭 이벤트 (동적으로 추가된 요소용)
+        document.addEventListener('click', (e) => {
+            if (e.target.classList.contains('ai-chatting-delete-btn')) {
+                e.stopPropagation(); // 세션 클릭 이벤트 방지
+                const sessionItem = e.target.closest('.ai-chatting-session-item');
+                const chatId = sessionItem.getAttribute('data-chat-id');
+                
+                if (this.currentParams.currentChatId === chatId) {
+                    this.currentParams.currentChatId= null;
+                    this.clearMessagesContainer('대화가 삭제되었습니다.');
+                }
+                
+                console.log('삭제 버튼 클릭됨 - 세션 ID:', chatId);
+                this.deleteSession(chatId);
+            }
+        });
+        
+        // 정적 즐겨찾기 버튼들에 대한 이벤트 (현재 HTML에 있는 버튼들)
+        document.querySelectorAll('.ai-chatting-favorite-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const sessionItem = e.target.closest('.ai-chatting-session-item');
+                const chatId = sessionItem.getAttribute('data-chat-id');
+            });
+        });
+        
+        // 정적 삭제 버튼들에 대한 이벤트 (현재 HTML에 있는 버튼들)
+        document.querySelectorAll('.ai-chatting-delete-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const sessionItem = e.target.closest('.ai-chatting-session-item');
+                const chatId = sessionItem.getAttribute('data-chat-id');
+            });
+        });
+        
+        // 빠른 질문 클릭 이벤트
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.ai-chatting-quick-item')) {
+                const quickItem = e.target.closest('.ai-chatting-quick-item');
+                const questionText = quickItem.querySelector('div[style*="font-weight: 600"]').textContent;
+                
+                // 메시지 입력창에 텍스트 삽입
+                const messageInput = document.getElementById('message-input');
+                messageInput.value = questionText;
+                messageInput.focus();
+                
+                // 텍스트 끝으로 커서 이동
+                messageInput.setSelectionRange(messageInput.value.length, messageInput.value.length);
+            }
+        });
+        
+        // 메시지 전송 버튼 이벤트
+        const sendBtn = document.getElementById('send-message-btn');
+        const messageInput = document.getElementById('message-input');
+        
+        sendBtn.addEventListener('click', () => {
+            this.sendMessage();
+        });
+        
+        // 엔터키로 전송 (Shift + Enter는 줄바꿈)
+        messageInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                this.sendMessage();
+            }
+        });
+        
+        // 트레이너 변경 이벤트 추가
+        const trainerChangeSelect = document.getElementById('trainer-change-select');
+        if (trainerChangeSelect) {
+            trainerChangeSelect.addEventListener('change', (e) => {
+                if (this.currentParams.currentChatId && e.target.value) {
+                    this.changeSessionTrainer(this.currentParams.currentChatId, e.target.value);
+                }
+            });
+        }
+    },
+    
+    // 메시지 컨테이너 초기화 함수
+    clearMessagesContainer: function(message = '대화를 선택하거나 새로 시작하세요.') {
+        // 트레이너 변경 UI 숨기기
+        this.hideTrainerChangeUI();
+        
+        const messagesContainer = document.getElementById('chat-messages-container');
+        messagesContainer.innerHTML = `
+            <div class="chat-empty-state">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+                <div style="font-size: 16px; font-weight: 600; margin-bottom: 8px;">${message}</div>
+                <div style="font-size: 14px;">다른 세션을 선택하거나 새 채팅을 시작해보세요!</div>
+            </div>
+        `;
+    },
+    
+    // 새 채팅 세션 생성
+    createNewChatSession: function() {
+        const newChatBtn = document.getElementById('new-chat-btn');
+        
+        // 버튼 비활성화 및 로딩 상태 표시
+        newChatBtn.disabled = true;
+        newChatBtn.textContent = '...';
+        
+        // 기본 메시지로 새 채팅 세션 생성
+        const defaultMessage = "안녕하세요! 헬스트레이닝에 대해 궁금한 것이 있습니다.";
+        
+        fetch('/chat/createNewTrainerChatSession', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                content: defaultMessage,
+                trainer_chat_title: "" // 빈 문자열로 전송하면 서버에서 자동 생성
+            })
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('서버 응답 오류');
+            }
+            return response.json();
+        })
+        .then(data => {
+            console.log("data :: " + data["trainer_chat_id"]);
+            if (data["trainer_chat_id"]) {
+                if(data["trainer_chat_id"] == -1) {
+                    console.log("passed");
+                    throw new Error("채팅 세션은 10개 까지만 가능합니다");
+                }
+                // 새로운 채팅 세션 생성 성공
+                console.log('새 채팅 세션 생성됨:', data["trainer_chat_id"]);
+                
+                // 세션 목록 새로고침
+                this.updateSessionList();
+                
+                // 새로 생성된 채팅으로 이동
+                setTimeout(() => {
+                    this.loadChat(data["trainer_chat_id"]);
+                    this.selectChatSession(data["trainer_chat_id"]);
+                }, 500);
+                
+                // 입력창 포커스
+                setTimeout(() => {
+                    document.getElementById('message-input').focus();
+                }, 600);
+            } else {
+                throw new Error('채팅 세션 ID를 받지 못했습니다.');
+            }
+        })
+        .catch(error => {
+            console.error('새 채팅 세션 생성 실패:', error);
+            this.showError(error);
+        })
+        .finally(() => {
+            // 버튼 다시 활성화
+            newChatBtn.disabled = false;
+            newChatBtn.textContent = '+';
+        });
+    },
+    
+    // 채팅 세션 선택 (UI 업데이트)
+    selectChatSession: function(chatId) {
+        // 모든 세션에서 active 클래스 제거
+        const sessionItems = document.querySelectorAll('.ai-chatting-session-item');
+        sessionItems.forEach(session => session.classList.remove('active'));
+        
+        // 해당 채팅 세션에 active 클래스 추가
+        const targetSession = document.querySelector(`[data-chat-id="${chatId}"]`);
+        if (targetSession) {
+            targetSession.classList.add('active');
+        }
+    },
+    
+    // 검색 디바운싱 (연속 입력 시 마지막 입력 후 300ms 후 검색)
+    debounceSearch: function() {
+        clearTimeout(this.searchTimeout);
+        this.searchTimeout = setTimeout(() => {
+            this.updateSessionList();
+        }, 300);
+    },
+    
+    // 세션 목록 업데이트 (메인 함수)
+    updateSessionList: function() {
+        console.log('세션 목록 업데이트 요청:', this.currentParams);
+        
+        // 로딩 상태 표시
+        this.showLoading();
+        
+        // AJAX 요청
+        fetch('/chat/select_sorted_chat_session_list', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(this.currentParams)
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('서버 응답 오류');
+            }
+            return response.json();
+        })
+        .then(data => {
+            this.renderSessionList(data);
+            this.hideLoading();
+        })
+        .catch(error => {
+            console.error('세션 목록 로드 실패:', error);
+            this.showError('채팅 목록을 불러오는데 실패했습니다.');
+            this.hideLoading();
+        });
+    },
+    
+    // 초기 세션 목록 로드
+    loadSessionList: function() {
+        this.updateSessionList();
+    },
+    
+    // 세션 목록 렌더링
+    renderSessionList: function(sessions) {
+        const sidebar = document.querySelector('.ai-chatting-sidebar');
+        const header = sidebar.querySelector('.ai-chatting-sidebar-header');
+        const searchControls = sidebar.querySelector('.ai-chatting-search-controls');
+        
+        // 기존 세션 아이템들 제거
+        const existingSessions = sidebar.querySelectorAll('.ai-chatting-session-item');
+        existingSessions.forEach(item => item.remove());
+        
+        // 새 세션 목록 렌더링
+        sessions.forEach(session => {
+            const sessionElement = this.createSessionElement(session);
+            sidebar.appendChild(sessionElement);
+        });
+        
+        // 세션 클릭 이벤트 재바인딩
+        this.bindSessionClickEvents();
+        
+        if (this.currentParams.currentChatId) {
+            const activeSession = document.querySelector(`.ai-chatting-session-item[data-chat-id="${this.currentParams.currentChatId}"]`);
+            if (activeSession) {
+                activeSession.classList.add('active');
+            }
+        }
+    },
+    
+    // 세션 아이템 HTML 생성
+    createSessionElement: function(session) {
+        const div = document.createElement('div');
+        div.className = 'ai-chatting-session-item';
+        div.setAttribute('data-chat-id', session.trainer_chat_id);
+        div.setAttribute('data-trainer-id', session.trainer_id);
+        div.setAttribute('data-member-uuid', session.member_uuid);
+        
+        const favoriteIcon = session.trainer_chat_good === 'Y' ? '★' : '☆';
+        const favoriteClass = session.trainer_chat_good === 'Y' ? 'active' : '';
+        const actionsVisibleClass = session.trainer_chat_good === 'Y' ? 'always-visible' : '';
+        
+        div.innerHTML = `
+            <div class="ai-chatting-session-header">
+                <div class="ai-chatting-session-title-area">
+                    <div class="ai-chatting-session-title">${session.trainer_chat_title}</div>
+                    <div class="ai-chatting-trainer-name">${session.trainer_name || '알 수 없는 트레이너'}</div>
+                </div>
+                <div class="ai-chatting-session-actions ${actionsVisibleClass}">
+                    <button class="ai-chatting-favorite-btn ${favoriteClass}" title="즐겨찾기">${favoriteIcon}</button>
+                    <button class="ai-chatting-menu-btn" title="메뉴">⋮</button>
+                    <button class="ai-chatting-delete-btn" title="삭제">🗑️</button>
+                </div>
+            </div>
+            <div class="ai-chatting-session-info">
+                <span class="ai-chatting-session-time">${this.formatDate(session.trainer_chat_session_rdate)}</span>
+                <span class="ai-chatting-session-count">메시지 ${session.trainer_chat_count}개</span>
+            </div>
+        `;
+        
+        return div;
+    },
+    
+    // 세션 클릭 이벤트 바인딩
+    bindSessionClickEvents: function() {
+        const sessionItems = document.querySelectorAll('.ai-chatting-session-item');
+        sessionItems.forEach(item => {
+            item.addEventListener('click', (e) => {
+                // 버튼 클릭은 제외
+                if (e.target.tagName === 'BUTTON') return;
+                
+                // 모든 세션에서 active 클래스 제거
+                sessionItems.forEach(session => session.classList.remove('active'));
+                // 클릭된 세션에 active 클래스 추가
+                item.classList.add('active');
+                
+                // 채팅 로드
+                const chatId = item.getAttribute('data-chat-id');
+                this.loadChat(chatId);
+            });
+        });
+    },
+    
+    // 즐겨찾기 토글
+    toggleFavorite: function(chatId) {
+        // 즐겨찾기 상태 토글을 위한 별도 요청
+        fetch(`/chat/toggleChatFavorite`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                trainer_chat_id: chatId
+            })
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('서버 응답 오류');
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data["success_flag"] == 1) {
+                // 즐겨찾기 토글 성공 시 목록 새로고침 (동일한 AJAX 사용)
+                this.updateSessionList();
+                
+                // 즐겨찾기 필터가 활성화되어 있다면 자동으로 체크
+                const favoriteCheckbox = document.querySelector('#filter-favorites');
+                if (!favoriteCheckbox.checked && data.isFavorite) {
+                    favoriteCheckbox.checked = true;
+                    this.currentParams.onlyFavorites = 'Y';
+                }
+            }
+        })
+        .catch(error => {
+            console.error('즐겨찾기 설정 실패:', error);
+            this.showError('즐겨찾기 설정에 실패했습니다.');
+        });
+    },
+    
+    // 즐겨찾기 토글
+    deleteSession: function(chatId) {
+        // 즐겨찾기 상태 토글을 위한 별도 요청
+        fetch(`/chat/deleteTrainerChatSession`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                trainer_chat_id: chatId
+            })
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('서버 응답 오류');
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data["success_flag"] == 1) {
+                // 즐겨찾기 토글 성공 시 목록 새로고침 (동일한 AJAX 사용)
+                this.updateSessionList();
+            }
+        })
+        .catch(error => {
+            console.error('삭제 실패:', error);
+            this.showError('채팅 세션 삭제에 실패했습니다.');
+        });
+    },
+    
+    // 채팅 로드
+    loadChat: function(chatId) {
+        console.log('채팅 로드:', chatId);
+        
+        // 현재 채팅 ID 저장
+        this.currentParams.currentChatId = chatId;
+        
+        // 트레이너 변경 UI 표시
+        this.showTrainerChangeUI(chatId);
+        
+        // 메시지 컨테이너 초기화 및 로딩 표시
+        const messagesContainer = document.getElementById('chat-messages-container');
+        messagesContainer.innerHTML = `
+            <div class="chat-loading">
+                <div class="chat-loading-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        `;
+        
+        // 채팅 메시지 로드 AJAX
+        fetch('/chat/getMessageHistory', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                trainer_chat_id: chatId
+            })
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('서버 응답 오류');
+            }
+            return response.json();
+        })
+        .then(data => {
+            this.renderMessages(data.MessageHIstoryList || []);
+        })
+        .catch(error => {
+            console.error('채팅 메시지 로드 실패:', error);
+            messagesContainer.innerHTML = `
+                <div class="chat-empty-state">
+                    <div style="color: #ef4444;">메시지를 불러오는데 실패했습니다.</div>
+                </div>
+            `;
+        });
+    },
+    
+    // 트레이너 변경 UI 표시
+    showTrainerChangeUI: function(chatId) {
+        const trainerChangeWrapper = document.getElementById('trainer-change-wrapper');
+        const trainerChangeSelect = document.getElementById('trainer-change-select');
+        
+        if (!trainerChangeWrapper || !trainerChangeSelect) return;
+        
+        // UI 표시
+        trainerChangeWrapper.style.display = 'flex';
+        
+        // 현재 세션 정보 가져오기
+        const currentSession = document.querySelector(`[data-chat-id="${chatId}"]`);
+        const currentTrainerId = currentSession ? currentSession.getAttribute('data-trainer-id') : null;
+        
+        // 트레이너 목록 채우기
+        this.fillTrainerChangeSelect(currentTrainerId);
+    },
+    
+    // 트레이너 변경 UI 숨기기
+    hideTrainerChangeUI: function() {
+        const trainerChangeWrapper = document.getElementById('trainer-change-wrapper');
+        if (trainerChangeWrapper) {
+            trainerChangeWrapper.style.display = 'none';
+        }
+    },
+    
+    // 트레이너 변경 셀렉트 박스 채우기
+    fillTrainerChangeSelect: function(currentTrainerId) {
+        const trainerChangeSelect = document.getElementById('trainer-change-select');
+        if (!trainerChangeSelect) return;
+        
+        // 기존 옵션 제거 (첫 번째 옵션 제외)
+        while (trainerChangeSelect.options.length > 1) {
+            trainerChangeSelect.remove(1);
+        }
+        
+        // 트레이너 목록 가져오기
+        fetch('/chat/selectChooseableTrainerIDList', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            const trainers = data["trainer_name_list"] || [];
+            
+            trainers.forEach(trainer => {
+                const option = document.createElement('option');
+                option.value = trainer.TRAINER_ID;
+                option.textContent = trainer.TRAINER_NAME;
+                
+                // 현재 트레이너 선택
+                if (currentTrainerId && trainer.TRAINER_ID == currentTrainerId) {
+                    option.selected = true;
+                }
+                
+                trainerChangeSelect.appendChild(option);
+            });
+        })
+        .catch(error => {
+            console.error('트레이너 목록 로드 실패:', error);
+        });
+    },
+    
+    // 트레이너 변경 함수
+    changeSessionTrainer: function(chatId, newTrainerId) {
+        if (!confirm('이 채팅의 담당 트레이너를 변경하시겠습니까?')) {
+            // 취소 시 원래 값으로 복원
+            const currentSession = document.querySelector(`[data-chat-id="${chatId}"]`);
+            const currentTrainerId = currentSession ? currentSession.getAttribute('data-trainer-id') : null;
+            document.getElementById('trainer-change-select').value = currentTrainerId || '';
+            return;
+        }
+        
+        // 트레이너 변경 API 호출
+        fetch('/chat/changeTrainerFromChatSession', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                trainer_chat_id: chatId,
+                trainer_id: parseInt(newTrainerId)
+            })
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('서버 응답 오류');
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data["success_flag"] == 1) {
+                // 성공 시 세션 목록 업데이트
+                this.updateSessionList();
+                
+                // 메시지 표시
+                this.showSuccess('트레이너가 변경되었습니다.');
+            } else {
+                throw new Error('트레이너 변경 실패');
+            }
+        })
+        .catch(error => {
+            console.error('트레이너 변경 실패:', error);
+            this.showError('트레이너 변경에 실패했습니다.');
+            
+            // 실패 시 원래 값으로 복원
+            const currentSession = document.querySelector(`[data-chat-id="${chatId}"]`);
+            const currentTrainerId = currentSession ? currentSession.getAttribute('data-trainer-id') : null;
+            document.getElementById('trainer-change-select').value = currentTrainerId || '';
+        });
+    },
+    
+    // 메시지 렌더링
+    renderMessages: function(messages) {
+        const messagesContainer = document.getElementById('chat-messages-container');
+        
+        // 메시지가 없는 경우
+        if (!messages || messages.length === 0) {
+            messagesContainer.innerHTML = `
+                <div class="chat-empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                    </svg>
+                    <div style="font-size: 16px; font-weight: 600; margin-bottom: 8px;">아직 대화가 없습니다</div>
+                    <div style="font-size: 14px;">AI 헬스트레이너와 대화를 시작해보세요!</div>
+                </div>
+            `;
+            return;
+        }
+        
+        // 메시지 렌더링
+        messagesContainer.innerHTML = '';
+        let lastDate = null;
+        
+        messages.forEach((message, index) => {
+            // 날짜 구분선 추가
+            const messageDate = new Date(message.message_send_rdate).toLocaleDateString();
+            if (messageDate !== lastDate) {
+                messagesContainer.appendChild(this.createDateDivider(messageDate));
+                lastDate = messageDate;
+            }
+            
+            // 메시지 추가
+            const messageElement = this.createMessageElement(message);
+            messagesContainer.appendChild(messageElement);
+        });
+        
+        // 스크롤을 맨 아래로
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    },
+    
+    // 메시지 요소 생성
+    createMessageElement: function(message) {
+        const isUser = message.message_sender_type === 'MEMBER';
+        const messageDiv = document.createElement('div');
+        messageDiv.className = `chat-message ${isUser ? 'user' : 'ai'}`;
+        
+        const time = new Date(message.message_send_rdate).toLocaleTimeString('ko-KR', {
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+        
+        messageDiv.innerHTML = `
+            <div class="chat-avatar">${isUser ? 'U' : 'AI'}</div>
+            <div>
+                <div class="chat-bubble">${this.escapeHtml(message.message_content)}</div>
+                <div class="chat-time">
+                    <span>${time}</span>
+                    ${message.message_token_use ? `<span class="chat-token-info">${message.message_token_use} tokens</span>` : ''}
+                </div>
+            </div>
+        `;
+        
+        return messageDiv;
+    },
+    
+    // 날짜 구분선 생성
+    createDateDivider: function(dateString) {
+        const div = document.createElement('div');
+        div.className = 'chat-date-divider';
+        div.innerHTML = `<span>${dateString}</span>`;
+        return div;
+    },
+    
+    // HTML 이스케이프
+    escapeHtml: function(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    },
+    
+    // 날짜 포맷팅
+    formatDate: function(dateString) {
+        const date = new Date(dateString);
+        const now = new Date();
+        const diffTime = Math.abs(now - date);
+        const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+        
+        if (diffDays === 0) {
+            const diffHours = Math.floor(diffTime / (1000 * 60 * 60));
+            if (diffHours === 0) {
+                const diffMinutes = Math.floor(diffTime / (1000 * 60));
+                return `${diffMinutes}분 전`;
+            }
+            return `${diffHours}시간 전`;
+        } else if (diffDays === 1) {
+            return '어제';
+        } else if (diffDays < 7) {
+            return `${diffDays}일 전`;
+        } else if (diffDays < 14) {
+            return '1주일 전';
+        } else {
+            return `${Math.floor(diffDays / 7)}주일 전`;
+        }
+    },
+    
+    // 로딩 상태 표시
+    showLoading: function() {
+        console.log('로딩 중...');
+        // 실제로는 로딩 스피너를 표시
+        const sidebar = document.querySelector('.ai-chatting-sidebar');
+        const loadingDiv = document.createElement('div');
+        loadingDiv.className = 'loading-spinner';
+        loadingDiv.innerHTML = '<div style="text-align: center; padding: 20px; color: #6b7280;">로딩 중...</div>';
+        
+        // 기존 로딩 요소가 있다면 제거
+        const existingLoading = sidebar.querySelector('.loading-spinner');
+        if (existingLoading) {
+            existingLoading.remove();
+        }
+        
+        sidebar.appendChild(loadingDiv);
+    },
+    
+    // 로딩 상태 숨김
+    hideLoading: function() {
+        console.log('로딩 완료');
+        const loadingDiv = document.querySelector('.loading-spinner');
+        if (loadingDiv) {
+            loadingDiv.remove();
+        }
+    },
+    
+    // 에러 메시지 표시
+    showError: function(message) {
+        alert(message);
+        // 실제로는 더 나은 UI로 에러 메시지 표시
+    },
+    
+    // 성공 메시지 표시 함수 추가
+    showSuccess: function(message) {
+        // 간단한 알림으로 표시 (실제로는 더 나은 UI 사용 권장)
+        alert(message);
+    },
+    
+    // 메시지 전송
+    sendMessage: function() {
+        const messageInput = document.getElementById('message-input');
+        const content = messageInput.value.trim();
+        
+        // 빈 메시지 체크
+        if (!content) {
+            return;
+        }
+        
+        // 채팅 세션이 선택되지 않은 경우 새 세션 생성
+        if (!this.currentParams.currentChatId) {
+            // 새 세션 생성과 함께 메시지 전송
+            this.createNewChatSessionAndSendMessage(content);
+            return;
+        }
+        
+        // 전송 버튼 비활성화 (중복 전송 방지)
+        const sendBtn = document.getElementById('send-message-btn');
+        sendBtn.disabled = true;
+        sendBtn.textContent = '전송 중...';
+        
+        // 사용자 메시지를 미리 화면에 추가 (낙관적 UI 업데이트)
+        const tempMessage = {
+            message_content: content,
+            message_sender_type: 'MEMBER',
+            message_send_rdate: new Date().toISOString(),
+            message_token_use: null
+        };
+        this.addMessageToChat(tempMessage);
+        
+        // 입력창 초기화
+        messageInput.value = '';
+        
+        // AI 응답 대기 표시
+        this.showAITypingIndicator();
+        
+        // 메시지 전송 API 호출
+        fetch('/chat/send_text_message', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                content: content,
+                message_type: 1,
+                trainer_chat_id: parseInt(this.currentParams.currentChatId)
+            })
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('메시지 전송 실패');
+            }
+            return response.json();
+        })
+        .then(data => {
+            // AI 응답 대기 표시 제거
+            this.hideAITypingIndicator();
+            
+            // 성공 여부 확인
+            if (data["success_flag"] == 1) {
+                // 성공 시 전체 메시지 히스토리 다시 로드
+                this.reloadMessageHistory();
+                
+                // 세션 목록 업데이트 (메시지 카운트 등)
+                this.updateSessionList();
+            } else {
+                // 실패 시 사용자 메시지 제거하고 에러 표시
+                this.removeLastUserMessage();
+                this.showError('메시지 전송에 실패했습니다. 다시 시도해주세요.');
+            }
+        })
+        .catch(error => {
+            console.error('메시지 전송 실패:', error);
+            this.hideAITypingIndicator();
+            this.removeLastUserMessage();
+            this.showError('메시지 전송에 실패했습니다. 다시 시도해주세요.');
+        })
+        .finally(() => {
+            // 전송 버튼 다시 활성화
+            sendBtn.disabled = false;
+            sendBtn.textContent = '전송';
+            messageInput.focus();
+        });
+    },
+    
+    // 새 채팅 세션 생성과 함께 메시지 전송
+    createNewChatSessionAndSendMessage: function(content) {
+        const sendBtn = document.getElementById('send-message-btn');
+        const messageInput = document.getElementById('message-input');
+        
+        // 전송 버튼 비활성화
+        sendBtn.disabled = true;
+        sendBtn.textContent = '새 채팅 생성 중...';
+        
+        fetch('/chat/createNewTrainerChatSession', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                content: content,
+                trainer_chat_title: "" // 빈 문자열로 전송하면 서버에서 자동 생성
+            })
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('서버 응답 오류');
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data["trainer_chat_id"]) {
+                console.log("data : " + data["trainer_chat_id"]);
+                if(data["trainer_chat_id"] == 0) {
+                    throw new Error('채팅 세션은 10개 까지만 가능합니다.');
+                }
+                // 새로운 채팅 세션 생성 성공
+                console.log('새 채팅 세션 생성됨:', data["trainer_chat_id"]);
+                
+                // 현재 채팅 ID 설정
+                this.currentParams.currentChatId = data["trainer_chat_id"];
+                
+                // 세션 목록 새로고침
+                this.updateSessionList();
+                
+                // 새로 생성된 채팅으로 이동
+                setTimeout(() => {
+                    this.loadChat(data["trainer_chat_id"]);
+                    this.selectChatSession(data["trainer_chat_id"]);
+                    ChatSessionManager.sendMessage();
+                }, 1500);
+                
+            } else {
+                throw new Error('채팅 세션 ID를 받지 못했습니다.');
+            }
+        })
+        .catch(error => {
+            console.error('새 채팅 세션 생성 실패:', error);
+            this.showError(error);
+        })
+        .finally(() => {
+            // 전송 버튼 다시 활성화
+            sendBtn.disabled = false;
+            sendBtn.textContent = '전송';
+            messageInput.focus();
+        });
+    },
+    
+    // 메시지 히스토리 다시 로드
+    reloadMessageHistory: function() {
+        if (!this.currentParams.currentChatId) return;
+        
+        // 현재 스크롤 위치 저장
+        const messagesContainer = document.getElementById('chat-messages-container');
+        const wasAtBottom = messagesContainer.scrollHeight - messagesContainer.scrollTop === messagesContainer.clientHeight;
+        
+        // 메시지 다시 로드
+        fetch('/chat/getMessageHistory', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                trainer_chat_id: this.currentParams.currentChatId
+            })
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('서버 응답 오류');
+            }
+            return response.json();
+        })
+        .then(data => {
+            this.renderMessages(data.MessageHIstoryList || []);
+            
+            // 이전에 맨 아래에 있었다면 다시 맨 아래로 스크롤
+            if (wasAtBottom) {
+                messagesContainer.scrollTop = messagesContainer.scrollHeight;
+            }
+        })
+        .catch(error => {
+            console.error('메시지 히스토리 재로드 실패:', error);
+        });
+    },
+    
+    // 마지막 사용자 메시지 제거 (실패 시)
+    removeLastUserMessage: function() {
+        const messagesContainer = document.getElementById('chat-messages-container');
+        const userMessages = messagesContainer.querySelectorAll('.chat-message.user');
+        
+        if (userMessages.length > 0) {
+            const lastUserMessage = userMessages[userMessages.length - 1];
+            lastUserMessage.remove();
+            
+            // 날짜 구분선도 확인하여 필요 시 제거
+            const previousElement = lastUserMessage.previousElementSibling;
+            if (previousElement && previousElement.classList.contains('chat-date-divider')) {
+                const nextElement = previousElement.nextElementSibling;
+                if (!nextElement || nextElement === lastUserMessage) {
+                    previousElement.remove();
+                }
+            }
+        }
+    },
+    
+    // 메시지를 채팅창에 추가
+    addMessageToChat: function(message) {
+        const messagesContainer = document.getElementById('chat-messages-container');
+        
+        // 빈 상태 메시지가 있다면 제거
+        const emptyState = messagesContainer.querySelector('.chat-empty-state');
+        if (emptyState) {
+            emptyState.remove();
+        }
+        
+        // 날짜 구분선 체크
+        const messages = messagesContainer.querySelectorAll('.chat-message');
+        const lastMessage = messages[messages.length - 1];
+        const messageDate = new Date(message.message_send_rdate).toLocaleDateString();
+        
+        if (!lastMessage || this.getLastMessageDate() !== messageDate) {
+            messagesContainer.appendChild(this.createDateDivider(messageDate));
+        }
+        
+        // 메시지 추가
+        const messageElement = this.createMessageElement(message);
+        messagesContainer.appendChild(messageElement);
+        
+        // 스크롤을 맨 아래로
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    },
+    
+    // 마지막 메시지의 날짜 가져오기
+    getLastMessageDate: function() {
+        const messagesContainer = document.getElementById('chat-messages-container');
+        const dateDividers = messagesContainer.querySelectorAll('.chat-date-divider');
+        if (dateDividers.length > 0) {
+            const lastDivider = dateDividers[dateDividers.length - 1];
+            return lastDivider.querySelector('span').textContent;
+        }
+        return null;
+    },
+    
+    // AI 타이핑 인디케이터 표시
+    showAITypingIndicator: function() {
+        const messagesContainer = document.getElementById('chat-messages-container');
+        
+        // 이미 타이핑 인디케이터가 있다면 제거
+        this.hideAITypingIndicator();
+        
+        const typingDiv = document.createElement('div');
+        typingDiv.className = 'chat-message ai typing-indicator';
+        typingDiv.innerHTML = `
+            <div class="chat-avatar">AI</div>
+            <div class="chat-bubble">
+                <div class="chat-loading-dots">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+            </div>
+        `;
+        
+        messagesContainer.appendChild(typingDiv);
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+    },
+    
+    // AI 타이핑 인디케이터 숨기기
+    hideAITypingIndicator: function() {
+        const typingIndicator = document.querySelector('.typing-indicator');
+        if (typingIndicator) {
+            typingIndicator.remove();
+        }
+    }
+};
+
+// 페이지 로드 완료 후 초기화
+document.addEventListener('DOMContentLoaded', function() {
+    ChatSessionManager.init();
+});
+
+// 전역 함수로 노출 (외부에서 호출 가능)
+window.updateSessionList = function() {
+    ChatSessionManager.updateSessionList();
+};
+</script>
+</div>
+</html>
